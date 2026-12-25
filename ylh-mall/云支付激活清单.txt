@@ -144,14 +144,48 @@ GET /v3/pay/transactions/out-trade-no/{商户订单号}?mchid=... 查询真实�
 因此 payCallback 的 HTTP 访问服务、WXPAY_NOTIFY_URL、WXPAY_API_V3_KEY
 全部可留空，不需要在控制台做任何回调配置，服务端对账依然有效。
 
-（可选进阶）若仍希望微信主动推送回调，可按下面步骤配置，非必需：
-  1) 微信开发者工具 → 云开发 → 更多 → HTTP访问服务 → 开通
-  2) 新建触发路径，如 /payCallback，指向云函数 payCallback
-  3) 复制生成的 HTTPS 地址（如 https://<环境ID>.service.tcloudbase.com/payCallback）
-  4) 给 createWxPayOrder 与 h5PayService 配环境变量 WXPAY_NOTIFY_URL=该地址
-  5) 给 payCallback 配 WXPAY_API_V3_KEY（商户平台设置的 32 位 APIv3 密钥）
-  payCallback 已做幂等（按订单号去重）、金额校验，并返回 APIv3 规范应答
+（手把手配置微信主动回调 —— 可选进阶，非必需）
+--------------------------------------------------------
+【第 1 步】拿到 APIv3 密钥（32 位）
+  浏览器打开 pay.weixin.qq.com（商户号 1009867114）
+  → 账户中心 → API安全 → APIv3密钥 → 设置/查看
+  需管理员微信扫码 + 操作证书；若此前未设置，新设 32 位字母数字密钥并牢记。
+  注意：APIv3 密钥只用于解密回调，与 apiclient_key.pem 私钥不是一回事。
+
+【第 2 步】开通 HTTP 访问服务并绑定 payCallback
+  微信开发者工具 → 顶部工具栏「云开发」→ 进入云开发控制台
+  （确认环境为 wnoracle / wnoracle-d4gpnz6jw73489cae）
+  → 左侧「更多 → HTTP访问服务」（部分版本入口在「云函数 → HTTP访问服务」）→ 开通
+  → 点「新建」：
+      触发路径：/payCallback
+      目标类型：云函数
+      目标云函数：payCallback
+      请求方法：POST（或保持默认全部）
+  → 保存后复制生成的 HTTPS 完整地址，形如：
+      https://wnoracle-d4gpnz6jw73489cae.service.tcloudbase.com/payCallback
+      （以控制台显示的实际地址为准，不要手改）
+
+【第 3 步】把回调地址填进两个支付云函数
+  云开发控制台 → 云函数 → createWxPayOrder → 配置 → 环境变量 → 新增：
+      WXPAY_NOTIFY_URL = 第 2 步复制的完整 HTTPS 地址
+  同样给 h5PayService 新增一条相同的 WXPAY_NOTIFY_URL。
+  保存后建议回微信开发者工具，右键这两个目录 →「上传并部署：云端安装依赖」。
+
+【第 4 步】给 payCallback 配 APIv3 密钥
+  云开发控制台 → 云函数 → payCallback → 配置 → 环境变量 → 新增：
+      WXPAY_API_V3_KEY = 第 1 步的 32 位密钥
+  保存并重新部署 payCallback。
+
+【第 5 步】验证
+  扫码预览 → 0.01 元补差商品 → 微信支付成功后：
+  云开发控制台 → 数据库 → ylh_pay_results 应新增一条该订单号的记录；
+  payCallback 的云函数日志应无 decrypt failed。
+  payCallback 与 verifyOrder 均按 out_trade_no 幂等去重并校验金额，
+  两者可同时开启，不会重复入账。payCallback 应答兼容 APIv3 规范：
   {"errcode":0,"code":"SUCCESS","message":"成功"}。
+
+【重要提醒】配置回调只影响服务端对账，不会解除 requestPayment:fail access denied。
+  后者需在 mp.weixin.qq.com 完成「交易结算管理确认」并发布小程序。
 
 --------------------------------------------------------
 第五步：接入订单发货管理（微信侧强制要求）
