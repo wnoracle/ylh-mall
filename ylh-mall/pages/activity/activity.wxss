@@ -1,0 +1,16 @@
+.activity-page { min-height: 100vh; background: #F7F3EA; padding-bottom: 40rpx; }
+.act-hero { background: linear-gradient(135deg, #8C2F22, #B8422E); padding: 48rpx 32rpx; color: #fff; }
+.act-title { font-size: 40rpx; font-weight: 700; }
+.act-sub { font-size: 24rpx; opacity: 0.85; margin-top: 8rpx; }
+.act-list { padding: 20rpx 24rpx; }
+.act-card { display: flex; background: #fff; border-radius: 16rpx; padding: 20rpx; margin-bottom: 16rpx; border: 1rpx solid #EFE9DD; }
+.act-img { width: 180rpx; height: 180rpx; border-radius: 12rpx; background: #F0EBE1; flex-shrink: 0; }
+.act-body { flex: 1; margin-left: 20rpx; display: flex; flex-direction: column; }
+.act-name { font-size: 28rpx; font-weight: 600; color: #3A322A; }
+.act-price-row { margin-top: 8rpx; display: flex; align-items: baseline; gap: 12rpx; }
+.act-seckill { font-size: 36rpx; font-weight: 700; color: #C0392B; }
+.act-original { font-size: 22rpx; color: #B0A99C; text-decoration: line-through; }
+.act-meta { font-size: 22rpx; color: #9A948A; margin-top: 6rpx; }
+.act-btn { display: inline-block; font-size: 26rpx; color: #fff; background: #C0392B; border-radius: 24rpx; padding: 10rpx 32rpx; margin-top: 12rpx; align-self: flex-start; }
+.act-btn.disabled { background: #D8D2C6; color: #9A948A; }
+.loading-tip, .empty-tip { text-align: center; font-size: 24rpx; color: #9A948A; padding: 60rpx 0; }

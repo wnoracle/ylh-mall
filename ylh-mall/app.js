@@ -2,6 +2,7 @@ const store = require('./utils/store');
 const auth = require('./utils/auth');
 const cbase = require('./utils/cloudbase-config');
 const productCloud = require('./utils/product-cloud');
+const promoter = require('./utils/promoter');
 
 App({
     globalData: {
@@ -10,9 +11,13 @@ App({
         signedIn: false
     },
 
-    onLaunch() {
+    onLaunch(options) {
         // 启动链路整体兜底：真机上任一初始化步骤意外抛错都不应阻断 App 启动，
         // 首页是纯本地渲染，只要 App 注册成功就一定能打开。
+        try {
+            // 推广归因：冷启动携带推广码参数（options.query）时本地归因 30 天
+            promoter.saveFromOptions(options);
+        } catch (e) {}
         try {
             // 微信云开发支付：未配置时静默跳过，不影响本地浏览
             cbase.initCloud();
@@ -50,7 +55,9 @@ App({
             if (!cbase.isCloudReady()) return;
             if (!wx.cloud || !wx.cloud.callFunction) return;
             // 已成功初始化过则跳过（版本号升级可强制再跑一次，例如新增了自动装货逻辑）
-            const INIT_FLAG = 'ylh_db_init_v2';
+            // v4：新增客户档案 ylh_customers 与经营待办 ylh_tasks 两个集合
+            // v5：新增优惠券 ylh_coupons / ylh_user_coupons 与秒杀活动 ylh_activities / ylh_activity_records
+            const INIT_FLAG = 'ylh_db_init_v5';
             try {
                 if (wx.getStorageSync(INIT_FLAG)) return;
             } catch (e) {}
@@ -76,7 +83,8 @@ App({
         }
     },
 
-    onShow() {
+    onShow(options) {
+        try { promoter.saveFromOptions(options); } catch (e) {}
         this.refreshCartBadge();
         // 回到前台时刷新商品，管理员在别处改价也能及时看到
         this.refreshProducts();

@@ -13,20 +13,75 @@
 const https = require('https');
 const crypto = require('crypto');
 
-/** 从环境变量读取配置（私钥支持直接 PEM 或 base64 编码的 PEM） */
+// 商户 API 证书序列号（非机密，随请求签名公开；环境变量未配置时的兑底值，2026-12-19 从证书核验）
+const FALLBACK_SERIAL_NO = '2DC49E047E796AA2EDF0C387E772D8F9B3279CFF';
+
+
+/** 规范化私钥：兼容直接 PEM / base64 / 字面 \n / 首尾引号与空白四种形态 */
+function normalizePrivateKey(raw) {
+  if (!raw) return { key: '', error: '' };
+  let s = String(raw).trim().replace(/^[\uFEFF"'\s]+|[\uFEFF"'\s]+$/g, '');
+  const fixNewlines = function (str) {
+    return str.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  };
+  if (s.indexOf('-----BEGIN') >= 0) return { key: fixNewlines(s), error: '' };
+  try {
+    const dec = Buffer.from(s, 'base64').toString('utf8');
+    if (dec.indexOf('-----BEGIN') >= 0) return { key: fixNewlines(dec), error: '' };
+  } catch (e) { /* 非 base64，忽略 */ }
+  const fixed = fixNewlines(s);
+  if (fixed.indexOf('-----BEGIN') >= 0) return { key: fixed, error: '' };
+  return {
+    key: '',
+    error: 'WXPAY_PRIVATE_KEY 不是合法私钥：应为 apiclient_key.pem 全文（-----BEGIN PRIVATE KEY----- 开头），或其 base64；换行丢失时本函数会自动修复'
+  };
+}
+
+/** 私钥兑底：从函数包内 keys/apiclient_key.pem 读取（2026-12-19 已配置） */
+function loadPrivateKeyFromFile() {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const fileKey = fs.readFileSync(path.join(__dirname, 'keys', 'apiclient_key.pem'), 'utf8');
+    const nk = normalizePrivateKey(fileKey);
+    if (nk.key && keyActuallySigns(nk.key)) return nk;
+    return { key: '', error: '包内 keys/apiclient_key.pem 不可用或无法签名：' + (nk.error || '读取失败') };
+  } catch (e) {
+    return { key: '', error: '未找到包内 keys/apiclient_key.pem：' + ((e && e.message) || e) };
+  }
+}
+
+/** 硬验证：私钥必须真的能完成一次 RSA 签名才算可用（防止「看着加载成功、实际无法签名」的损坏私钥） */
+function keyActuallySigns(key) {
+  if (!key || key.indexOf('-----BEGIN') < 0) return false;
+  try {
+    const s = crypto.createSign('RSA-SHA256');
+    s.update('ylh-key-check', 'utf8');
+    s.end();
+    s.sign(key, 'base64');
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 从环境变量读取配置；私钥与序列号在环境变量缺失/损坏时兑底读包内文件/常量 */
 function getConfig() {
-  let privateKey = process.env.WXPAY_PRIVATE_KEY || '';
-  if (privateKey && privateKey.indexOf('-----BEGIN') < 0) {
-    try { privateKey = Buffer.from(privateKey, 'base64').toString('utf8'); } catch (e) {}
-  } else {
-    // 环境变量里的 PEM 换行可能变成字面 \n，统一还原
-    privateKey = privateKey.replace(/\\n/g, '\n');
+  let nk = normalizePrivateKey(process.env.WXPAY_PRIVATE_KEY || '');
+  // 环境变量私钥「能加载」但「不能签名」时同样兑底，消除隐形损坏导致的 PEM 报错
+  if (nk.key && !keyActuallySigns(nk.key)) {
+    nk = { key: '', error: '环境变量私钥无法签名，已自动改用包内私钥' };
+  }
+  if (!nk.key) {
+    const fk = loadPrivateKeyFromFile();
+    if (fk.key) nk = fk;
   }
   return {
     mchId: process.env.WXPAY_MCH_ID || '',
-    serialNo: process.env.WXPAY_SERIAL_NO || '',
+    serialNo: process.env.WXPAY_SERIAL_NO || FALLBACK_SERIAL_NO,
     apiV3Key: process.env.WXPAY_API_V3_KEY || '',
-    privateKey: privateKey,
+    privateKey: nk.key,
+    privateKeyError: nk.error,
     notifyUrl: process.env.WXPAY_NOTIFY_URL || ''
   };
 }

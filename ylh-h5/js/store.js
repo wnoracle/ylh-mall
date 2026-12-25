@@ -4,7 +4,8 @@
 
   var K = {
     cart: 'ylh_cart', orders: 'ylh_orders', addresses: 'ylh_addresses',
-    user: 'ylh_user', favorites: 'ylh_favorites'
+    user: 'ylh_user', favorites: 'ylh_favorites',
+    promoter: 'ylh_promoter', promoterBind: 'ylh_promoter_bind'
   };
 
   function read(key, fallback) {
@@ -72,10 +73,15 @@
     create: function (payload) {
       var list = this.list();
       var order = {
-        id: genId('SO'), orderNo: 'YLH' + Date.now().toString().slice(-10),
-        createdAt: Date.now(), status: 'pending', items: payload.items,
+        id: genId('SO'), orderNo: payload.orderNo || ('YLH' + Date.now().toString().slice(-10)),
+        createdAt: Date.now(), status: payload.status || 'pending', items: payload.items,
         total: payload.total, freight: payload.freight, address: payload.address,
-        remark: payload.remark || '', payMethod: payload.payMethod || 'wechat'
+        remark: payload.remark || '', payMethod: payload.payMethod || 'wechat',
+        deliveryMode: payload.deliveryMode || 'express',
+        promoterCode: payload.promoterCode || '',
+        pickup: payload.pickup || null,
+        server: !!payload.server,
+        codeUrl: payload.codeUrl || ''
       };
       list.unshift(order); write(K.orders, list); return order;
     },
@@ -135,8 +141,49 @@
     has: function (productId) { return this.list().indexOf(productId) >= 0; }
   };
 
+  /* ---------------- 推广归因（达人/驿站一级直推） ----------------
+     链路：分享链接 ?p=CODE 进入 → 归因 30 天 → 下单带 promoterCode
+     → 云端订单记佣金明细 → 公司人工对账结算（与小程序同口径） */
+  var VALID_DAYS = 30;
+  var promoter = {
+    get: function () {
+      var raw = read(K.promoter, null);
+      if (!raw || !raw.code) return null;
+      if (raw.at && (Date.now() - raw.at) > VALID_DAYS * 24 * 3600 * 1000) {
+        try { global.localStorage.removeItem(K.promoter); } catch (e) {}
+        return null;
+      }
+      return raw;
+    },
+    save: function (code) {
+      var c = String(code || '').trim().toUpperCase();
+      if (!/^Y[0-9A-Z]{3,7}$/.test(c)) return false;
+      write(K.promoter, { code: c, at: Date.now() });
+      return true;
+    },
+    orderCode: function () {
+      var p = this.get();
+      return p && p.code ? p.code : '';
+    },
+    /* 推广中心：绑定自己的码 */
+    bindSelf: function (code) {
+      var c = String(code || '').trim().toUpperCase();
+      if (!/^Y[0-9A-Z]{3,7}$/.test(c)) return false;
+      write(K.promoterBind, { code: c, at: Date.now() });
+      return true;
+    },
+    getSelf: function () { return read(K.promoterBind, null); },
+    unbindSelf: function () { write(K.promoterBind, null); },
+    shareCode: function () {
+      var self = this.getSelf();
+      if (self && self.code) return self.code;
+      var p = this.get();
+      return p && p.code ? p.code : '';
+    }
+  };
+
   global.YLH_STORE = {
     cart: cart, orders: orders, addresses: addresses, user: user,
-    favorites: favorites, genId: genId
+    favorites: favorites, promoter: promoter, genId: genId
   };
 })(window);

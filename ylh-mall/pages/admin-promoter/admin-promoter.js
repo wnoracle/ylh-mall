@@ -1,0 +1,288 @@
+/** 推广管理后台：推广码档案 + 佣金对账（口令与商品后台一致） */
+const TOKEN_KEY = 'ylh_admin_token'; // 与 pages/admin/admin.js 保持一致
+
+const STATUS_TEXT = { pending: '待确认', confirmed: '已确认', settled: '已结算', cancelled: '已取消' };
+
+function fenToYuan(fen) {
+  return ((fen || 0) / 100).toFixed(2).replace(/\.00$/, '');
+}
+
+function call(self, data, onOk, onFail) {
+  wx.cloud.callFunction({
+    name: 'managePromoters',
+    data: data,
+    success(res) {
+      const r = res && res.result;
+      if (r && r.success) { if (onOk) onOk(r.data, r); }
+      else if (onFail) onFail((r && r.error) || '操作失败');
+      else wx.showToast({ title: (r && r.error) || '操作失败', icon: 'none' });
+    },
+    fail(err) {
+      const msg = (err && err.errMsg) || '云函数调用失败';
+      if (onFail) onFail(msg);
+      else wx.showToast({ title: '云函数未部署或网络异常', icon: 'none' });
+    }
+  });
+}
+
+Page({
+  data: {
+    authed: false,
+    tokenInput: '',
+    tab: 'promoters',
+    filter: '',
+    promoterType: '',     // 佣金筛选类型：daren / station / ''
+    promoters: [],
+    commissions: [],
+    editing: false,
+    saving: false,
+    form: {},
+    selected: {},         // 批量选中：{ orderNo: true }
+    selectedCount: 0
+  },
+
+  onLoad() {
+    const token = wx.getStorageSync(TOKEN_KEY);
+    if (token) {
+      this.setData({ authed: true });
+      this.loadAll();
+    }
+  },
+
+  onTokenInput(e) { this.setData({ tokenInput: e.detail.value }); },
+
+  doAuth() {
+    const token = (this.data.tokenInput || '').trim();
+    if (!token) { wx.showToast({ title: '请输入管理口令', icon: 'none' }); return; }
+    const self = this;
+    wx.showLoading({ title: '验证中' });
+    call(this, { action: 'auth', token: token }, function (data) {
+      wx.hideLoading();
+      if (data && data.authed) {
+        try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
+        self.setData({ authed: true, tokenInput: '' });
+        self.loadAll();
+      } else {
+        wx.showToast({ title: '口令不正确', icon: 'none' });
+      }
+    }, function () {
+      wx.hideLoading();
+      wx.showToast({ title: '云函数未部署或网络异常', icon: 'none' });
+    });
+  },
+
+  logout() {
+    const self = this;
+    wx.showModal({
+      title: '退出管理',
+      content: '仅退出本页，商品后台的登录状态不受影响。',
+      success(res) {
+        if (res.confirm) self.setData({ authed: false });
+      }
+    });
+  },
+
+  setTab(e) {
+    this.setData({ tab: e.currentTarget.dataset.tab });
+    this.loadAll();
+  },
+
+  setFilter(e) {
+    this.setData({ filter: e.currentTarget.dataset.status });
+    this.loadCommissions();
+  },
+
+  setPromoterType(e) {
+    const t = e.currentTarget.dataset.type || '';
+    this.setData({ promoterType: t, selected: {}, selectedCount: 0 });
+    this.loadCommissions();
+  },
+
+  loadAll() {
+    if (this.data.tab === 'promoters') this.loadPromoters();
+    else this.loadCommissions();
+  },
+
+  loadPromoters() {
+    const self = this;
+    call(this, { action: 'listPromoters' }, function (data) {
+      self.setData({ promoters: data || [] });
+    });
+  },
+
+  loadCommissions() {
+    const self = this;
+    const payload = { action: 'listCommissions' };
+    if (this.data.filter) payload.status = this.data.filter;
+    if (this.data.promoterType) payload.promoterType = this.data.promoterType;
+    call(this, payload, function (data) {
+      const list = (data || []).map(function (x) {
+        const t = new Date((x.createdAt && x.createdAt.$date) || x.createdAt || Date.now());
+        const p = function (n) { return n < 10 ? '0' + n : String(n); };
+        return Object.assign({}, x, {
+          statusText: STATUS_TEXT[x.status || 'pending'] || '待确认',
+          totalText: fenToYuan(x.orderTotal),
+          commissionText: fenToYuan(x.commission),
+          timeText: t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()),
+          typeText: x.promoterType === 'station' ? '驿站' : '达人',
+          selected: !!(self.data.selected && self.data.selected[x.orderNo])
+        });
+      });
+      self.setData({ commissions: list });
+    });
+  },
+
+  togglePromoter(e) {
+    const code = e.currentTarget.dataset.code;
+    const status = e.currentTarget.dataset.status === 'active' ? 'off' : 'active';
+    const self = this;
+    call(this, { action: 'setPromoterStatus', code: code, status: status }, function () {
+      wx.showToast({ title: '已' + (status === 'active' ? '启用' : '停用'), icon: 'success' });
+      self.loadPromoters();
+    });
+  },
+
+  openForm() {
+    this.setData({
+      editing: true,
+      form: { type: 'daren', name: '', phone: '', stationName: '', stationAddress: '', hours: '', rateText: '5', code: '' }
+    });
+  },
+
+  editPromoter(e) {
+    const idx = e.currentTarget.dataset.index;
+    const p = this.data.promoters[idx];
+    if (!p) return;
+    this.setData({
+      editing: true,
+      form: {
+        code: p.code, type: p.type || 'daren', name: p.name || '', phone: p.phone || '',
+        stationName: p.stationName || '', stationAddress: p.stationAddress || '', hours: p.hours || '',
+        rateText: String((p.commissionRate || 500) / 100)
+      }
+    });
+  },
+
+  cancelForm() {
+    if (this.data.saving) return;
+    this.setData({ editing: false, form: {} });
+  },
+
+  noop() {},
+
+  onTypeChange(e) {
+    this.setData({ 'form.type': e.detail.value });
+  },
+
+  onFormInput(e) {
+    const patch = {};
+    patch['form.' + e.currentTarget.dataset.field] = e.detail.value;
+    this.setData(patch);
+  },
+
+  saveForm() {
+    if (this.data.saving) return;
+    const f = this.data.form;
+    if (!f.name || !String(f.name).trim()) { wx.showToast({ title: '请填写名称', icon: 'none' }); return; }
+    if (f.type === 'station' && (!f.stationAddress || !String(f.stationAddress).trim())) {
+      wx.showToast({ title: '驿站请填写站点地址', icon: 'none' });
+      return;
+    }
+    const rateNum = Math.round((parseFloat(f.rateText) || 5) * 100); // % → 万分比
+    const promoter = {
+      code: f.code || '',
+      type: f.type,
+      name: String(f.name).trim(),
+      phone: (f.phone || '').trim(),
+      stationName: (f.stationName || '').trim(),
+      stationAddress: (f.stationAddress || '').trim(),
+      hours: (f.hours || '').trim(),
+      commissionRate: rateNum,
+      status: 'active'
+    };
+    const self = this;
+    this.setData({ saving: true });
+    call(this, { action: 'savePromoter', promoter: promoter }, function (data) {
+      self.setData({ saving: false, editing: false, form: {} });
+      const msg = data && data.updated ? '已更新' : '已保存，推广码 ' + (data && data.code);
+      wx.showModal({ title: '成功', content: msg + '。请把推广码告知对方并签署《推广合作协议》。', showCancel: false });
+      self.loadPromoters();
+    }, function (err) {
+      self.setData({ saving: false });
+      wx.showToast({ title: err || '保存失败', icon: 'none' });
+    });
+  },
+
+  markStatus(e) {
+    const orderNo = e.currentTarget.dataset.order;
+    const status = e.currentTarget.dataset.status;
+    const self = this;
+    const tips = { confirmed: '确认这笔佣金无误？（对账确认后进入待结算）', settled: '确认佣金已线下发放给对方？', cancelled: '取消这笔佣金？（订单取消/退款时使用）' };
+    wx.showModal({
+      title: '佣金对账',
+      content: tips[status] || '更新佣金状态？',
+      success(res) {
+        if (!res.confirm) return;
+        call(self, { action: 'setCommissionStatus', orderNo: orderNo, status: status }, function () {
+          wx.showToast({ title: '已更新', icon: 'success' });
+          self.loadCommissions();
+        });
+      }
+    });
+  },
+
+  /** 复制驿站推广码（可用于生成二维码印在门店） */
+  copyCode(e) {
+    const code = e.currentTarget.dataset.code;
+    wx.setClipboardData({
+      data: code,
+      success() { wx.showToast({ title: '已复制 ' + code, icon: 'success' }); }
+    });
+  },
+
+  /** 批量选中/取消选中 */
+  toggleSelect(e) {
+    const orderNo = e.currentTarget.dataset.order;
+    const sel = Object.assign({}, this.data.selected);
+    if (sel[orderNo]) delete sel[orderNo];
+    else sel[orderNo] = true;
+    this.setData({ selected: sel, selectedCount: Object.keys(sel).length });
+  },
+
+  selectAll() {
+    const sel = {};
+    this.data.commissions.forEach(function (c) { sel[c.orderNo] = true; });
+    this.setData({ selected: sel, selectedCount: Object.keys(sel).length });
+  },
+
+  clearSelect() {
+    this.setData({ selected: {}, selectedCount: 0 });
+  },
+
+  /** 批量更新佣金状态 */
+  batchSetStatus(e) {
+    const status = e.currentTarget.dataset.status;
+    const orderNos = Object.keys(this.data.selected);
+    if (!orderNos.length) { wx.showToast({ title: '请先勾选佣金', icon: 'none' }); return; }
+    const self = this;
+    const tips = { confirmed: '批量确认 ' + orderNos.length + ' 笔佣金？', settled: '批量标记 ' + orderNos.length + ' 笔已结算？', cancelled: '批量取消 ' + orderNos.length + ' 笔佣金？' };
+    wx.showModal({
+      title: '批量操作',
+      content: tips[status] || '批量更新状态？',
+      success(res) {
+        if (!res.confirm) return;
+        wx.showLoading({ title: '处理中' });
+        call(self, { action: 'batchSetCommissionStatus', orderNos: orderNos, status: status }, function (data) {
+          wx.hideLoading();
+          const d = data || {};
+          wx.showToast({ title: '已更新 ' + (d.updated || 0) + ' 笔', icon: 'success' });
+          self.setData({ selected: {}, selectedCount: 0 });
+          self.loadCommissions();
+        }, function (err) {
+          wx.hideLoading();
+          wx.showToast({ title: err || '操作失败', icon: 'none' });
+        });
+      }
+    });
+  }
+});

@@ -1,0 +1,87 @@
+<view class="page cust-page">
+
+  <!-- 未登录 -->
+  <view wx:if="{{!authed}}" class="auth-box">
+    <view class="auth-icon">锁</view>
+    <view class="auth-title">客户管理工作台</view>
+    <view class="auth-sub">请输入管理员口令</view>
+    <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" confirm-type="done" bindconfirm="doAuth" />
+    <button class="auth-btn" bindtap="doAuth">进入管理</button>
+    <view class="auth-tip">与商品后台同一口令</view>
+  </view>
+
+  <!-- 已登录 -->
+  <view wx:else class="cust-main">
+
+    <view class="cust-head">
+      <view class="ch-left">
+        <view class="ch-num">{{total}}</view>
+        <view class="ch-label">位客户</view>
+      </view>
+      <view class="ch-right">
+        <text class="ch-sync" bindtap="onSyncTap">{{syncing ? '汇总中' : '同步订单'}}</text>
+        <view class="ch-time">上次 {{lastSyncText}}</view>
+      </view>
+    </view>
+
+    <view class="search-row">
+      <input class="search-input" placeholder="搜索姓名或手机号" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" bindconfirm="onSearch" />
+      <view class="search-btn" bindtap="onSearch">搜索</view>
+    </view>
+
+    <view wx:if="{{loading && list.length === 0}}" class="loading-tip">加载中…</view>
+
+    <view class="cust-list">
+      <view class="cust-item" wx:for="{{list}}" wx:key="key" data-index="{{index}}" bindtap="openDetail">
+        <view class="ci-avatar">{{item.avatar}}</view>
+        <view class="ci-body">
+          <view class="ci-top">
+            <text class="ci-name">{{item.name}}</text>
+            <text class="ci-level lv-{{item.level}}">{{item.levelText}}</text>
+          </view>
+          <view class="ci-phone">{{item.phone || '无手机号'}}</view>
+          <view class="ci-meta">{{item.orderCount}} 单 · 累计 ¥{{item.totalText}} · 最近 {{item.lastText}}</view>
+          <view wx:if="{{item.tagText}}" class="ci-tags">{{item.tagText}}</view>
+        </view>
+        <view class="ci-arrow">›</view>
+      </view>
+
+      <view wx:if="{{!loading && list.length === 0}}" class="empty-tip">
+        还没有客户数据，点右上角「同步订单」从历史订单自动汇总。
+      </view>
+    </view>
+
+    <view wx:if="{{hasMore}}" class="more-btn" bindtap="onMore">{{loading ? '加载中…' : '加载更多'}}</view>
+  </view>
+
+  <!-- 客户详情 -->
+  <view wx:if="{{detail}}" class="modal-mask" bindtap="closeDetail">
+    <view class="modal" catchtap="noop">
+      <view class="md-head">
+        <view class="md-title">{{detail.name}}</view>
+        <view class="md-close" catchtap="closeDetail">关闭</view>
+      </view>
+
+      <view class="md-row"><text class="md-k">手机号</text><text class="md-v">{{detail.phone || '—'}}</text></view>
+      <view class="md-row"><text class="md-k">收货地址</text><text class="md-v">{{detail.region}}{{detail.detail}}</text></view>
+      <view class="md-row"><text class="md-k">累计消费</text><text class="md-v">¥{{detail.totalText}}</text></view>
+      <view class="md-row"><text class="md-k">下单次数</text><text class="md-v">{{detail.orderCount}} 单</text></view>
+      <view class="md-row"><text class="md-k">最近下单</text><text class="md-v">{{detail.lastText}}</text></view>
+      <view class="md-row"><text class="md-k">来源推广码</text><text class="md-v">{{detail.promoterCode || '—'}}</text></view>
+      <view class="md-row"><text class="md-k">客户等级</text><text class="md-v">{{detail.levelText}}</text></view>
+
+      <view class="md-section">
+        <view class="md-section-title">标签</view>
+        <view class="tag-row">
+          <text wx:for="{{detail.tagList}}" wx:key="label" class="tag-chip {{item.on ? 'on' : ''}}" data-tag="{{item.label}}" bindtap="toggleTag">{{item.label}}</text>
+        </view>
+      </view>
+
+      <view class="md-section">
+        <view class="md-section-title">备注</view>
+        <view class="note-box" bindtap="editNote">{{detail.note || '点击添加备注'}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>

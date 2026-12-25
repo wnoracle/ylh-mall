@@ -8,6 +8,9 @@
  */
 const { CONFIG, isReady } = require('./cloudbase-config');
 
+// 客户端版本探针：失败弹窗会显示它，用于确认手机跑的是哪一版代码
+const APP_VERSION = '1.2.7';
+
 /**
  * 发起微信支付
  * @param {Object} order - 订单对象，需含 orderNo / total(分) / id
@@ -34,7 +37,33 @@ function pay(order) {
       success: function (res) {
         const r = res && res.result ? res.result : {};
         if (!r.success || !r.payment) {
-          resolve({ ok: false, reason: 'unified_order_failed', error: r.error || r.returnMsg || '下单失败' });
+          console.error('[ylh][pay] 统一下单失败', r);
+          // 失败时附带一次云端自检，把配置状态一起带回来，一次测试看清全部真相
+          wx.cloud.callFunction({
+            name: CONFIG.createOrderFunction,
+            data: { action: 'selfCheck' },
+            success: function (sres) {
+              const sc = (sres && sres.result && sres.result.data) || {};
+          resolve({
+            ok: false,
+            reason: 'unified_order_failed',
+            error: r.error || r.returnMsg || '下单失败',
+            code: r.code || '',
+            status: r.status || '',
+            diag: r.diag || null,
+            selfCheck: sc
+          });
+            },
+            fail: function () {
+              resolve({
+                ok: false,
+                reason: 'unified_order_failed',
+                error: r.error || r.returnMsg || '下单失败',
+                code: r.code || '',
+                status: r.status || ''
+              });
+            }
+          });
           return;
         }
         wx.requestPayment({
@@ -46,15 +75,17 @@ function pay(order) {
           success: function () { resolve({ ok: true }); },
           fail: function (err) {
             const msg = (err && err.errMsg) || '';
+            console.error('[ylh][pay] requestPayment 失败', err);
             resolve({ ok: false, reason: msg.indexOf('cancel') >= 0 ? 'user_cancel' : 'pay_failed', error: msg });
           }
         });
       },
       fail: function (err) {
+        console.error('[ylh][pay] 云函数调用失败', err);
         resolve({ ok: false, reason: 'cloud_call_failed', error: (err && err.errMsg) || '云函数调用失败' });
       }
     });
   });
 }
 
-module.exports = { pay, isReady };
+module.exports = { pay, isReady, APP_VERSION };

@@ -1,3 +1,6 @@
+// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+require('./polyfill');
+
 /**
  * 云函数：支付结果回调（微信支付 APIv3）
  *
@@ -93,6 +96,29 @@ exports.main = async (event) => {
       }
     } catch (e) {
       console.error('[payCallback] order update failed:', e && e.message);
+    }
+
+    // —— H5 扫码订单同步（ylh_h5orders 用驼峰 orderNo），支付成功即「已收款待发货」 ——
+    try {
+      const h5 = await db.collection('ylh_h5orders').where({ orderNo: outTradeNo }).limit(1).get();
+      const h5order = h5 && h5.data && h5.data[0];
+      if (h5order) {
+        const h5amt = Number(h5order.total || 0);
+        if (!h5amt || h5amt === Number(paidFee)) {
+          await db.collection('ylh_h5orders').doc(h5order._id).update({
+            data: {
+              status: h5order.deliveryMode === 'virtual' ? 'done' : 'paid',
+              paidFee: paidFee,
+              paidAt: db.serverDate(),
+              updatedAt: db.serverDate()
+            }
+          });
+        } else {
+          console.error('[payCallback] h5 amount mismatch', outTradeNo, h5amt, paidFee);
+        }
+      }
+    } catch (e) {
+      console.error('[payCallback] h5 order update failed:', e && e.message);
     }
   } catch (e) {
     console.error('[payCallback]', e);

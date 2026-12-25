@@ -1,0 +1,9 @@
+{
+  "name": "managePromoters",
+  "version": "1.0.0",
+  "description": "钰洛禾商城 达人/驿站推广码与佣金对账管理（后台）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,5 +1,6 @@
 const { PRODUCTS, formatPrice } = require('../../utils/data');
 const store = require('../../utils/store');
+const promoter = require('../../utils/promoter');
 
 Page({
   data: {
@@ -13,8 +14,29 @@ Page({
 
   onLoad(options) {
     this.productId = options.id;
+    // 推广归因：从分享卡片/扫码进入时解析推广码（本地归因 30 天）
+    try { promoter.saveFromOptions(options); } catch (e) {}
     this.loadProduct();
     this.setData({ sales: 120 + Math.floor(Math.random() * 800) });
+  },
+
+  /** 转发好友：携带商品信息与推广码（达人/驿站分享带码归因计佣金） */
+  onShareAppMessage() {
+    const p = this.data.product || {};
+    return {
+      title: (p.name || '钰洛禾红薯粉条') + ' · 纯手工古法粉条',
+      path: promoter.buildPath('/pages/detail/detail?id=' + (p.id || 'p1')),
+      imageUrl: p.image && p.image.indexOf('cloud://') === 0 ? '' : (p.image || '')
+    };
+  },
+
+  /** 朋友圈分享 */
+  onShareTimeline() {
+    const p = this.data.product || {};
+    return {
+      title: (p.name || '钰洛禾红薯粉条') + ' · 纯手工古法粉条',
+      query: 'id=' + (p.id || 'p1') + (promoter.shareCode() ? '&p=' + promoter.shareCode() : '')
+    };
   },
 
   /** 从最新 PRODUCTS（可能被云端刷新过）读取当前商品 */

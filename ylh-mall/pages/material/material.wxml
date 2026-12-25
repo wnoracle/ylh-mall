@@ -1,0 +1,15 @@
+<view class="page material-page">
+  <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+  <view class="mat-list">
+    <view class="mat-card" wx:for="{{materials}}" wx:key="id">
+      <view class="mat-title">{{item.title}}</view>
+      <image wx:if="{{item.image}}" class="mat-img" src="{{item.image}}" mode="widthFix" data-src="{{item.image}}" bindtap="previewImage" />
+      <view class="mat-content">{{item.content}}</view>
+      <view class="mat-actions">
+        <view class="mat-btn" data-content="{{item.content}}" bindtap="copyText">复制文案</view>
+        <button class="mat-btn-share" open-type="share" data-id="{{item.id}}">转发分享</button>
+      </view>
+    </view>
+    <view wx:if="{{!loading && materials.length === 0}}" class="empty-tip">暂无素材，敬请期待</view>
+  </view>
+</view>

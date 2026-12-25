@@ -42,20 +42,9 @@ function createFallbackCloud() {
 }
 
 let cloud;
-try {
-  const { createMiniProgramWorkBuddyCloud } = require('@tencent-ai/workbuddy-cloud-sdk/miniprogram');
-  const { createDiagnosticWx } = require('./workbuddy-cloud-diagnostics');
-  cloud = createMiniProgramWorkBuddyCloud({
-    endpoint: 'https://mp-api.app.workbuddy.host',
-    publishableKey: 'wbpk_xQJN5nOh7FdYce3CYH4BoK_MZwOiLXYYmDpD6qmwFq4H1J0Khzhbc7d',
-    workBuddyOAuthClientId: 'cb_jq6QyEPkOkJXPcpz0JxS_wbapp_xQJN5nOh7FdYce3CYH4BoK',
-    wx: createDiagnosticWx(wx),
-  });
-  // 极端情况：工厂返回空值也视为失败
-  if (!cloud || !cloud.auth || !cloud.database) cloud = createFallbackCloud();
-} catch (e) {
-  try { console.warn('[钰洛禾] 云服务初始化失败，已降级为本地模式', (e && e.message) || e); } catch (_) {}
-  cloud = createFallbackCloud();
-}
+// 2026-12-19：WorkBuddy 云服务会话已失效（401 invalid_grant）且数据同步已迁移到
+// 微信云开发，这里直接停用 WorkBuddy SDK，返回安全降级桩，避免启动时刷错误。
+// 商城浏览与微信支付均不依赖它（支付走 wx.cloud + 商户证书直连）。
+cloud = createFallbackCloud();
 
 module.exports = { cloud };

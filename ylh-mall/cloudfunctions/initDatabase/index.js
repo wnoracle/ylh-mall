@@ -1,3 +1,6 @@
+// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+require('./polyfill');
+
 /**
  * 云函数：一键初始化云数据库集合 + 首次自动装入商品
  *
@@ -22,7 +25,17 @@ const db = cloud.database();
 const COLLECTIONS = [
   { name: 'ylh_products', desc: '商品库（展示用，价格不可被顾客修改）' },
   { name: 'ylh_orders', desc: '订单云端备份' },
-  { name: 'ylh_pay_results', desc: '支付回调对账记录' }
+  { name: 'ylh_pay_results', desc: '支付回调对账记录' },
+  { name: 'ylh_promoters', desc: '达人/驿站推广码档案（分销归因）' },
+  { name: 'ylh_commissions', desc: '佣金明细（一级直推，人工对账结算）' },
+  { name: 'ylh_customers', desc: '客户档案（从订单自动汇总，按收货手机号唯一化）' },
+  { name: 'ylh_tasks', desc: '经营待办任务（规则自动生成：补货/发货/唤醒/对账）' },
+  { name: 'ylh_coupons', desc: '优惠券模板 + 用户领取记录' },
+  { name: 'ylh_user_coupons', desc: '用户已领取的优惠券' },
+  { name: 'ylh_activities', desc: '限时秒杀活动配置' },
+  { name: 'ylh_activity_records', desc: '秒杀抢购记录' },
+  { name: 'ylh_points', desc: '会员积分记录（消费得积分）' },
+  { name: 'ylh_materials', desc: '营销素材中心（文案+图片）' }
 ];
 
 // 初始商品种子（与 manageProducts 云函数、utils/data.js 保持一致）
@@ -129,6 +142,31 @@ exports.main = async () => {
     seedResult = { skipped: true, created: 0, reason: '自动装货失败：' + ((e && (e.errMsg || e.message)) || String(e)) };
   }
 
+  // 推广码档案为空时，种入默认驿站自提点（与 utils/data.js 的 STATIONS 同码）
+  // 使「驿站自提 + 站点佣金」开箱即用；已有档案则跳过，绝不覆盖管理员录入的数据
+  let promoterResult = { skipped: true, reason: '' };
+  try {
+    const pCount = await db.collection('ylh_promoters').count();
+    if ((pCount && pCount.total) > 0) {
+      promoterResult = { skipped: true, reason: '推广码档案已有 ' + pCount.total + ' 条，保留现有数据' };
+    } else {
+      await db.collection('ylh_promoters').add({
+        data: {
+          code: 'Y1001', type: 'station', name: '钰洛禾农业园自提点',
+          phone: '15573277327',
+          stationName: '钰洛禾农业园自提点',
+          stationAddress: '陕西省渭南市蒲城县永丰镇 钰洛禾农业园',
+          hours: '周一至周日 8:00-18:00',
+          commissionRate: 500, status: 'active',
+          createdAt: db.serverDate(), updatedAt: db.serverDate()
+        }
+      });
+      promoterResult = { skipped: false, reason: '已种入默认驿站自提点 Y1001' };
+    }
+  } catch (e) {
+    promoterResult = { skipped: true, reason: '种入推广码失败：' + ((e && (e.errMsg || e.message)) || String(e)) };
+  }
+
   const allOk = results.every(function (r) { return r.status !== 'error'; }) && writeCheck.ok;
   return {
     success: allOk,
@@ -136,6 +174,7 @@ exports.main = async () => {
     collections: results,
     writeCheck: writeCheck,
     seed: seedResult,
+    promoterSeed: promoterResult,
     tip: allOk
       ? '数据库已就绪；ylh_products 权限请在控制台设为「所有用户可读，仅创建者可写」'
       : '部分集合创建/写入未成功，请检查云开发环境权限'

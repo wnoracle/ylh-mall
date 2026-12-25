@@ -65,7 +65,15 @@ Page({
         wx.showToast({ title: '支付成功', icon: 'success' });
         self.refresh();
       } else if (result.reason !== 'user_cancel') {
-        wx.showToast({ title: '支付未完成，请重试', icon: 'none' });
+        const detail = (result.error || '未知原因')
+          + (result.code ? '\n错误码：' + result.code : '')
+          + (result.status ? '\nHTTP：' + result.status : '');
+        wx.showModal({
+          title: '支付未完成',
+          content: detail.slice(0, 300),
+          showCancel: false,
+          confirmText: '知道了'
+        });
       }
     });
   },

@@ -1,0 +1,9 @@
+{
+  "name": "distribute",
+  "version": "1.0.0",
+  "description": "钰洛禾商城 达人/驿站归因与佣金明细（一级直推）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,14 @@
+.coupon-page { min-height: 100vh; background: #F7F3EA; padding-bottom: 40rpx; }
+.section-title { font-size: 28rpx; font-weight: 600; color: #3A322A; padding: 28rpx 24rpx 12rpx; }
+.coupon-list { padding: 0 24rpx; }
+.coupon-card { display: flex; background: #fff; border-radius: 16rpx; margin-bottom: 16rpx; overflow: hidden; border: 1rpx solid #EFE9DD; }
+.cc-left { width: 200rpx; background: #8C2F22; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24rpx 0; flex-shrink: 0; }
+.cc-amount { font-size: 40rpx; font-weight: 700; }
+.cc-threshold { font-size: 20rpx; margin-top: 6rpx; opacity: 0.85; }
+.cc-right { flex: 1; padding: 20rpx 24rpx; display: flex; flex-direction: column; justify-content: center; }
+.cc-name { font-size: 28rpx; font-weight: 600; color: #3A322A; }
+.cc-info { font-size: 22rpx; color: #9A948A; margin-top: 6rpx; }
+.cc-btn { display: inline-block; font-size: 24rpx; color: #fff; background: #8C2F22; border-radius: 24rpx; padding: 8rpx 28rpx; margin-top: 12rpx; align-self: flex-start; }
+.cc-btn.disabled { background: #D8D2C6; color: #9A948A; }
+.coupon-card.mine.used .cc-left { background: #D8D2C6; }
+.empty-tip { text-align: center; font-size: 24rpx; color: #9A948A; padding: 40rpx 0; }

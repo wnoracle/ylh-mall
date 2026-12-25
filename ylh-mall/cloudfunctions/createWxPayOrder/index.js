@@ -1,3 +1,6 @@
+// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+require('./polyfill');
+
 /**
  * 云函数：统一下单（微信支付标准 APIv3 直连）
  *
@@ -28,10 +31,33 @@ exports.main = async (event) => {
   const description = event.body || '钰洛禾农业园-红薯粉条';
   const attach = event.attach || '';
 
-  if (!outTradeNo) return { success: false, error: '缺少商户订单号' };
+  // 自检接口：诊断云端支付配置实际加载状态。
+  // 放在最前：无订单参数（如控制台空测试）时直接返回自检；真实订单必带 outTradeNo，不受影响。
+  if (event.action === 'selfCheck' || !outTradeNo) {
+    const cfg = api.getConfig();
+    return {
+      success: true,
+      data: {
+        mchId: cfg.mchId || '(未设置)',
+        serialNo: cfg.serialNo || '(未设置)',
+        apiV3Key: cfg.apiV3Key ? '(已设置 ' + cfg.apiV3Key.length + ' 位)' : '(未设置)',
+        privateKeyLoaded: !!cfg.privateKey,
+        privateKeyHead: cfg.privateKey ? cfg.privateKey.slice(0, 27) : '',
+        privateKeyError: cfg.privateKeyError || '(无)',
+        keySource: cfg.privateKeyError
+          ? '包内文件（环境变量私钥不可用）'
+          : (process.env.WXPAY_PRIVATE_KEY ? '环境变量' : '包内文件兜底'),
+        notifyUrl: cfg.notifyUrl || '(未设置)'
+      }
+    };
+  }
+
   if (!totalFee || totalFee <= 0) return { success: false, error: '订单金额无效' };
 
   const cfg = api.getConfig();
+  if (cfg.privateKeyError) {
+    return { success: false, error: cfg.privateKeyError };
+  }
   if (!cfg.mchId || !cfg.serialNo || !cfg.privateKey) {
     return {
       success: false,
@@ -50,9 +76,12 @@ exports.main = async (event) => {
     out_trade_no: outTradeNo,
     attach: attach,
     amount: { total: totalFee, currency: 'CNY' },
-    payer: { openid: openid },
-    notify_url: cfg.notifyUrl || 'https://ylh-mall.app.workbuddy.host/notify'
+    payer: { openid: openid }
   };
+
+  // 支付回调地址：只有显式配置了 WXPAY_NOTIFY_URL 才传给微信。
+  // 不配置时不下发 notify_url，由小程序端主动查单兜底，避免把支付通知发到无关域名。
+  if (cfg.notifyUrl) bodyObj.notify_url = cfg.notifyUrl;
 
   try {
     const resp = await api.requestApi('POST', ORDER_PATH, bodyObj);
@@ -81,6 +110,22 @@ exports.main = async (event) => {
       error: '微信下单失败：' + (data.message || data.code || JSON.stringify(data))
     };
   } catch (e) {
-    return { success: false, error: (e && e.message) || '下单异常' };
+    // 失败瞬间抓取配置快照：区分「私钥当时就没加载」还是「私钥正常但签名/请求另有问题」
+    let diag = null;
+    try {
+      const d = api.getConfig();
+      diag = {
+        env: cloud.DYNAMIC_CURRENT_ENV || '(未知)',
+        keyLoaded: !!d.privateKey,
+        keyHead: d.privateKey ? d.privateKey.slice(0, 27) : '',
+        keyError: d.privateKeyError || '(无)',
+        source: d.privateKeyError
+          ? '包内文件（环境变量私钥不可用：' + d.privateKeyError + '）'
+          : (process.env.WXPAY_PRIVATE_KEY ? '环境变量' : '包内文件兜底'),
+        mchId: d.mchId || '(未设置)',
+        serialNo: d.serialNo || '(未设置)'
+      };
+    } catch (e2) { diag = { diagFailed: String(e2 && e2.message || e2) }; }
+    return { success: false, error: (e && e.message) || '下单异常', diag: diag };
   }
 };

@@ -54,15 +54,26 @@
 .rm-input { font-size: 26rpx; color: #2B2622; width: 100%; }
 
 .pay-card { background: #FFF; border-radius: 20rpx; margin: 24rpx; padding: 28rpx; }
+.pay-card.delivery-card { margin-top: 0; }
 .pay-title { font-size: 28rpx; font-weight: 600; margin-bottom: 12rpx; }
 .pay-row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #F2EDE3; }
 .pay-row:last-child { border-bottom: none; }
 .pay-ico { width: 52rpx; height: 52rpx; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; color: #FFF; margin-right: 18rpx; }
 .pay-ico.wxpay { background: #2BA245; }
 .pay-ico.cod { background: #B68A3E; }
+.pay-ico.express { background: #5C7C3A; }
+.pay-ico.pickup { background: #8C6A2F; }
 .pay-name { flex: 1; font-size: 27rpx; }
+.dm-sub { display: block; font-size: 22rpx; color: #9A948A; margin-top: 4rpx; }
 .pay-check { width: 40rpx; height: 40rpx; border: 2rpx solid #CFC6B6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 24rpx; }
 .pay-check.checked { background: #8C2F22; border-color: #8C2F22; color: #FFF; }
+
+.station-select { display: flex; align-items: center; padding: 20rpx 8rpx; border-top: 1rpx solid #F2EDE3; }
+.ss-body { flex: 1; min-width: 0; }
+.ss-empty .ss-name { color: #8C2F22; }
+.ss-name { font-size: 27rpx; font-weight: 600; color: #2B2622; }
+.ss-addr { font-size: 24rpx; color: #6E665B; margin-top: 6rpx; line-height: 1.5; }
+.ss-hours { font-size: 22rpx; color: #9A948A; margin-top: 4rpx; }
 
 .submit-bar {
   position: fixed; left: 0; right: 0; bottom: 0;
@@ -74,3 +85,12 @@
 .sb-total text { color: #8C2F22; font-size: 36rpx; font-weight: 700; }
 .sb-btn { background: #8C2F22; color: #FFF; height: 80rpx; line-height: 80rpx; padding: 0 50rpx; border-radius: 40rpx; font-size: 28rpx; font-weight: 600; margin: 0; }
 .sb-btn::after { border: none; }
+
+/* 优惠券 */
+.oc-coupon { padding: 12rpx 0; border-bottom: 2rpx solid #F5F0E7; }
+.oc-coupon-label { font-size: 26rpx; color: #3A322A; }
+.oc-coupon-list { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 10rpx; }
+.oc-coupon-item { font-size: 22rpx; color: #807A70; border: 2rpx solid #E0D9CC; border-radius: 20rpx; padding: 6rpx 18rpx; }
+.oc-coupon-item.on { background: #8C2F22; border-color: #8C2F22; color: #fff; }
+.oc-coupon-name { font-weight: 600; }
+.oc-coupon-desc { margin-left: 8rpx; opacity: 0.8; }

@@ -335,9 +335,11 @@ const favorites = {
 /* ---------------- 后台推送（带简单串行化，避免并发写乱序） ---------------- */
 
 const cloudPush = (function () {
+  // 2026-12-19：订单/购物车等云端同步已迁移到微信云开发（wx.cloud），
+  // WorkBuddy 旧同步服务因 schema 不匹配持续报错且已无读取方，这里停用，避免控制台噪音。
   let chain = Promise.resolve();
   function enqueue(task) {
-    chain = chain.then(task).catch(function (e) { handleCloudError('push', e); });
+    // 停用 WorkBuddy 同步：任务不再执行（数据已走微信云开发），避免控制台报错噪音
     return chain;
   }
   return {

@@ -17,12 +17,28 @@ Page({
     products: [],
     loading: false,
     categories: CATEGORIES.filter(function (c) { return c.id !== 'all'; }),
+    // 经营待办与运营方案
+    todos: [],
+    todoLoading: false,
+    plan: null,
     // 编辑弹层
     editing: false,
     editIndex: -1,
     form: {},
     uploading: false,
-    saving: false
+    saving: false,
+    // 优惠券管理
+    showCoupon: false,
+    coupons: [],
+    couponForm: null,
+    couponSaving: false,
+    // 秒杀活动管理
+    showActivity: false,
+    activities: [],
+    activityForm: null,
+    activitySaving: false,
+    // 新手引导
+    showGuide: false
   },
 
   onLoad() {
@@ -30,6 +46,13 @@ Page({
     if (token) {
       this.setData({ authed: true });
       this.loadProducts();
+      this.loadTodos();
+      // 首次进入显示新手引导
+      const guideKey = 'ylh_admin_guide_shown';
+      if (!wx.getStorageSync(guideKey)) {
+        this.setData({ showGuide: true });
+        wx.setStorageSync(guideKey, true);
+      }
     }
   },
 
@@ -56,6 +79,7 @@ Page({
           try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
           self.setData({ authed: true, tokenInput: '' });
           self.loadProducts();
+          self.loadTodos();
         } else {
           wx.showToast({ title: '口令不正确', icon: 'none' });
         }
@@ -81,6 +105,374 @@ Page({
         }
       }
     });
+  },
+
+  /** 进入推广管理后台（达人/驿站推广码 + 佣金对账，同一口令） */
+  goPromoterAdmin() {
+    wx.navigateTo({ url: '/pages/admin-promoter/admin-promoter' });
+  },
+
+  /** 进入客户管理工作台（客户档案 + 标签备注，同一口令） */
+  goCustomerAdmin() {
+    wx.navigateTo({ url: '/pages/admin-customer/admin-customer' });
+  },
+
+  /** 自动待办：先生成（幂等）再读取，失败静默不打扰主流程 */
+  loadTodos() {
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    if (!token) return;
+    const self = this;
+    this.setData({ todoLoading: true });
+    wx.cloud.callFunction({
+      name: 'workbench',
+      data: { action: 'buildTasks', token: token },
+      success: function () {
+        wx.cloud.callFunction({
+          name: 'workbench',
+          data: { action: 'listTasks', token: token, status: 'pending' },
+          success: function (res) {
+            const r = res && res.result;
+            const list = (r && r.success && r.data && r.data.list) || [];
+            self.setData({ todos: list.slice(0, 8), todoLoading: false });
+          },
+          fail: function () { self.setData({ todoLoading: false }); }
+        });
+      },
+      fail: function () { self.setData({ todoLoading: false }); }
+    });
+  },
+
+  /** 把一条待办标记为已处理 */
+  markTask(e) {
+    const key = e.currentTarget.dataset.key;
+    if (!key) return;
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    wx.cloud.callFunction({
+      name: 'workbench',
+      data: { action: 'updateTask', token: token, taskKey: key, status: 'done' },
+      success: function (res) {
+        const r = res && res.result;
+        if (r && r.success) {
+          self.setData({
+            todos: self.data.todos.filter(function (t) { return t.taskKey !== key; })
+          });
+          wx.showToast({ title: '已处理', icon: 'success' });
+        } else {
+          wx.showToast({ title: (r && r.error) || '操作失败', icon: 'none' });
+        }
+      },
+      fail: function () { wx.showToast({ title: '网络异常', icon: 'none' }); }
+    });
+  },
+
+  /** 生成本周运营方案（有 AI 密钥走 AI，否则规则模板） */
+  genPlan() {
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    if (!token) return;
+    const self = this;
+    wx.showLoading({ title: '生成中' });
+    wx.cloud.callFunction({
+      name: 'workbench',
+      data: { action: 'generatePlan', token: token },
+      success: function (res) {
+        wx.hideLoading();
+        const r = res && res.result;
+        if (r && r.success && r.data) {
+          self.setData({ plan: r.data });
+        } else {
+          wx.showToast({ title: (r && r.error) || '生成失败', icon: 'none' });
+        }
+      },
+      fail: function () {
+        wx.hideLoading();
+        wx.showToast({ title: '网络异常', icon: 'none' });
+      }
+    });
+  },
+
+  closePlan() {
+    this.setData({ plan: null });
+  },
+
+  /** 导出订单为 CSV（复制到剪贴板，可粘贴到 Excel） */
+  exportOrders() {
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    wx.showLoading({ title: '导出中' });
+    wx.cloud.callFunction({
+      name: 'workbench',
+      data: { action: 'exportOrders', token: token },
+      success(res) {
+        wx.hideLoading();
+        const r = res && res.result;
+        if (r && r.success && r.data && r.data.csv) {
+          wx.setClipboardData({
+            data: r.data.csv,
+            success() {
+              wx.showModal({
+                title: '导出成功',
+                content: '已复制 ' + r.data.count + ' 条订单到剪贴板，可粘贴到 Excel。',
+                showCancel: false
+              });
+            }
+          });
+        } else {
+          wx.showToast({ title: (r && r.error) || '导出失败', icon: 'none' });
+        }
+      },
+      fail() {
+        wx.hideLoading();
+        wx.showToast({ title: '网络异常', icon: 'none' });
+      }
+    });
+  },
+
+  /* ---------- 优惠券管理 ---------- */
+  goCouponAdmin() {
+    this.setData({ showCoupon: true });
+    this.loadCoupons();
+  },
+  closeCoupon() {
+    this.setData({ showCoupon: false });
+  },
+  loadCoupons() {
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    wx.cloud.callFunction({
+      name: 'coupon',
+      data: { action: 'listTemplatesAdmin', token: token },
+      success(res) {
+        const r = res && res.result;
+        if (r && r.success && Array.isArray(r.data)) {
+          const TYPE_TEXT = { fullcut: '满减券', newuser: '新人券', festival: '节日券' };
+          const list = r.data.map(function (c) {
+            return Object.assign({}, c, {
+              typeText: TYPE_TEXT[c.type] || c.type,
+              thresholdText: c.threshold > 0 ? '满' + (c.threshold / 100).toFixed(0) + '元' : '无门槛',
+              discountText: '减' + (c.discount / 100).toFixed(2) + '元'
+            });
+          });
+          self.setData({ coupons: list });
+        }
+      },
+      fail() {}
+    });
+  },
+  addCoupon() {
+    this.setData({
+      couponForm: { name: '', type: 'fullcut', threshold: '', discount: '', total: '', perUserLimit: '1' }
+    });
+  },
+  editCoupon(e) {
+    const id = e.currentTarget.dataset.id;
+    const c = this.data.coupons.find(function (x) { return x.id === id; });
+    if (!c) return;
+    this.setData({
+      couponForm: {
+        id: c.id, name: c.name, type: c.type,
+        threshold: c.threshold > 0 ? String(c.threshold / 100) : '',
+        discount: String(c.discount / 100),
+        total: c.total > 0 ? String(c.total) : '',
+        perUserLimit: String(c.perUserLimit || 1)
+      }
+    });
+  },
+  closeCouponForm() {
+    this.setData({ couponForm: null });
+  },
+  onCouponInput(e) {
+    const patch = {};
+    patch['couponForm.' + e.currentTarget.dataset.field] = e.detail.value;
+    this.setData(patch);
+  },
+  pickCouponType(e) {
+    this.setData({ 'couponForm.type': e.currentTarget.dataset.type });
+  },
+  saveCoupon() {
+    if (this.data.couponSaving) return;
+    const f = this.data.couponForm;
+    if (!f || !f.name || !f.name.trim()) { wx.showToast({ title: '请填券名称', icon: 'none' }); return; }
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    this.setData({ couponSaving: true });
+    wx.cloud.callFunction({
+      name: 'coupon',
+      data: {
+        action: 'saveTemplate', token: token,
+        template: {
+          id: f.id || undefined,
+          name: f.name.trim(), type: f.type,
+          threshold: Math.round((parseFloat(f.threshold) || 0) * 100),
+          discount: Math.round((parseFloat(f.discount) || 0) * 100),
+          total: parseInt(f.total) || 0,
+          perUserLimit: parseInt(f.perUserLimit) || 1,
+          status: 'active'
+        }
+      },
+      success(res) {
+        self.setData({ couponSaving: false, couponForm: null });
+        const r = res && res.result;
+        if (r && r.success) {
+          wx.showToast({ title: '已保存', icon: 'success' });
+          self.loadCoupons();
+        } else {
+          wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' });
+        }
+      },
+      fail() {
+        self.setData({ couponSaving: false });
+        wx.showToast({ title: '网络异常', icon: 'none' });
+      }
+    });
+  },
+  deleteCoupon(e) {
+    const id = e.currentTarget.dataset.id;
+    const self = this;
+    wx.showModal({
+      title: '删除优惠券', content: '确定删除？', success(res) {
+        if (!res.confirm) return;
+        const token = wx.getStorageSync(TOKEN_KEY) || '';
+        wx.cloud.callFunction({
+          name: 'coupon', data: { action: 'deleteTemplate', token: token, id: id },
+          success(r) {
+            if (r && r.success) { wx.showToast({ title: '已删除', icon: 'success' }); self.loadCoupons(); }
+            else { wx.showToast({ title: (r && r.error) || '删除失败', icon: 'none' }); }
+          }
+        });
+      }
+    });
+  },
+
+  /* ---------- 秒杀活动管理 ---------- */
+  goActivityAdmin() {
+    this.setData({ showActivity: true });
+    this.loadActivities();
+  },
+  closeActivity() {
+    this.setData({ showActivity: false });
+  },
+  loadActivities() {
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    wx.cloud.callFunction({
+      name: 'activity',
+      data: { action: 'listAdmin', token: token },
+      success(res) {
+        const r = res && res.result;
+        if (r && r.success && Array.isArray(r.data)) {
+          const STATUS_TEXT = { active: '进行中', inactive: '未开始/已结束' };
+          const list = r.data.map(function (a) {
+            return Object.assign({}, a, {
+              seckillPriceText: (a.seckillPrice / 100).toFixed(2),
+              originalPriceText: (a.originalPrice / 100).toFixed(2),
+              statusText: STATUS_TEXT[a.status] || a.status,
+              productName: a.productName || ''
+            });
+          });
+          self.setData({ activities: list });
+        }
+      },
+      fail() {}
+    });
+  },
+  addActivity() {
+    this.setData({
+      activityForm: { title: '', productId: '', productName: '', originalPrice: '', seckillPrice: '', stock: '', sort: '0', startAt: '', endAt: '' }
+    });
+  },
+  editActivity(e) {
+    const id = e.currentTarget.dataset.id;
+    const a = this.data.activities.find(function (x) { return x.id === id; });
+    if (!a) return;
+    this.setData({
+      activityForm: {
+        id: a.id, title: a.title, productId: a.productId, productName: a.productName || '',
+        originalPrice: String(a.originalPrice / 100), seckillPrice: String(a.seckillPrice / 100),
+        stock: String(a.stock), sort: String(a.sort || 0),
+        startAt: a.startAt || '', endAt: a.endAt || ''
+      }
+    });
+  },
+  closeActivityForm() {
+    this.setData({ activityForm: null });
+  },
+  onActivityInput(e) {
+    const patch = {};
+    patch['activityForm.' + e.currentTarget.dataset.field] = e.detail.value;
+    this.setData(patch);
+  },
+  onActivityProductPick(e) {
+    const idx = e.detail.value;
+    const p = this.data.products[idx];
+    if (!p) return;
+    this.setData({
+      'activityForm.productId': p.id,
+      'activityForm.productName': p.name,
+      'activityForm.originalPrice': String(p.price / 100)
+    });
+  },
+  saveActivity() {
+    if (this.data.activitySaving) return;
+    const f = this.data.activityForm;
+    if (!f || !f.title || !f.title.trim()) { wx.showToast({ title: '请填活动名称', icon: 'none' }); return; }
+    if (!f.productId) { wx.showToast({ title: '请选择商品', icon: 'none' }); return; }
+    if (!f.seckillPrice) { wx.showToast({ title: '请填秒杀价', icon: 'none' }); return; }
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    this.setData({ activitySaving: true });
+    wx.cloud.callFunction({
+      name: 'activity',
+      data: {
+        action: 'save', token: token,
+        activity: {
+          id: f.id || undefined, title: f.title.trim(), productId: f.productId,
+          productName: f.productName, originalPrice: Math.round((parseFloat(f.originalPrice) || 0) * 100),
+          seckillPrice: Math.round((parseFloat(f.seckillPrice) || 0) * 100),
+          stock: Math.max(1, parseInt(f.stock) || 1),
+          startAt: f.startAt || '', endAt: f.endAt || '',
+          sort: parseInt(f.sort) || 0, status: 'active'
+        }
+      },
+      success(res) {
+        self.setData({ activitySaving: false, activityForm: null });
+        const r = res && res.result;
+        if (r && r.success) { wx.showToast({ title: '已保存', icon: 'success' }); self.loadActivities(); }
+        else { wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' }); }
+      },
+      fail() { self.setData({ activitySaving: false }); wx.showToast({ title: '网络异常', icon: 'none' }); }
+    });
+  },
+  deleteActivity(e) {
+    const id = e.currentTarget.dataset.id;
+    const self = this;
+    wx.showModal({
+      title: '删除活动', content: '确定删除？', success(res) {
+        if (!res.confirm) return;
+        const token = wx.getStorageSync(TOKEN_KEY) || '';
+        wx.cloud.callFunction({
+          name: 'activity', data: { action: 'delete', token: token, id: id },
+          success(r) {
+            if (r && r.success) { wx.showToast({ title: '已删除', icon: 'success' }); self.loadActivities(); }
+            else { wx.showToast({ title: (r && r.error) || '删除失败', icon: 'none' }); }
+          }
+        });
+      }
+    });
+  },
+
+  /** 进入驿站管理专用页 */
+  goStationAdmin() {
+    wx.navigateTo({ url: '/pages/admin-station/admin-station' });
+  },
+
+  closeGuide() {
+    this.setData({ showGuide: false });
+  },
+
+  /** 进入素材管理（复用 material 云函数的 listAdmin） */
+  goMaterialAdmin() {
+    wx.showToast({ title: '素材管理请在后台 Web 端操作', icon: 'none' });
   },
 
   logout() {
@@ -126,7 +518,13 @@ Page({
           const cats = self.data.categories;
           const products = r.data.map(function (p) {
             const cat = cats.find(function (c) { return c.id === p.category; });
-            return Object.assign({}, p, { categoryName: cat ? cat.name : (p.category || '') });
+            const hasStock = p.stock !== undefined && p.stock !== null;
+            return Object.assign({}, p, {
+              categoryName: cat ? cat.name : (p.category || ''),
+              stockText: hasStock ? (p.stock + ' 件') : '未设库存',
+              saleText: p.onSale === false ? '已下架' : '在售',
+              lowStock: hasStock && Number(p.stock) <= 10
+            });
           });
           self.setData({ products: products });
         } else {
@@ -151,7 +549,8 @@ Page({
         category: 'single', categoryName: '小袋装', badge: '', tags: [], brief: '', desc: '',
         weight: '', shelfLife: '18个月', storage: '阴凉干燥处存放',
         origin: '陕西 · 渭南 · 蒲城', tone: 'amber',
-        image: '/images/product-200a.jpg', sort: this.data.products.length
+        image: '/images/product-200a.jpg', sort: this.data.products.length,
+        stock: '', onSale: true
       }
     });
   },
@@ -166,6 +565,9 @@ Page({
     // 云端存的是「分」，表单填的是「元」：编辑时先换算回元，避免保存时价格放大 100 倍
     form.price = p.price ? String(p.price / 100) : '';
     form.originalPrice = p.originalPrice ? String(p.originalPrice / 100) : '';
+    // 库存：云端可能是未设置，转成空字符串便于输入
+    form.stock = (p.stock === undefined || p.stock === null) ? '' : String(p.stock);
+    form.onSale = p.onSale !== false;
     this.setData({ editing: true, editIndex: idx, form: form });
   },
 
@@ -182,6 +584,10 @@ Page({
     const picked = this.data.categories[e.detail.value];
     if (!picked) return;
     this.setData({ 'form.category': picked.id, 'form.categoryName': picked.name });
+  },
+
+  onSaleChange(e) {
+    this.setData({ 'form.onSale': !!e.detail.value });
   },
 
   /**
@@ -273,6 +679,13 @@ Page({
         ? f.tags.split(/[、,，\s]+/).filter(Boolean)
         : (f.tags || [])
     });
+    // 库存：留空表示不参与预警，不写成 0
+    if (f.stock !== undefined && String(f.stock).trim() !== '') {
+      product.stock = Math.max(0, Math.floor(Number(f.stock) || 0));
+    } else {
+      delete product.stock;
+    }
+    product.onSale = f.onSale !== false;
     const token = wx.getStorageSync(TOKEN_KEY) || '';
     const self = this;
     this.setData({ saving: true });

@@ -5,7 +5,7 @@
     <view class="vb-text"><view class="vb-title">虚拟商品 · 无需发货</view><view class="vb-sub">免运费、无需收货地址，支付完成即到账</view></view>
   </view>
 
-  <view class="addr-card" bindtap="chooseAddress" wx:if="{{address && !allVirtual}}">
+  <view class="addr-card" bindtap="chooseAddress" wx:if="{{address && !allVirtual && deliveryMode !== 'pickup'}}">
     <view class="addr-icon">◎</view>
     <view class="addr-body">
       <view class="addr-top">
@@ -18,10 +18,35 @@
     <view class="addr-arrow">›</view>
   </view>
 
-  <view class="addr-card addr-empty" bindtap="chooseAddress" wx:if="{{!address && !allVirtual}}">
+  <view class="addr-card addr-empty" bindtap="chooseAddress" wx:if="{{!address && !allVirtual && deliveryMode !== 'pickup'}}">
     <view class="addr-icon">◎</view>
     <view class="addr-body"><view class="addr-add">＋ 请选择/新增收货地址</view></view>
     <view class="addr-arrow">›</view>
+  </view>
+
+  <view class="pay-card delivery-card" wx:if="{{!allVirtual}}">
+    <view class="pay-title">配送方式</view>
+    <view class="pay-row" bindtap="setDelivery" data-mode="express">
+      <view class="pay-ico express">递</view>
+      <view class="pay-name">快递配送<text class="dm-sub">产地直发 · 满99包邮</text></view>
+      <view class="pay-check {{deliveryMode === 'express' ? 'checked' : ''}}">✓</view>
+    </view>
+    <view class="pay-row" bindtap="setDelivery" data-mode="pickup">
+      <view class="pay-ico pickup">驿</view>
+      <view class="pay-name">驿站自提<text class="dm-sub">免运费 · 到站自取</text></view>
+      <view class="pay-check {{deliveryMode === 'pickup' ? 'checked' : ''}}">✓</view>
+    </view>
+    <view class="station-select" wx:if="{{deliveryMode === 'pickup'}}" bindtap="pickStation">
+      <view class="ss-body" wx:if="{{station}}">
+        <view class="ss-name">{{station.name}}</view>
+        <view class="ss-addr">{{station.address}}</view>
+        <view class="ss-hours" wx:if="{{station.hours}}">营业时间：{{station.hours}}</view>
+      </view>
+      <view class="ss-body ss-empty" wx:else>
+        <view class="ss-name">＋ 请选择自提点</view>
+      </view>
+      <view class="addr-arrow">›</view>
+    </view>
   </view>
 
   <view class="card order-card">
@@ -46,7 +71,20 @@
     <view class="divider"></view>
     <view class="oc-row"><text>商品金额</text><text>¥{{goodsText}}</text></view>
     <view class="oc-row"><text>运费</text><text class="{{freight === 0 ? 'free' : ''}}">{{freightText}}</text></view>
-    <view class="oc-row total"><text>实付款</text><text class="oc-total">¥{{totalText}}</text></view>
+    <view wx:if="{{coupons.length > 0}}" class="oc-coupon" bindtap="{{selectedCoupon ? '' : 'noop'}}" data-id="{{selectedCoupon ? selectedCoupon.id : ''}}">
+      <text class="oc-coupon-label">优惠券</text>
+      <view class="oc-coupon-list">
+        <view class="oc-coupon-item {{selectedCoupon && selectedCoupon.id === item.id ? 'on' : ''}}" wx:for="{{coupons}}" wx:key="id" data-id="{{item.id}}" catchtap="selectCoupon">
+          <text class="oc-coupon-name">{{item.name}}</text>
+          <text class="oc-coupon-desc">{{item.discountText}} · {{item.thresholdText}}</text>
+        </view>
+        <view class="oc-coupon-item {{!selectedCoupon ? 'on' : ''}}" data-id="" catchtap="selectCoupon" wx:if="{{selectedCoupon}}">
+          <text class="oc-coupon-name">不使用</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{couponDiscount > 0}}" class="oc-row"><text>优惠券抵扣</text><text class="free">-¥{{couponDiscount / 100}}</text></view>
+    <view class="oc-row total"><text>实付款</text><text class="oc-total">ﾥ{{totalText}}</text></view>
   </view>
 
   <view class="card remark-card">

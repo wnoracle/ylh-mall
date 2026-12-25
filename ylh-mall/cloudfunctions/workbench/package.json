@@ -1,0 +1,9 @@
+{
+  "name": "workbench",
+  "version": "1.0.0",
+  "description": "经营工作台：客户档案汇总、自动待办任务、经营统计、运营方案生成",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

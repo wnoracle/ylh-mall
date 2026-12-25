@@ -1,3 +1,6 @@
+// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+require('./polyfill');
+
 /**
  * 云函数：商品管理（后台增删改查）
  *
@@ -115,6 +118,14 @@ exports.main = async (event) => {
       p.price = Number(p.price) || 0;
       p.originalPrice = Number(p.originalPrice) || 0;
       p.sort = Number(p.sort) || 0;
+      // 库存：只在显式传入时规范化，避免历史商品被误写成 0 触发低库存预警
+      if (p.stock !== undefined && p.stock !== null && p.stock !== '') {
+        p.stock = Math.max(0, Math.floor(Number(p.stock) || 0));
+      } else {
+        delete p.stock;
+      }
+      // 上下架开关：默认上架
+      if (p.onSale !== undefined) p.onSale = p.onSale !== false;
       if (!Array.isArray(p.tags)) p.tags = [];
       const exist = await db.collection(COLL).where({ id: p.id }).get();
       const data = Object.assign({}, p, { updatedAt: db.serverDate() });

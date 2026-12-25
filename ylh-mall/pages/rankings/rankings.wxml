@@ -1,0 +1,40 @@
+<view class="page rank-page">
+  <view class="rank-tabs">
+    <view class="rank-tab {{tab === 'ranking' ? 'active' : ''}}" bindtap="setTab" data-tab="ranking">推广排行榜</view>
+    <view class="rank-tab {{tab === 'station' ? 'active' : ''}}" bindtap="setTab" data-tab="station">驿站看板</view>
+  </view>
+
+  <!-- 排行榜 -->
+  <block wx:if="{{tab === 'ranking'}}">
+    <view wx:if="{{myRank > 0}}" class="my-rank-card">
+      <text class="my-rank-label">我的排名</text>
+      <text class="my-rank-num">第 {{myRank}} 名</text>
+      <text class="my-rank-total">共 {{total}} 位推广人</text>
+    </view>
+    <view class="rank-list">
+      <view class="rank-item" wx:for="{{rankings}}" wx:key="code">
+        <view class="rank-no">{{item.rankText}}</view>
+        <view class="rank-info">
+          <view class="rank-name">{{item.name}} <text class="rank-type">{{item.typeText}}</text></view>
+          <view class="rank-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+        </view>
+      </view>
+      <view wx:if="{{rankings.length === 0}}" class="empty-tip">暂无排行数据，带码成交后自动上榜</view>
+    </view>
+  </block>
+
+  <!-- 驿站看板 -->
+  <block wx:if="{{tab === 'station'}}">
+    <view class="station-list">
+      <view class="station-item" wx:for="{{stations}}" wx:key="code">
+        <view class="st-rank">{{item.rank}}</view>
+        <view class="st-body">
+          <view class="st-name">{{item.name}} <text class="st-status">{{item.statusText}}</text></view>
+          <view class="st-addr">{{item.address}}</view>
+          <view class="st-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+        </view>
+      </view>
+      <view wx:if="{{stations.length === 0}}" class="empty-tip">暂无驿站数据</view>
+    </view>
+  </block>
+</view>

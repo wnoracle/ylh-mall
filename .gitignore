@@ -1,24 +1,19 @@
-# 依赖与构建缓存
 node_modules/
 **/node_modules/
-
-# WorkBuddy 本地状态与记忆
+.backup-20261217/
 .workbuddy/
 *.genie
-
-# 宣传册提取的原始图片素材（中间产物）
-_ylh_raw_pdf_images/
-
-# 打包产物与临时文件
 *.zip
 _*/
-_*
-
-# 敏感凭据（私钥/证书，仅存云函数环境变量）
+_ylh_raw_pdf_images/
 *.pem
 *.key
 *.p12
-
-# 系统文件
 .DS_Store
 Thumbs.db
+
+# 企业证照图片含敏感信息，不纳入版本库（发布时本地放置）
+ylh-mall/images/license.jpg
+ylh-mall/images/permit.jpg
+ylh-h5/images/license.jpg
+ylh-h5/images/permit.jpg

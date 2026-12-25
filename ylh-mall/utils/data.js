@@ -217,6 +217,20 @@ const TIPS = [
   '调味：粉条吸味强，建议后放盐，避免入味过重'
 ];
 
+/**
+ * 驿站自提点（本地兜底配置）。
+ * 正式运营以管理后台（managePromoters 云函数）录入的云数据库为准，
+ * 前端拉取失败时回退这份静态数据；站点变化只需改后台，不必发版。
+ * code 与推广码体系一致：顾客选该站自提时订单会归因到该站点的佣金明细。
+ */
+const STATIONS = [
+  {
+    code: 'Y1001', type: 'station', name: '钰洛禾农业园自提点',
+    address: '陕西省渭南市蒲城县永丰镇 钰洛禾农业园', phone: '15573277327',
+    hours: '周一至周日 8:00-18:00', status: 'active'
+  }
+];
+
 function formatPrice(fen) {
   return (fen / 100).toFixed(2).replace(/\.00$/, '');
 }
@@ -231,5 +245,6 @@ module.exports = {
   CATEGORIES,
   RECIPES,
   TIPS,
+  STATIONS,
   formatPrice
 };

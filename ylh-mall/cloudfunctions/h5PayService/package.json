@@ -1,0 +1,9 @@
+{
+  "name": "h5PayService",
+  "version": "1.0.0",
+  "description": "钰洛禾商城 H5 订单服务（MWEB 支付 + 云端订单 + 佣金）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

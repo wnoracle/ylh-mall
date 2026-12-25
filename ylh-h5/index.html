@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#8C2F22">
   <meta name="description" content="钰洛禾农业园 - 纯手工红薯粉条，北洛河沙地红薯，二十余道古法工序，产地直发。">
   <title>钰洛禾农业园 · 纯手工红薯粉条</title>
+  <!-- H5 订单服务地址：云函数 h5PayService 开通 HTTP 访问服务后填入 endpoint，
+       留空时下单降级为“客服确认收款”（如实标注，不虚假宣传在线支付） -->
+  <script>
+    window.YLH_H5PAY = {
+      endpoint: '',
+      orderHost: ''
+    };
+  </script>
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -73,6 +82,8 @@
 
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/pay.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

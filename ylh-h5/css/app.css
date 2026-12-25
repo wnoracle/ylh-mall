@@ -564,3 +564,76 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .mgi-icon { width: 42px; height: 42px; border-radius: 12px; background: #F6E8E3; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 20px; }
 .list-card .list-item { padding: 13px 4px; }
 .mine-footer { text-align: center; font-size: 11px; color: #AAA296; padding: 16px 0 30px; }
+
+/* ============ 配送方式 / 自提点 ============ */
+.pay-ico.express { background: #5C7C3A; }
+.pay-ico.pickup { background: #8C6A2F; }
+.dm-sub { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.pay-note { font-size: 11px; color: #A89F92; line-height: 1.6; padding: 10px 0 2px; border-top: 1px solid var(--line); margin-top: 6px; }
+.station-select { display: flex; align-items: center; gap: 8px; padding: 12px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+.ss-body { flex: 1; min-width: 0; }
+.ss-empty .ss-name { color: var(--red); }
+.ss-name { font-size: 14px; font-weight: 600; }
+.ss-addr { font-size: 12px; color: #5A524A; margin-top: 3px; line-height: 1.5; }
+.ss-hours { font-size: 10px; color: var(--muted); margin-top: 3px; }
+.delivery-card { border: 1px solid #EFE7D8; }
+.status-unpaid { color: #2F6E8C; }
+.od-status.status-bg-unpaid { background: linear-gradient(135deg, #2F6E8C, #4E8CA8); }
+
+/* ============ 我的推广 ============ */
+.promo-page { padding-bottom: 30px; }
+.p-hero { padding: 34px 20px 24px; text-align: center; }
+.p-hero-mark { width: 52px; height: 52px; margin: 0 auto 12px; background: var(--red); color: #fff; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.p-hero-title { font-size: 20px; font-weight: 700; }
+.p-hero-sub { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+.p-code-label { font-size: 12px; color: var(--muted); }
+.p-code { font-size: 34px; font-weight: 800; color: var(--red); letter-spacing: 4px; margin-top: 6px; }
+.bind-card { margin: 0 12px; padding: 20px; text-align: center; }
+.bind-tip { font-size: 11px; color: var(--muted); line-height: 1.8; margin-top: 12px; }
+.stat-card { margin: 12px; padding: 16px; }
+.stat-row { display: flex; }
+.ps-item { flex: 1; text-align: center; }
+.ps-num { font-size: 18px; font-weight: 700; color: var(--red); }
+.ps-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.stat-tip { font-size: 10px; color: #B3A99B; text-align: center; margin-top: 10px; line-height: 1.6; }
+.share-card { margin: 12px; padding: 18px; text-align: center; }
+.share-tip { font-size: 11px; color: var(--muted); margin-top: 10px; }
+.unbind-row { text-align: center; font-size: 12px; color: #B3A99B; padding: 14px 0 10px; cursor: pointer; }
+.promo-btn { display: block; width: 100%; background: var(--red); color: #fff; border: none; border-radius: 22px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* 扫码支付卡片 */
+.od-pay { text-align: center; padding: 18px 16px 16px; }
+.odp-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.odp-qr { margin: 14px auto 10px; width: 172px; height: 172px; background: #fff; border: 1px solid #EFE7D8; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.odp-qr svg { width: 160px; height: 160px; display: block; }
+.odp-tip { font-size: 12px; color: var(--muted); line-height: 1.6; padding: 0 10px; }
+.odp-wait { font-size: 12px; color: var(--red); margin-top: 10px; }
+
+/* H5 优惠券 */
+.coupon-page { padding-bottom: 40px; }
+.section-title { font-size: 15px; font-weight: 600; color: var(--ink); padding: 20px 16px 8px; }
+.coupon-list { padding: 0 16px; }
+.coupon-card { display: flex; background: #fff; border-radius: 10px; margin-bottom: 10px; overflow: hidden; border: 1px solid #EFE9DD; }
+.cc-left { width: 120px; background: var(--red); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0; flex-shrink: 0; }
+.cc-amount { font-size: 22px; font-weight: 700; }
+.cc-threshold { font-size: 11px; margin-top: 4px; opacity: 0.85; }
+.cc-right { flex: 1; padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; }
+.cc-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.cc-info { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.cc-btn { display: inline-block; font-size: 12px; color: #fff; background: var(--red); border-radius: 16px; padding: 4px 16px; margin-top: 8px; align-self: flex-start; }
+
+/* H5 秒杀 */
+.activity-page { padding-bottom: 40px; }
+.act-hero { background: linear-gradient(135deg, var(--red), #B8422E); padding: 28px 20px; color: #fff; }
+.act-title { font-size: 22px; font-weight: 700; }
+.act-sub { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+.act-list { padding: 12px 16px; }
+.act-card { display: flex; background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px; border: 1px solid #EFE9DD; }
+.act-img { width: 90px; height: 90px; border-radius: 8px; background: #F0EBE1; flex-shrink: 0; object-fit: cover; }
+.act-body { flex: 1; margin-left: 12px; display: flex; flex-direction: column; }
+.act-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.act-price-row { margin-top: 4px; display: flex; align-items: baseline; gap: 8px; }
+.act-seckill { font-size: 20px; font-weight: 700; color: #C0392B; }
+.act-original { font-size: 12px; color: #B0A99C; text-decoration: line-through; }
+.act-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.act-btn { display: inline-block; font-size: 13px; color: #fff; background: #C0392B; border-radius: 16px; padding: 6px 20px; margin-top: 8px; align-self: flex-start; }

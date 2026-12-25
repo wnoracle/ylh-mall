@@ -99,12 +99,22 @@
 
   var CRAFT_STEPS = ['清洗', '粉碎', '过滤', '沉淀', '打芡', '漏丝', '蒸煮', '冷冻', '晾晒'];
 
+  /* 驿站自提点（本地兜底；云端以 h5PayService/distribute 的 ylh_promoters 为准，
+     getStations 拉取失败时回退这份静态数据。code 与推广码体系一致。 */
+  var STATIONS = [
+    {
+      code: 'Y1001', type: 'station', name: '钰洛禾农业园自提点',
+      address: '陕西省渭南市蒲城县永丰镇 钰洛禾农业园', phone: '15573277327',
+      hours: '周一至周日 8:00-18:00', status: 'active'
+    }
+  ];
+
   function formatPrice(fen) {
     return (fen / 100).toFixed(2).replace(/\.00$/, '');
   }
 
   global.YLH_DATA = {
     PRODUCTS: PRODUCTS, CATEGORIES: CATEGORIES, RECIPES: RECIPES,
-    TIPS: TIPS, CRAFT_STEPS: CRAFT_STEPS, formatPrice: formatPrice
+    TIPS: TIPS, CRAFT_STEPS: CRAFT_STEPS, STATIONS: STATIONS, formatPrice: formatPrice
   };
 })(window);
