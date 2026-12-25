@@ -1,0 +1,7 @@
+{
+  "name": "uploadShippingInfo",
+  "version": "1.0.0",
+  "description": "小程序发货信息录入（wxa.sec.order.uploadShippingInfo）",
+  "main": "index.js",
+  "dependencies": { "wx-server-sdk": "~2.6.3" }
+}
