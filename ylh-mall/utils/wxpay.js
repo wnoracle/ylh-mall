@@ -9,7 +9,7 @@
 const { CONFIG, isReady } = require('./cloudbase-config');
 
 // 客户端版本探针：失败弹窗会显示它，用于确认手机跑的是哪一版代码
-const APP_VERSION = '1.2.9';
+const APP_VERSION = '1.3.0';
 
 /**
  * 发起微信支付
@@ -72,7 +72,19 @@ function pay(order) {
           package: r.payment.package,
           signType: r.payment.signType || 'RSA',
           paySign: r.payment.paySign,
-          success: function () { resolve({ ok: true }); },
+          success: function () {
+            // 支付成功后立即向微信支付服务端查单对账（幂等 + 金额校验），
+            // 替代 HTTP 回调，无需在控制台配置 WXPAY_NOTIFY_URL；
+            // 对账失败不影响用户已支付成功的结果。
+            wx.cloud.callFunction({
+              name: CONFIG.createOrderFunction,
+              data: { action: 'verifyOrder', outTradeNo: order.orderNo || order.id },
+              success: function (vres) {
+                resolve({ ok: true, verify: (vres && vres.result) || null });
+              },
+              fail: function () { resolve({ ok: true }); }
+            });
+          },
           fail: function (err) {
             const msg = (err && err.errMsg) || '';
             console.error('[ylh][pay] requestPayment 失败', err);

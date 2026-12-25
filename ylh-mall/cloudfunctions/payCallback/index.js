@@ -123,5 +123,6 @@ exports.main = async (event) => {
   } catch (e) {
     console.error('[payCallback]', e);
   }
-  return { errcode: 0 };
+  // 同时兼容 APIv3 回调应答规范与云函数直调测试
+  return { errcode: 0, code: 'SUCCESS', message: '成功' };
 };

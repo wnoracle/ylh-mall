@@ -136,20 +136,32 @@ PARAM_ERROR「输入源 /body/notify_url 映射到字段 通知地址 必填性�
 https://ylh-agri-mall.app.workbuddy.host/notify 并无条件下发，已部署生效，
 微信下单接口实测不再报 notify_url 校验错误。
 
-订单状态在小程序端支付成功后会立即推进到「待发货」，用户马上能看到，
-所以不配真实回调服务也能正常收款、正常显示订单状态（服务端对账走前端/查单兜底）。
+【2026-12-25 服务端对账已改为「主动查单」，无需配置 HTTP 访问服务】
+小程序端 wx.requestPayment 成功后会自动调用 createWxPayOrder 的
+action='verifyOrder'，云函数用商户证书签名向微信支付
+GET /v3/pay/transactions/out-trade-no/{商户订单号}?mchid=... 查询真实交易结果，
+校验金额后幂等写入 ylh_pay_results 并同步 ylh_orders 状态。
+因此 payCallback 的 HTTP 访问服务、WXPAY_NOTIFY_URL、WXPAY_API_V3_KEY
+全部可留空，不需要在控制台做任何回调配置，服务端对账依然有效。
 
-若要做服务端对账/状态兜底，给 payCallback 配一个公网 HTTPS 回调地址：
-  云开发控制台 → 云函数 → payCallback → HTTP访问服务 → 开通，
-  复制生成的 HTTPS 地址，填入 createWxPayOrder 环境变量 WXPAY_NOTIFY_URL。
-回调已做幂等（按订单号去重）和金额校验，微信重发不会重复入账。
+（可选进阶）若仍希望微信主动推送回调，可按下面步骤配置，非必需：
+  1) 微信开发者工具 → 云开发 → 更多 → HTTP访问服务 → 开通
+  2) 新建触发路径，如 /payCallback，指向云函数 payCallback
+  3) 复制生成的 HTTPS 地址（如 https://<环境ID>.service.tcloudbase.com/payCallback）
+  4) 给 createWxPayOrder 与 h5PayService 配环境变量 WXPAY_NOTIFY_URL=该地址
+  5) 给 payCallback 配 WXPAY_API_V3_KEY（商户平台设置的 32 位 APIv3 密钥）
+  payCallback 已做幂等（按订单号去重）、金额校验，并返回 APIv3 规范应答
+  {"errcode":0,"code":"SUCCESS","message":"成功"}。
 
 --------------------------------------------------------
 第五步：接入订单发货管理（微信侧强制要求）
 --------------------------------------------------------
 实物交易必须接入，否则交易受限。
 登录 mp.weixin.qq.com → 支付与交易 → 订单管理 → 发货信息录入，按指引接入。
-（可在后台手工录入发货信息，或用微信的发货信息录入接口自动化。）
+（本小程序后台无「自主录入」入口，已部署 uploadShippingInfo 云函数走接口上传；
+  同时须在「订单管理 → 订单信息录入」填写订单详情 path：
+  pages/order-detail/order-detail?id=${商品订单号}&channel=1，
+  否则调起支付会报 requestPayment:fail access denied。）
 
 --------------------------------------------------------
 第六步：真机验证

@@ -14,7 +14,9 @@ require('./polyfill');
  *   WXPAY_SERIAL_NO    商户 API 证书序列号
  *   WXPAY_PRIVATE_KEY  商户 API 私钥（apiclient_key.pem 全文，或 base64）
  *   WXPAY_NOTIFY_URL   支付回调 HTTPS 地址（可选；APIv3 下单必填 notify_url，
- *                      未配置时自动使用 apiv3.js 中的 HTTPS 兜底地址，对账走前端/查单兜底）
+ *                      未配置时自动使用 apiv3.js 中的 HTTPS 兜底地址。
+ *                      服务端对账无需 HTTP 回调：支付成功后前端触发本函数
+ *                      action='verifyOrder' 主动向微信支付查单并幂等落库）
  * 配置路径：云开发控制台 → 云函数 → createWxPayOrder → 配置 → 环境变量。
  *
  * 部署：微信开发者工具中右键本目录 → 上传并部署：云端安装依赖
@@ -25,6 +27,7 @@ const api = require('./apiv3.js');
 
 const APPID = 'wx129ac07bfa5665a6'; // 与商户号绑定的认证小程序
 const ORDER_PATH = '/v3/pay/transactions/jsapi';
+const QUERY_PATH_PREFIX = '/v3/pay/transactions/out-trade-no/';
 
 exports.main = async (event) => {
   const outTradeNo = event.outTradeNo;
@@ -51,6 +54,63 @@ exports.main = async (event) => {
         notifyUrl: cfg.notifyUrl || '(未设置)'
       }
     };
+  }
+
+  // 服务端查单对账：替代 HTTP 回调，支付成功后由前端触发，无需配置控制台回调地址。
+  // 向微信支付查询真实交易状态，校验金额后幂等写入 ylh_pay_results 并同步订单。
+  if (event.action === 'verifyOrder') {
+    const verifyNo = String(outTradeNo || '').trim();
+    if (!verifyNo) return { success: false, error: '缺少 outTradeNo' };
+    try {
+      const cfg = api.getConfig();
+      if (!cfg.mchId || !cfg.privateKey) return { success: false, error: '支付未配置' };
+      const urlPath = QUERY_PATH_PREFIX + encodeURIComponent(verifyNo) + '?mchid=' + cfg.mchId;
+      const resp = await api.requestApi('GET', urlPath, null);
+      const data = resp.data || {};
+      if (resp.status !== 200 || data.trade_state !== 'SUCCESS') {
+        return { success: true, verified: false, tradeState: data.trade_state || '(无)', status: resp.status };
+      }
+      const paidFee = Number((data.amount && data.amount.total) || 0);
+      const db = cloud.database();
+      // 幂等：按商户订单号去重，重复查单不重复入账
+      const exist = await db.collection('ylh_pay_results').where({ outTradeNo: verifyNo }).limit(1).get();
+      const inserted = !(exist && exist.data && exist.data.length);
+      if (inserted) {
+        await db.collection('ylh_pay_results').add({
+          data: {
+            outTradeNo: verifyNo, totalFee: paidFee, resultCode: 'SUCCESS',
+            attach: data.attach || '', paidAt: db.serverDate(), source: 'verifyOrder'
+          }
+        });
+      }
+      // 金额校验后同步云端订单状态（虚拟=done，实物=pending，与前端一致）
+      let amountMatched = true;
+      try {
+        const found = await db.collection('ylh_orders').where({ order_no: verifyNo }).limit(1).get();
+        const order = found && found.data && found.data[0];
+        if (order) {
+          const orderAmt = Number(order.total || 0);
+          if (orderAmt && orderAmt !== paidFee) {
+            amountMatched = false;
+            console.error('[verifyOrder] amount mismatch', verifyNo, orderAmt, paidFee);
+          } else {
+            await db.collection('ylh_orders').doc(order._id).update({
+              data: {
+                status: order.virtual ? 'done' : 'pending',
+                paid_fee: paidFee,
+                paid_at: db.serverDate()
+              }
+            });
+          }
+        }
+      } catch (e) { console.error('[verifyOrder] order sync failed:', e && e.message); }
+      return {
+        success: true, verified: true, tradeState: 'SUCCESS', totalFee: paidFee,
+        duplicate: !inserted, amountMatched: amountMatched
+      };
+    } catch (e) {
+      return { success: false, error: (e && e.message) || '查单异常' };
+    }
   }
 
   if (!totalFee || totalFee <= 0) return { success: false, error: '订单金额无效' };
