@@ -12,8 +12,8 @@
       <view class="act-body">
         <view class="act-name">{{item.productName}}</view>
         <view class="act-price-row">
-          <text class="act-seckill">ﾥ{{item.seckillPriceText}}</text>
-          <text class="act-original">ﾥ{{item.originalPriceText}}</text>
+          <text class="act-seckill">¥{{item.seckillPriceText}}</text>
+          <text class="act-original">¥{{item.originalPriceText}}</text>
         </view>
         <view class="act-meta">仅剩 {{item.stockText}} · {{item.endText}} 截止</view>
         <view class="act-btn {{item.stock <= 0 ? 'disabled' : ''}}" data-id="{{item.id}}" bindtap="onJoin">

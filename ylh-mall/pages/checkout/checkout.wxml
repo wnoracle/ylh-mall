@@ -84,7 +84,7 @@
       </view>
     </view>
     <view wx:if="{{couponDiscount > 0}}" class="oc-row"><text>优惠券抵扣</text><text class="free">-¥{{couponDiscount / 100}}</text></view>
-    <view class="oc-row total"><text>实付款</text><text class="oc-total">ﾥ{{totalText}}</text></view>
+    <view class="oc-row total"><text>实付款</text><text class="oc-total">¥{{totalText}}</text></view>
   </view>
 
   <view class="card remark-card">

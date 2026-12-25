@@ -82,7 +82,7 @@
             <text class="cm-status st-{{item.status}}">{{item.statusText}}</text>
           </view>
           <view class="apc-line2">订单 {{item.orderNo}} · 实付 ¥{{item.totalText}}</view>
-          <view class="apc-line3">{{item.timeText}} · 佣金 <text class="cm-money">ﾥ{{item.commissionText}}</text></view>
+          <view class="apc-line3">{{item.timeText}} · 佣金 <text class="cm-money">¥{{item.commissionText}}</text></view>
         </view>
         <view class="apc-actions">
           <view class="apc-btn" bindtap="markStatus" data-order="{{item.orderNo}}" data-status="confirmed" wx:if="{{item.status === 'pending'}}">确认</view>

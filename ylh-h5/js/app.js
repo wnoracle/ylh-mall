@@ -1109,7 +1109,7 @@
       .then(function (r) {
         if (!r.success) return;
         var html = r.data.map(function (t) {
-          return '<div class="coupon-card"><div class="cc-left"><div class="cc-amount">ﾥ' + (t.discount / 100).toFixed(2) + '</div><div class="cc-threshold">' + (t.threshold > 0 ? '满' + (t.threshold / 100).toFixed(0) + '元' : '无门槛') + '</div></div>' +
+          return '<div class="coupon-card"><div class="cc-left"><div class="cc-amount">¥' + (t.discount / 100).toFixed(2) + '</div><div class="cc-threshold">' + (t.threshold > 0 ? '满' + (t.threshold / 100).toFixed(0) + '元' : '无门槛') + '</div></div>' +
             '<div class="cc-right"><div class="cc-name">' + esc(t.name) + '</div><div class="cc-info">' + (t.total > 0 ? '已领' + t.claimed + '/' + t.total : '限量发放') + '</div>' +
             '<div class="cc-btn" data-action="claimCoupon" data-id="' + t.id + '">立即领取</div></div></div>';
         }).join('') || '<div class="empty-tip">暂无可领取优惠券</div>';
@@ -1134,7 +1134,7 @@
         var html = r.data.map(function (a) {
           return '<div class="act-card"><img class="act-img" src="' + (a.productImage || '') + '" mode="aspectFill" />' +
             '<div class="act-body"><div class="act-name">' + esc(a.productName) + '</div>' +
-            '<div class="act-price-row"><span class="act-seckill">ﾥ' + (a.seckillPrice / 100).toFixed(2) + '</span><span class="act-original">ﾥ' + (a.originalPrice / 100).toFixed(2) + '</span></div>' +
+            '<div class="act-price-row"><span class="act-seckill">¥' + (a.seckillPrice / 100).toFixed(2) + '</span><span class="act-original">¥' + (a.originalPrice / 100).toFixed(2) + '</span></div>' +
             '<div class="act-meta">仅剩 ' + a.stock + ' 件</div>' +
             '<div class="act-btn" data-action="joinActivity" data-id="' + a.id + '">立即抢购</div></div></div>';
         }).join('');
