@@ -87,7 +87,10 @@ exports.main = async (event) => {
   if (!openid && orderNo) {
     try {
       const db = cloud.database();
-      const found = await db.collection('ylh_orders').where({ orderNo: orderNo }).limit(1).get();
+      let found = await db.collection('ylh_orders').where({ order_no: orderNo }).limit(1).get();
+      if (!(found && found.data && found.data.length)) {
+        found = await db.collection('ylh_orders').where({ orderNo: orderNo }).limit(1).get();
+      }
       const order = found && found.data && found.data[0];
       if (order && order.openid) openid = order.openid;
     } catch (err) { /* 查单失败时交由参数校验返回明确错误 */ }
@@ -165,13 +168,18 @@ exports.main = async (event) => {
 
   if (orderNo) {
     try {
-      await cloud.database().collection('ylh_orders').where({ orderNo: orderNo }).update({
+      const coll = cloud.database().collection('ylh_orders');
+      const updateData = {
         data: {
           shippingUploaded: true,
           shippingLogisticsType: body.logistics_type,
           shippingUploadedAt: cloud.database().serverDate()
         }
-      });
+      };
+      let up = await coll.where({ order_no: orderNo }).update(updateData);
+      if (!(up && up.stats && up.stats.updated)) {
+        await coll.where({ orderNo: orderNo }).update(updateData);
+      }
     } catch (err3) { /* 订单状态回写失败不影响发货信息已录入的事实 */ }
   }
 

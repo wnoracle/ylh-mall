@@ -9,7 +9,7 @@
 const { CONFIG, isReady } = require('./cloudbase-config');
 
 // 客户端版本探针：失败弹窗会显示它，用于确认手机跑的是哪一版代码
-const APP_VERSION = '1.2.8';
+const APP_VERSION = '1.2.9';
 
 /**
  * 发起微信支付

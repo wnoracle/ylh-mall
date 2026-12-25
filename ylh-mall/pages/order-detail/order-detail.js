@@ -19,16 +19,57 @@ Page({
   data: { order: {}, goodsText: '0', freightText: '包邮', totalText: '0' },
 
   onLoad(options) {
-    this.orderId = options.id;
+    // 兼容三种入口：小程序内传 id / orderNo，微信「小程序购物订单」传 ?id=${商品订单号}
+    this.orderId = options.id || options.orderNo || options.out_trade_no || '';
     this.refresh();
   },
 
   refresh() {
-    const o = store.orders.get(this.orderId);
+    let o = store.orders.get(this.orderId);
     if (!o) {
-      wx.showToast({ title: '订单不存在', icon: 'none' });
+      o = store.orders.list().find(function (x) {
+        return x.orderNo === this.orderId || x.id === this.orderId;
+      }.bind(this)) || null;
+    }
+    if (o) {
+      this.renderOrder(o);
       return;
     }
+    // 本地无缓存（例如从微信「小程序购物订单」跳转）：按商户订单号查云端备份
+    if (this.orderId && wx.cloud && wx.cloud.database) {
+      const self = this;
+      wx.showLoading({ title: '加载订单', mask: true });
+      wx.cloud.database().collection('ylh_orders').where({
+        order_no: this.orderId
+      }).limit(1).get().then(function (res) {
+        wx.hideLoading();
+        const row = res && res.data && res.data[0];
+        if (!row) { wx.showToast({ title: '订单不存在', icon: 'none' }); return; }
+        const remote = {
+          id: row.order_key || self.orderId,
+          orderNo: row.order_no || self.orderId,
+          status: row.status || 'pending',
+          items: row.items || [],
+          total: row.total || 0,
+          freight: row.freight || 0,
+          address: row.address || null,
+          remark: row.remark || '',
+          payMethod: row.pay_method || 'wechat',
+          virtual: !!row.virtual,
+          createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+        };
+        self.renderOrder(remote);
+      }).catch(function () {
+        wx.hideLoading();
+        wx.showToast({ title: '订单不存在', icon: 'none' });
+      });
+    } else {
+      wx.showToast({ title: '订单不存在', icon: 'none' });
+    }
+  },
+
+  renderOrder(o) {
+    this.orderId = o.id;
     const st = STATUS[o.status] || STATUS.pending;
     const goods = o.items.reduce(function (s, g) { return s + g.price * g.qty; }, 0);
     // 虚拟补差订单：支付完成后显示「已支付 / 无需发货」，其余沿用通用文案
