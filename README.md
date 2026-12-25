@@ -8,9 +8,8 @@
 - 根目录 *.md / *.txt：需求、测试、交接与部署文档
 
 ## 安全说明
-以下敏感/非代码文件已排除，未纳入版本库：
+以下非代码/敏感文件已排除，未纳入版本库：
 - 营业执照、证书、公私钥（*.pem / *.jpg / *.png / *.zip）
-- 含密钥或支付敏感逻辑的云函数文件（cloudfunctions/createWxPayOrder/apiv3.js、h5PayService/apiv3.js、workbench/index.js）
 - node_modules、miniprogram_npm、临时目录、private 配置文件
 
-部署时请从安全渠道单独获取上述文件并通过环境变量注入密钥。
+支付私钥（WXPAY_PRIVATE_KEY）与 AI_API_KEY 在代码中均通过环境变量读取，仓库中不包含真实密钥；部署时请从安全渠道单独配置。
