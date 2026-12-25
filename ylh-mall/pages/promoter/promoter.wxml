@@ -29,9 +29,9 @@
 
     <view class="card stat-card">
       <view class="stat-row">
-        <view class="stat-item"><view class="stat-num">¥{{summary.pendingText}}</view><view class="stat-label">待确认</view></view>
-        <view class="stat-item"><view class="stat-num">¥{{summary.confirmedText}}</view><view class="stat-label">已确认</view></view>
-        <view class="stat-item"><view class="stat-num">¥{{summary.settledText}}</view><view class="stat-label">已结算</view></view>
+        <view class="stat-item"><view class="stat-num">￥{{summary.pendingText}}</view><view class="stat-label">待确认</view></view>
+        <view class="stat-item"><view class="stat-num">￥{{summary.confirmedText}}</view><view class="stat-label">已确认</view></view>
+        <view class="stat-item"><view class="stat-num">￥{{summary.settledText}}</view><view class="stat-label">已结算</view></view>
       </view>
       <view class="stat-tip">待确认 = 订单已下单未对账；已确认 = 公司对账确认；已结算 = 佣金已发放</view>
     </view>
@@ -59,7 +59,7 @@
           <view class="rec-time">{{item.timeText}}</view>
         </view>
         <view class="rec-right">
-          <view class="rec-commission">+¥{{item.commissionText}}</view>
+          <view class="rec-commission">+￥{{item.commissionText}}</view>
           <view class="rec-status st-{{item.status}}">{{item.statusText}}</view>
         </view>
       </view>

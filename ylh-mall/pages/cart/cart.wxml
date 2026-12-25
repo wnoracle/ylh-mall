@@ -20,7 +20,7 @@
         <view class="ci-name">{{item.name}}</view>
         <view class="ci-spec">{{item.spec}}</view>
         <view class="ci-bottom">
-          <view class="ci-price">¥{{item.priceText}}</view>
+          <view class="ci-price">￥{{item.priceText}}</view>
           <view class="qty-ctrl">
             <view class="qty-btn" data-key="{{item.key}}" data-op="dec" bindtap="onQty">−</view>
             <text class="qty-num">{{item.qty}}</text>
@@ -38,8 +38,8 @@
     <view class="cf-check {{allSelected ? 'checked' : ''}}" bindtap="onToggleAll">✓</view>
     <text class="cf-all" bindtap="onToggleAll">全选</text>
     <view class="cf-total">
-      <view>合计：<text class="cf-price">¥{{totalText}}</text></view>
-      <view class="cf-save" wx:if="{{saveText > 0}}">已优惠 ¥{{saveText}}</view>
+      <view>合计：<text class="cf-price">￥{{totalText}}</text></view>
+      <view class="cf-save" wx:if="{{saveText > 0}}">已优惠 ￥{{saveText}}</view>
     </view>
     <button class="cf-btn" bindtap="checkout">去结算({{selectedCount}})</button>
   </view>

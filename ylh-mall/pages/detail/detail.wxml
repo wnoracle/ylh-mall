@@ -11,8 +11,8 @@
 
   <view class="detail-price-bar">
     <view class="dp-left">
-      <view class="dp-price"><text class="dp-yen">¥</text>{{priceText}}</view>
-      <view class="dp-origin">¥{{originText}}</view>
+      <view class="dp-price"><text class="dp-yen">￥</text>{{priceText}}</view>
+      <view class="dp-origin">￥{{originText}}</view>
     </view>
     <view class="dp-sales">已售 {{sales}} 件</view>
   </view>

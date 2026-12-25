@@ -80,7 +80,7 @@
       <view class="activity-mgmt-item" wx:for="{{activities}}" wx:key="id">
         <view class="ami-main">
           <view class="ami-name">{{item.title}}</view>
-          <view class="ami-meta">{{item.productName}} · 秒杀价¥{{item.seckillPriceText}} · 库存{{item.stock}}件 · {{item.statusText}}</view>
+          <view class="ami-meta">{{item.productName}} · 秒杀价￥{{item.seckillPriceText}} · 库存{{item.stock}}件 · {{item.statusText}}</view>
         </view>
         <view class="ami-actions">
           <text class="ami-btn" data-id="{{item.id}}" bindtap="editActivity">编辑</text>
@@ -117,7 +117,7 @@
         <view class="pi-body">
           <view class="pi-name">{{item.name}}</view>
           <view class="pi-meta">{{item.spec}} · {{item.categoryName || item.category}}</view>
-          <view class="pi-price">¥{{item.price / 100}} <text wx:if="{{item.originalPrice > item.price}}" class="pi-old">¥{{item.originalPrice / 100}}</text></view>
+          <view class="pi-price">￥{{item.price / 100}} <text wx:if="{{item.originalPrice > item.price}}" class="pi-old">￥{{item.originalPrice / 100}}</text></view>
           <view class="pi-stock {{item.lowStock ? 'warn' : ''}}">
             <text>{{item.stockText}}</text>
             <text class="pi-sale {{item.onSale === false ? 'off' : ''}}">{{item.saleText}}</text>

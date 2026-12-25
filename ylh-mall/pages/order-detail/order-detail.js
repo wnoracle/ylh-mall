@@ -85,7 +85,7 @@ Page({
         items: o.items.map(function (g) { return Object.assign({}, g, { priceText: formatPrice(g.price) }); })
       }),
       goodsText: formatPrice(goods),
-      freightText: o.freight === 0 ? '包邮' : '¥' + formatPrice(o.freight),
+      freightText: o.freight === 0 ? '包邮' : '￥' + formatPrice(o.freight),
       totalText: formatPrice(o.total)
     });
   },

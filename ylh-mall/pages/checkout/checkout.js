@@ -48,7 +48,7 @@ Page({
       address: store.addresses.getDefault(),
       goodsText: formatPrice(goods),
       freight: freight,
-      freightText: freight === 0 ? (allVirtual ? '无需配送' : (deliveryMode === 'pickup' ? '自提免运费' : '包邮')) : '¥' + formatPrice(freight),
+      freightText: freight === 0 ? (allVirtual ? '无需配送' : (deliveryMode === 'pickup' ? '自提免运费' : '包邮')) : '￥' + formatPrice(freight),
       totalText: formatPrice(goods + freight),
       promoterCode: promoter.orderCode()
     });
@@ -156,7 +156,7 @@ Page({
       : (goods >= FREE_SHIPPING ? 0 : (this.data.items.length > 0 ? SHIPPING_FEE : 0));
     this.setData({
       freight: freight,
-      freightText: freight === 0 ? (allVirtual ? '无需配送' : (pickup ? '自提免运费' : '包邮')) : '¥' + formatPrice(freight),
+      freightText: freight === 0 ? (allVirtual ? '无需配送' : (pickup ? '自提免运费' : '包邮')) : '￥' + formatPrice(freight),
       totalText: formatPrice(goods + freight)
     });
   },

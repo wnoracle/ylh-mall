@@ -18,7 +18,7 @@
       <text class="pc-tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</text>
     </view>
     <view class="pc-bottom">
-      <view class="pc-price"><text class="pc-yen">¥</text>{{priceText}}<text class="pc-spec"> / {{product.spec}}</text></view>
+      <view class="pc-price"><text class="pc-yen">￥</text>{{priceText}}<text class="pc-spec"> / {{product.spec}}</text></view>
       <view class="pc-add" catchtap="onAdd">+</view>
     </view>
   </view>

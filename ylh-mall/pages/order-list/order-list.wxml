@@ -25,7 +25,7 @@
           <view class="oc-spec">{{good.spec}}</view>
         </view>
         <view class="oc-right">
-          <view class="oc-price">¥{{good.priceText}}</view>
+          <view class="oc-price">￥{{good.priceText}}</view>
           <view class="oc-qty">×{{good.qty}}</view>
         </view>
       </view>

@@ -16,7 +16,7 @@
         <view class="rank-no">{{item.rankText}}</view>
         <view class="rank-info">
           <view class="rank-name">{{item.name}} <text class="rank-type">{{item.typeText}}</text></view>
-          <view class="rank-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+          <view class="rank-meta">{{item.orders}} 单 · 佣金 ￥{{item.commissionText}}</view>
         </view>
       </view>
       <view wx:if="{{rankings.length === 0}}" class="empty-tip">暂无排行数据，带码成交后自动上榜</view>
@@ -31,7 +31,7 @@
         <view class="st-body">
           <view class="st-name">{{item.name}} <text class="st-status">{{item.statusText}}</text></view>
           <view class="st-addr">{{item.address}}</view>
-          <view class="st-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+          <view class="st-meta">{{item.orders}} 单 · 佣金 ￥{{item.commissionText}}</view>
         </view>
       </view>
       <view wx:if="{{stations.length === 0}}" class="empty-tip">暂无驿站数据</view>

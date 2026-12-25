@@ -3,7 +3,7 @@
   <view class="coupon-list">
     <view class="coupon-card" wx:for="{{templates}}" wx:key="id">
       <view class="cc-left">
-        <view class="cc-amount">¥{{item.discountText}}</view>
+        <view class="cc-amount">￥{{item.discountText}}</view>
         <view class="cc-threshold">{{item.thresholdText}}</view>
       </view>
       <view class="cc-right">
@@ -21,7 +21,7 @@
   <view class="coupon-list">
     <view class="coupon-card mine {{item.status}}" wx:for="{{userCoupons}}" wx:key="id">
       <view class="cc-left">
-        <view class="cc-amount">¥{{item.discountText}}</view>
+        <view class="cc-amount">￥{{item.discountText}}</view>
         <view class="cc-threshold">{{item.thresholdText}}</view>
       </view>
       <view class="cc-right">

@@ -28,14 +28,14 @@
         <view class="odg-spec">{{item.spec}}</view>
       </view>
       <view class="odg-right">
-        <view class="odg-price">¥{{item.priceText}}</view>
+        <view class="odg-price">￥{{item.priceText}}</view>
         <view class="odg-qty">×{{item.qty}}</view>
       </view>
     </view>
     <view class="divider"></view>
-    <view class="odg-row"><text>商品金额</text><text>¥{{goodsText}}</text></view>
+    <view class="odg-row"><text>商品金额</text><text>￥{{goodsText}}</text></view>
     <view class="odg-row"><text>运费</text><text>{{freightText}}</text></view>
-    <view class="odg-row total"><text>实付款</text><text class="odg-total">¥{{totalText}}</text></view>
+    <view class="odg-row total"><text>实付款</text><text class="odg-total">￥{{totalText}}</text></view>
   </view>
 
   <view class="card od-info">

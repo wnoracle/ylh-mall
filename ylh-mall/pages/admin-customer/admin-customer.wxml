@@ -40,7 +40,7 @@
             <text class="ci-level lv-{{item.level}}">{{item.levelText}}</text>
           </view>
           <view class="ci-phone">{{item.phone || '无手机号'}}</view>
-          <view class="ci-meta">{{item.orderCount}} 单 · 累计 ¥{{item.totalText}} · 最近 {{item.lastText}}</view>
+          <view class="ci-meta">{{item.orderCount}} 单 · 累计 ￥{{item.totalText}} · 最近 {{item.lastText}}</view>
           <view wx:if="{{item.tagText}}" class="ci-tags">{{item.tagText}}</view>
         </view>
         <view class="ci-arrow">›</view>
@@ -64,7 +64,7 @@
 
       <view class="md-row"><text class="md-k">手机号</text><text class="md-v">{{detail.phone || '—'}}</text></view>
       <view class="md-row"><text class="md-k">收货地址</text><text class="md-v">{{detail.region}}{{detail.detail}}</text></view>
-      <view class="md-row"><text class="md-k">累计消费</text><text class="md-v">¥{{detail.totalText}}</text></view>
+      <view class="md-row"><text class="md-k">累计消费</text><text class="md-v">￥{{detail.totalText}}</text></view>
       <view class="md-row"><text class="md-k">下单次数</text><text class="md-v">{{detail.orderCount}} 单</text></view>
       <view class="md-row"><text class="md-k">最近下单</text><text class="md-v">{{detail.lastText}}</text></view>
       <view class="md-row"><text class="md-k">来源推广码</text><text class="md-v">{{detail.promoterCode || '—'}}</text></view>

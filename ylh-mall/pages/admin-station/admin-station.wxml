@@ -23,7 +23,7 @@
         <view class="dash-rank">{{item.rank}}</view>
         <view class="dash-body">
           <view class="dash-name">{{item.name}} <text class="dash-status">{{item.statusText}}</text></view>
-          <view class="dash-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+          <view class="dash-meta">{{item.orders}} 单 · 佣金 ￥{{item.commissionText}}</view>
         </view>
       </view>
     </view>

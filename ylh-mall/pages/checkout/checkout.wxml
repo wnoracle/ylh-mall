@@ -64,12 +64,12 @@
         <view class="oc-spec">{{item.spec}}</view>
       </view>
       <view class="oc-right">
-        <view class="oc-price">¥{{item.priceText}}</view>
+        <view class="oc-price">￥{{item.priceText}}</view>
         <view class="oc-qty">×{{item.qty}}</view>
       </view>
     </view>
     <view class="divider"></view>
-    <view class="oc-row"><text>商品金额</text><text>¥{{goodsText}}</text></view>
+    <view class="oc-row"><text>商品金额</text><text>￥{{goodsText}}</text></view>
     <view class="oc-row"><text>运费</text><text class="{{freight === 0 ? 'free' : ''}}">{{freightText}}</text></view>
     <view wx:if="{{coupons.length > 0}}" class="oc-coupon" bindtap="{{selectedCoupon ? '' : 'noop'}}" data-id="{{selectedCoupon ? selectedCoupon.id : ''}}">
       <text class="oc-coupon-label">优惠券</text>
@@ -83,8 +83,8 @@
         </view>
       </view>
     </view>
-    <view wx:if="{{couponDiscount > 0}}" class="oc-row"><text>优惠券抵扣</text><text class="free">-¥{{couponDiscount / 100}}</text></view>
-    <view class="oc-row total"><text>实付款</text><text class="oc-total">¥{{totalText}}</text></view>
+    <view wx:if="{{couponDiscount > 0}}" class="oc-row"><text>优惠券抵扣</text><text class="free">-￥{{couponDiscount / 100}}</text></view>
+    <view class="oc-row total"><text>实付款</text><text class="oc-total">￥{{totalText}}</text></view>
   </view>
 
   <view class="card remark-card">
@@ -107,7 +107,7 @@
   </view>
 
   <view class="submit-bar">
-    <view class="sb-total">合计 <text>¥{{totalText}}</text></view>
+    <view class="sb-total">合计 <text>￥{{totalText}}</text></view>
     <button class="sb-btn" bindtap="submitOrder">提交订单</button>
   </view>
 
