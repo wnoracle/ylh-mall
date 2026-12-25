@@ -193,10 +193,8 @@ exports.main = async (event) => {
           h5_info: { type: 'Wap' }
         }
       };
-      if (cfg.notifyUrl) bodyObj.notify_url = cfg.notifyUrl;
-      // notify_url 为 APIv3 必填项：未配置回调时用占位地址（对账走 queryOrder 查单），
-      // 与 createWxPayOrder 云函数的约定保持一致
-      if (!bodyObj.notify_url) bodyObj.notify_url = 'https://ylh-mall.app.workbuddy.host/notify';
+      // notify_url 为 APIv3 必填项：apiv3.js 已提供 HTTPS 兜底地址，无条件下发
+      bodyObj.notify_url = cfg.notifyUrl;
 
       const resp = await api.requestApi('POST', MWEB_PATH, bodyObj);
       const data = resp.data || {};

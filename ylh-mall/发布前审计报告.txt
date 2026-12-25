@@ -1,10 +1,12 @@
 ========================================================
 钰洛禾商城 · 上线前审计与部署报告
-更新日期：2026-12-25（二次更新）
+更新日期：2026-12-25（三次更新：修复 notify_url 必填校验）
 ========================================================
 
 【总结论】
 代码、云函数、支付签名链路、资质图片、订单发货接口与代码上传均已由 AI 自动完成。
+2026-12-25 修复 APIv3 下单 notify_url 必填校验失败（PARAM_ERROR /body/notify_url），
+两个支付云函数已内置 HTTPS 兜底回调地址并重新部署，微信下单接口探活确认不再报该错。
 小程序 1.2.8 已上传至微信公众平台（开发版），已生成扫码预览二维码
 （ylh-mall-preview-qr.png，可绕开真机调试连接断开），H5 静态版已发布公网。
 订单发货管理已开通且无自主录入入口，已部署 uploadShippingInfo 云函数走接口上传。
@@ -98,4 +100,7 @@ GitHub：https://github.com/wnoracle/ylh-mall
 - 给 createWxPayOrder 配 WXPAY_API_V3_KEY 并启用 payCallback HTTP 访问服务，
   可获得服务端回调对账（当前由前端支付成功推进状态，不影响收款）。
 - 清理云环境中 12 个历史测试函数（hello-*、big-*、probe-sdk 等）。
-- H5 支付云函数 h5PayService 的 notify_url 占位域名可按正式域名调整。
+- 如需服务端回调对账，在云开发控制台为 payCallback 开通 HTTP 访问服务，
+  并将生成的 HTTPS 地址填入 createWxPayOrder / h5PayService 的 WXPAY_NOTIFY_URL
+  覆盖内置兜底地址 https://ylh-agri-mall.app.workbuddy.host/notify。
+  （2026-12-25 已修复 notify_url 必填校验失败，支付云函数全量 redeploy 并实测通过）

@@ -17,6 +17,8 @@ const crypto = require('crypto');
 const FALLBACK_SERIAL_NO = '2DC49E047E796AA2EDF0C387E772D8F9B3279CFF';
 // 商户号非机密（前端配置亦有记录），作为环境变量缺失时的兜底，避免漏配导致下单失败
 const FALLBACK_MCH_ID = '1009867114';
+// APIv3 下单接口 notify_url 必填，未配置 WXPAY_NOTIFY_URL 时用已发布的 HTTPS 地址兜底
+const FALLBACK_NOTIFY_URL = 'https://ylh-agri-mall.app.workbuddy.host/notify';
 
 
 /** 规范化私钥：兼容直接 PEM / base64 / 字面 \n / 首尾引号与空白四种形态 */
@@ -84,7 +86,7 @@ function getConfig() {
     apiV3Key: process.env.WXPAY_API_V3_KEY || '',
     privateKey: nk.key,
     privateKeyError: nk.error,
-    notifyUrl: process.env.WXPAY_NOTIFY_URL || ''
+    notifyUrl: process.env.WXPAY_NOTIFY_URL || FALLBACK_NOTIFY_URL
   };
 }
 

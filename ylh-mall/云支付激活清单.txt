@@ -90,8 +90,9 @@
   WXPAY_PRIVATE_KEY  = （apiclient_key.pem 全文）
   WXPAY_API_V3_KEY   = （第一步设置的 32 位 APIv3 密钥）
 
-两个可选变量：
-  WXPAY_NOTIFY_URL   = 支付回调地址（见第四步；不配也能收款，仅影响服务端对账）
+一个可选变量：
+  WXPAY_NOTIFY_URL   = 支付回调地址（见第四步；APIv3 下单必填 notify_url，
+                      未配置时代码自动使用 HTTPS 兜底地址，不影响收款与前端状态推进）
 
 注意：私钥是带换行的 PEM。环境变量里可直接粘贴全文（换行保留），
       也可以贴 base64（代码两种都支持）。
@@ -128,8 +129,15 @@
 --------------------------------------------------------
 第四步：支付回调（可选，仅影响服务端对账）
 --------------------------------------------------------
+【2026-12-25 修复】微信支付 APIv3 的 /v3/pay/transactions/jsapi 规定 notify_url 为必填项，
+此前未配置 WXPAY_NOTIFY_URL 时不下发该字段，导致微信报
+PARAM_ERROR「输入源 /body/notify_url 映射到字段 通知地址 必填性规则校验失败」。
+现 createWxPayOrder / h5PayService 均已内置 HTTPS 兜底地址
+https://ylh-agri-mall.app.workbuddy.host/notify 并无条件下发，已部署生效，
+微信下单接口实测不再报 notify_url 校验错误。
+
 订单状态在小程序端支付成功后会立即推进到「待发货」，用户马上能看到，
-所以不配回调也能正常收款、正常显示订单状态。
+所以不配真实回调服务也能正常收款、正常显示订单状态（服务端对账走前端/查单兜底）。
 
 若要做服务端对账/状态兜底，给 payCallback 配一个公网 HTTPS 回调地址：
   云开发控制台 → 云函数 → payCallback → HTTP访问服务 → 开通，

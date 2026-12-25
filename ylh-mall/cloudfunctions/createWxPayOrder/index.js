@@ -13,7 +13,8 @@ require('./polyfill');
  *   WXPAY_MCH_ID       商户号，如 1009867114
  *   WXPAY_SERIAL_NO    商户 API 证书序列号
  *   WXPAY_PRIVATE_KEY  商户 API 私钥（apiclient_key.pem 全文，或 base64）
- *   WXPAY_NOTIFY_URL   支付回调 HTTPS 地址（可留空，留空则对账走前端状态推进）
+ *   WXPAY_NOTIFY_URL   支付回调 HTTPS 地址（可选；APIv3 下单必填 notify_url，
+ *                      未配置时自动使用 apiv3.js 中的 HTTPS 兜底地址，对账走前端/查单兜底）
  * 配置路径：云开发控制台 → 云函数 → createWxPayOrder → 配置 → 环境变量。
  *
  * 部署：微信开发者工具中右键本目录 → 上传并部署：云端安装依赖
@@ -79,9 +80,9 @@ exports.main = async (event) => {
     payer: { openid: openid }
   };
 
-  // 支付回调地址：只有显式配置了 WXPAY_NOTIFY_URL 才传给微信。
-  // 不配置时不下发 notify_url，由小程序端主动查单兜底，避免把支付通知发到无关域名。
-  if (cfg.notifyUrl) bodyObj.notify_url = cfg.notifyUrl;
+  // 支付回调地址：APIv3 JSAPI 下单必填字段，必须无条件下发。
+  // cfg.notifyUrl 优先取 WXPAY_NOTIFY_URL，未配置时取 HTTPS 兜底地址，避免 PARAM_ERROR。
+  bodyObj.notify_url = cfg.notifyUrl;
 
   try {
     const resp = await api.requestApi('POST', ORDER_PATH, bodyObj);
