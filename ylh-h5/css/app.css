@@ -134,9 +134,9 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .pc-name { font-size: 13px; font-weight: 600; line-height: 1.35; min-height: 35px; }
 .pc-brief { font-size: 11px; color: var(--muted); margin: 5px 0 8px; line-height: 1.4; flex: 1; }
 .pc-bottom { display: flex; align-items: baseline; justify-content: space-between; }
-.pc-price { color: var(--red); font-size: 17px; font-weight: 700; }
-.pc-price small { font-size: 11px; }
-.pc-origin { font-size: 11px; color: #BDB5A8; text-decoration: line-through; }
+.pc-price { color: var(--red); font-size: 17px; font-weight: 700; white-space: nowrap; }
+.pc-price small { font-size: 11px; font-weight: 400; vertical-align: 1px; }
+.pc-origin { font-size: 11px; color: #BDB5A8; text-decoration: line-through; white-space: nowrap; }
 
 /* 数量控制器 */
 .qty-ctrl { display: flex; align-items: center; gap: 0; }
@@ -303,9 +303,9 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .detail-badge { position: absolute; top: 14px; left: 14px; background: var(--red); color: #fff; font-size: 11px; padding: 5px 12px; border-radius: 14px; z-index: 2; }
 .detail-weight { position: absolute; right: 14px; bottom: 14px; background: rgba(255,255,255,.85); color: var(--red); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 14px; }
 .detail-price-bar { display: flex; align-items: flex-end; justify-content: space-between; background: #fff; padding: 14px 16px; }
-.dp-price { color: var(--red); font-size: 28px; font-weight: 700; line-height: 1; }
-.dp-yen { font-size: 16px; }
-.dp-origin { font-size: 12px; color: #BCB4A8; text-decoration: line-through; margin-top: 4px; }
+.dp-price { color: var(--red); font-size: 28px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.dp-yen { font-size: 16px; font-weight: 400; vertical-align: 2px; }
+.dp-origin { font-size: 12px; color: #BCB4A8; text-decoration: line-through; margin-top: 4px; white-space: nowrap; }
 .dp-sales { font-size: 11px; color: var(--muted); padding-bottom: 4px; }
 .detail-info { background: #fff; padding: 4px 16px 16px; }
 .di-name { font-size: 17px; font-weight: 600; }
@@ -406,8 +406,8 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .pay-check { width: 20px; height: 20px; border: 1.5px solid #D3CABC; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: transparent; }
 .pay-check.checked { background: var(--red); border-color: var(--red); color: #fff; font-size: 12px; }
 .submit-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 22; display: flex; align-items: center; background: #fff; border-top: 1px solid var(--line); padding: 10px 12px; }
-.sb-total { flex: 1; font-size: 12px; }
-.sb-total text { color: var(--red); font-size: 18px; font-weight: 700; }
+.sb-total { flex: 1; font-size: 12px; white-space: nowrap; }
+.sb-total span, .sb-total text { color: var(--red); font-size: 18px; font-weight: 700; }
 .sb-btn { background: var(--red); color: #fff; border: none; border-radius: 22px; padding: 11px 26px; font-size: 14px; font-weight: 600; }
 
 /* ============ 地址列表 / 编辑 ============ */

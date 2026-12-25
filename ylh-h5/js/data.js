@@ -110,7 +110,9 @@
   ];
 
   function formatPrice(fen) {
-    return (fen / 100).toFixed(2).replace(/\.00$/, '');
+    var n = Number(fen);
+    if (!isFinite(n)) return '0';
+    return (n / 100).toFixed(2).replace(/\.00$/, '');
   }
 
   global.YLH_DATA = {
