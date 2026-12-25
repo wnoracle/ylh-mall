@@ -986,8 +986,10 @@
         '<div class="mode-item"><div class="mi-mark">社</div><span>合作社</span></div></div>' +
         '<div class="as-text">联动当地农户标准化种植，以管理创新激活传统产业活力，让农家作坊的匠心好物走向规模化、品牌化发展。</div></div>' +
         '<div class="card about-sec"><div class="as-title">企业资质</div>' + ql +
-        '<div class="qual-imgs"><img src="images/license.jpg" alt="营业执照" data-action="preview" data-value="images/license.jpg">' +
-        '<img src="images/permit.jpg" alt="生产许可证" data-action="preview" data-value="images/permit.jpg"></div></div>' +
+        '<div class="qual-imgs">' +
+        '<div class="qual-cell"><img src="images/business-license.jpg" alt="营业执照" data-action="preview" data-value="images/business-license.jpg"><span>营业执照</span></div>' +
+        '<div class="qual-cell"><img src="images/license.jpg" alt="食品经营备案" data-action="preview" data-value="images/license.jpg"><span>食品经营备案</span></div>' +
+        '<div class="qual-cell"><img src="images/permit.jpg" alt="生产许可证" data-action="preview" data-value="images/permit.jpg"><span>生产许可证</span></div></div></div>' +
         '<div class="about-contact"><div class="ac-line">蒲城钰洛禾农业发展有限公司</div>' +
         '<div class="ac-line">地址：陕西省渭南市蒲城县</div>' +
         '<div class="ac-line" data-action="callPhone">电话：155 7327 7327　1806 675 9707</div>' +

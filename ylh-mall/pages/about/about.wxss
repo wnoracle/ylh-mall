@@ -36,8 +36,10 @@
 
 .qual-item { display: flex; align-items: center; padding: 14rpx 0; font-size: 26rpx; color: #3A342E; }
 .qi-check { width: 40rpx; height: 40rpx; border-radius: 50%; background: #E4EDD8; color: #5C7C3A; display: flex; align-items: center; justify-content: center; font-size: 24rpx; margin-right: 16rpx; }
-.qual-imgs { display: flex; gap: 16rpx; margin-top: 18rpx; }
-.qual-imgs image { flex: 1; width: 0; height: 220rpx; background: #F5F1E8; border-radius: 10rpx; }
+.qual-imgs { display: flex; gap: 12rpx; margin-top: 18rpx; }
+.qual-cell { flex: 1; min-width: 0; }
+.qual-imgs image { width: 100%; height: 200rpx; background: #F5F1E8; border-radius: 10rpx; }
+.qual-cell text { display: block; text-align: center; font-size: 20rpx; color: #8A7F70; margin-top: 8rpx; }
 
 .about-contact { text-align: center; padding: 50rpx 24rpx 20rpx; }
 .ac-line { font-size: 24rpx; color: #6E665B; line-height: 2; }

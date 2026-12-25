@@ -539,8 +539,10 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .mode-plus { color: var(--gold); font-size: 18px; }
 .qual-item { display: flex; align-items: center; padding: 8px 0; font-size: 12px; color: #5A524A; }
 .qi-check { width: 20px; height: 20px; border-radius: 50%; background: #E4EDD8; color: #5C7C3A; display: flex; align-items: center; justify-content: center; font-size: 11px; margin-right: 10px; flex: 0 0 20px; }
-.qual-imgs { display: flex; gap: 10px; margin-top: 12px; }
-.qual-imgs img { flex: 1; width: 0; height: 110px; object-fit: contain; background: #F7F3EA; border-radius: 8px; cursor: pointer; }
+.qual-imgs { display: flex; gap: 8px; margin-top: 12px; }
+.qual-cell { flex: 1; min-width: 0; }
+.qual-imgs img { width: 100%; height: 100px; object-fit: contain; background: #F7F3EA; border-radius: 8px; cursor: pointer; }
+.qual-cell span { display: block; text-align: center; font-size: 11px; color: var(--muted); margin-top: 4px; }
 .about-contact { text-align: center; padding: 16px 20px 30px; font-size: 12px; color: var(--muted); line-height: 1.9; }
 .ac-line { cursor: pointer; }
 .ac-brand { color: var(--gold); margin-top: 8px; }

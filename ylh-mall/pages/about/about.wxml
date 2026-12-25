@@ -39,8 +39,18 @@
       <text>{{item}}</text>
     </view>
     <view class="qual-imgs">
-      <image src="/images/license.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/license.jpg" />
-      <image src="/images/permit.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/permit.jpg" />
+      <view class="qual-cell">
+        <image src="/images/business-license.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/business-license.jpg" />
+        <text>营业执照</text>
+      </view>
+      <view class="qual-cell">
+        <image src="/images/license.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/license.jpg" />
+        <text>食品经营备案</text>
+      </view>
+      <view class="qual-cell">
+        <image src="/images/permit.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/permit.jpg" />
+        <text>生产许可证</text>
+      </view>
     </view>
   </view>
 
