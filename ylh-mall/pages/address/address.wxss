@@ -1,0 +1,28 @@
+.address-page { padding-bottom: 160rpx; }
+
+.addr-item {
+  display: flex;
+  align-items: center;
+  background: #FFF;
+  padding: 32rpx 28rpx;
+  border-bottom: 1rpx solid #F0EAE0;
+}
+.ai-body { flex: 1; min-width: 0; }
+.ai-top { display: flex; align-items: baseline; }
+.ai-name { font-size: 30rpx; font-weight: 600; }
+.ai-phone { font-size: 26rpx; color: #6E665B; margin-left: 16rpx; }
+.ai-default { font-size: 18rpx; color: #8C2F22; border: 1rpx solid #8C2F22; padding: 2rpx 8rpx; border-radius: 4rpx; margin-left: 12rpx; }
+.ai-detail { font-size: 25rpx; color: #6E665B; margin-top: 12rpx; line-height: 1.5; }
+.ai-edit { font-size: 24rpx; color: #9A948A; padding-left: 20rpx; }
+
+.addr-footer {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 20rpx 24rpx; background: #F7F3EA;
+  border-top: 1rpx solid #EBE4D8;
+}
+.add-btn {
+  background: #8C2F22; color: #FFF;
+  height: 88rpx; line-height: 88rpx;
+  border-radius: 44rpx; font-size: 28rpx; font-weight: 600;
+}
+.add-btn::after { border: none; }

@@ -1,0 +1,50 @@
+<view class="page mine-page">
+
+  <view class="mine-hero">
+    <view class="mh-deco"></view>
+    <view class="mh-user" bindtap="onUserTap">
+      <view class="mh-avatar">{{initial}}</view>
+      <view class="mh-info">
+        <view class="mh-name">{{user.nickname || '点击登录'}}</view>
+        <view class="mh-desc">{{user.nickname ? '欢迎回来，' + user.nickname : '登录享受更多服务'}}</view>
+      </view>
+      <view class="mh-arrow">›</view>
+    </view>
+    <view class="mh-stats">
+      <view class="mhs-item" bindtap="goOrders"><view class="mhs-num">{{stats.orders}}</view><view class="mhs-label">订单</view></view>
+      <view class="mhs-item" bindtap="goFavorites"><view class="mhs-num">{{stats.favorites}}</view><view class="mhs-label">收藏</view></view>
+      <view class="mhs-item" bindtap="goCart"><view class="mhs-num">{{stats.cart}}</view><view class="mhs-label">购物车</view></view>
+    </view>
+  </view>
+
+  <view class="card menu-card">
+    <view class="menu-title">我的订单</view>
+    <view class="menu-grid">
+      <view class="menu-gitem" wx:for="{{orderEntries}}" wx:key="key" data-status="{{item.status}}" bindtap="goOrderTab">
+        <view class="mgi-icon">{{item.icon}}</view>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card list-card">
+    <view class="list-item" bindtap="goAddress">
+      <view class="li-icon a1">◎</view><text>收货地址</text><view class="li-arrow">›</view>
+    </view>
+    <view class="list-item" bindtap="goFavorites">
+      <view class="li-icon a2">♥</view><text>我的收藏</text><view class="li-arrow">›</view>
+    </view>
+    <view class="list-item" bindtap="goRecipes">
+      <view class="li-icon a3">✦</view><text>家常菜谱</text><view class="li-arrow">›</view>
+    </view>
+    <view class="list-item" bindtap="goAbout" bindtouchstart="onSecretTouchStart" bindtouchend="onSecretTouchEnd" bindtouchmove="onSecretTouchMove">
+      <view class="li-icon a4">禾</view><text>品牌故事</text><view class="li-arrow">›</view>
+    </view>
+    <view class="list-item" bindtap="callPhone">
+      <view class="li-icon a5">☎</view><text>联系客服</text><view class="li-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="mine-footer">钰洛禾农业园 · 匠心守护本味</view>
+
+</view>

@@ -1,0 +1,60 @@
+/**
+ * 微信支付封装（小程序端）—— 标准 APIv3 直连模式
+ *
+ * 链路：调用云函数 createWxPayOrder（云函数用商户证书签名直连微信支付）
+ *       → 拿到 payment → wx.requestPayment 拉起收银台。
+ * 证书/密钥全在云函数环境变量，客户端不接触任何敏感凭据，也不传商户号。
+ * 未配置支付时返回 { ok:false, reason:'not_configured' }，由调用方降级处理。
+ */
+const { CONFIG, isReady } = require('./cloudbase-config');
+
+/**
+ * 发起微信支付
+ * @param {Object} order - 订单对象，需含 orderNo / total(分) / id
+ * @returns {Promise<Object>} { ok, reason?, error? }
+ */
+function pay(order) {
+  return new Promise(function (resolve) {
+    if (!isReady()) {
+      resolve({ ok: false, reason: 'not_configured' });
+      return;
+    }
+    if (!wx.cloud) {
+      resolve({ ok: false, reason: 'cloud_unsupported' });
+      return;
+    }
+    wx.cloud.callFunction({
+      name: CONFIG.createOrderFunction,
+      data: {
+        outTradeNo: order.orderNo,
+        totalFee: order.total,
+        body: CONFIG.bodyPrefix,
+        attach: order.id || ''
+      },
+      success: function (res) {
+        const r = res && res.result ? res.result : {};
+        if (!r.success || !r.payment) {
+          resolve({ ok: false, reason: 'unified_order_failed', error: r.error || r.returnMsg || '下单失败' });
+          return;
+        }
+        wx.requestPayment({
+          timeStamp: r.payment.timeStamp,
+          nonceStr: r.payment.nonceStr,
+          package: r.payment.package,
+          signType: r.payment.signType || 'RSA',
+          paySign: r.payment.paySign,
+          success: function () { resolve({ ok: true }); },
+          fail: function (err) {
+            const msg = (err && err.errMsg) || '';
+            resolve({ ok: false, reason: msg.indexOf('cancel') >= 0 ? 'user_cancel' : 'pay_failed', error: msg });
+          }
+        });
+      },
+      fail: function (err) {
+        resolve({ ok: false, reason: 'cloud_call_failed', error: (err && err.errMsg) || '云函数调用失败' });
+      }
+    });
+  });
+}
+
+module.exports = { pay, isReady };

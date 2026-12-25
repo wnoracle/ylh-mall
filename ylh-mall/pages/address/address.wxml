@@ -1,0 +1,24 @@
+<view class="page address-page">
+
+  <view class="empty-box" wx:if="{{list.length === 0}}">
+    <view class="empty-icon">◎</view>
+    <view class="empty-text">还没有收货地址</view>
+  </view>
+
+  <view class="addr-item" wx:for="{{list}}" wx:key="id" data-from="{{from}}" bindtap="selectAddr" data-id="{{item.id}}">
+    <view class="ai-body">
+      <view class="ai-top">
+        <text class="ai-name">{{item.name}}</text>
+        <text class="ai-phone">{{item.phone}}</text>
+        <text class="ai-default" wx:if="{{item.isDefault}}">默认</text>
+      </view>
+      <view class="ai-detail">{{item.region}} {{item.detail}}</view>
+    </view>
+    <view class="ai-edit" data-id="{{item.id}}" catchtap="editAddr">编辑</view>
+  </view>
+
+  <view class="addr-footer">
+    <button class="add-btn" bindtap="addAddr">＋ 新增收货地址</button>
+  </view>
+
+</view>

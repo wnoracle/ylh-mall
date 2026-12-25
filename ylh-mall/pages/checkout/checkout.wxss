@@ -1,0 +1,76 @@
+.checkout-page { padding-bottom: 160rpx; }
+
+.virtual-banner { display: flex; align-items: center; background: #EAF4F1; border: 2rpx solid #BFE0D8; border-radius: 16rpx; padding: 24rpx 28rpx; margin-bottom: 24rpx; }
+.vb-icon { font-size: 48rpx; color: #1F6E63; margin-right: 20rpx; }
+.vb-text { flex: 1; }
+.vb-title { font-size: 30rpx; font-weight: 600; color: #1F6E63; margin-bottom: 6rpx; }
+.vb-sub { font-size: 24rpx; color: #5A8C84; }
+
+.addr-card {
+  display: flex;
+  align-items: center;
+  background: #FFF;
+  padding: 36rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+.addr-icon { font-size: 44rpx; color: #8C2F22; margin-right: 20rpx; }
+.addr-body { flex: 1; min-width: 0; }
+.addr-top { display: flex; align-items: baseline; }
+.addr-name { font-size: 30rpx; font-weight: 600; color: #2B2622; }
+.addr-phone { font-size: 26rpx; color: #6E665B; margin-left: 16rpx; }
+.addr-default { font-size: 18rpx; color: #8C2F22; border: 1rpx solid #8C2F22; padding: 2rpx 8rpx; border-radius: 4rpx; margin-left: 12rpx; }
+.addr-detail { font-size: 25rpx; color: #6E665B; margin-top: 10rpx; line-height: 1.5; }
+.addr-arrow { font-size: 44rpx; color: #C8BCA6; margin-left: 12rpx; }
+.addr-empty { padding: 44rpx 28rpx; }
+.addr-add { font-size: 28rpx; color: #8C2F22; }
+
+.order-card { padding: 28rpx; }
+.oc-shop { display: flex; align-items: center; margin-bottom: 20rpx; }
+.oc-shop-mark { width: 44rpx; height: 44rpx; background: #8C2F22; color: #FFF; border-radius: 8rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; margin-right: 14rpx; }
+.oc-shop { font-size: 28rpx; font-weight: 600; }
+.oc-shop-tag { font-size: 18rpx; color: #5C7C3A; background: #E4EDD8; padding: 4rpx 10rpx; border-radius: 4rpx; margin-left: 12rpx; }
+
+.oc-item { display: flex; align-items: center; padding: 14rpx 0; }
+.oc-thumb { width: 110rpx; height: 110rpx; border-radius: 10rpx; flex-shrink: 0; padding: 18rpx 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; }
+.tone-amber { background: #EFE0C4; }
+.tone-green { background: #DCE8CE; }
+.tone-coral { background: #F0D9CE; }
+.tone-red { background: #EACCC4; }
+.oc-line { width: 70rpx; height: 8rpx; background: #FBF6EC; border-radius: 20rpx; }
+.oc-info { flex: 1; padding: 0 20rpx; min-width: 0; }
+.oc-name { font-size: 26rpx; font-weight: 600; }
+.oc-spec { font-size: 22rpx; color: #9A948A; margin-top: 8rpx; }
+.oc-right { text-align: right; }
+.oc-price { font-size: 28rpx; color: #8C2F22; font-weight: 600; }
+.oc-qty { font-size: 22rpx; color: #9A948A; margin-top: 8rpx; }
+
+.oc-row { display: flex; justify-content: space-between; padding: 8rpx 0; font-size: 26rpx; color: #6E665B; }
+.oc-row.total { align-items: baseline; margin-top: 8rpx; color: #2B2622; }
+.oc-total { color: #8C2F22; font-size: 34rpx; font-weight: 700; }
+.free { color: #5C7C3A; }
+
+.remark-card { margin-top: 24rpx; }
+.rm-label { font-size: 28rpx; font-weight: 600; margin-bottom: 16rpx; }
+.rm-input { font-size: 26rpx; color: #2B2622; width: 100%; }
+
+.pay-card { background: #FFF; border-radius: 20rpx; margin: 24rpx; padding: 28rpx; }
+.pay-title { font-size: 28rpx; font-weight: 600; margin-bottom: 12rpx; }
+.pay-row { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #F2EDE3; }
+.pay-row:last-child { border-bottom: none; }
+.pay-ico { width: 52rpx; height: 52rpx; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; color: #FFF; margin-right: 18rpx; }
+.pay-ico.wxpay { background: #2BA245; }
+.pay-ico.cod { background: #B68A3E; }
+.pay-name { flex: 1; font-size: 27rpx; }
+.pay-check { width: 40rpx; height: 40rpx; border: 2rpx solid #CFC6B6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 24rpx; }
+.pay-check.checked { background: #8C2F22; border-color: #8C2F22; color: #FFF; }
+
+.submit-bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 120rpx; background: #FFF; border-top: 1rpx solid #EBE4D8;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24rpx; z-index: 20;
+}
+.sb-total { font-size: 26rpx; color: #5A5248; }
+.sb-total text { color: #8C2F22; font-size: 36rpx; font-weight: 700; }
+.sb-btn { background: #8C2F22; color: #FFF; height: 80rpx; line-height: 80rpx; padding: 0 50rpx; border-radius: 40rpx; font-size: 28rpx; font-weight: 600; margin: 0; }
+.sb-btn::after { border: none; }

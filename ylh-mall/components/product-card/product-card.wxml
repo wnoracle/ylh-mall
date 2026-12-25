@@ -1,0 +1,25 @@
+<view class="pc" bindtap="onTap">
+  <view class="pc-thumb tone-{{product.tone}}">
+    <view class="pc-badge" wx:if="{{product.badge}}">{{product.badge}}</view>
+    <image wx:if="{{product.image}}" class="pc-img" src="{{product.image}}" mode="aspectFit" />
+    <view class="pc-noodle" wx:else>
+      <view class="noodle-line"></view>
+      <view class="noodle-line"></view>
+      <view class="noodle-line"></view>
+      <view class="noodle-line"></view>
+      <view class="noodle-line"></view>
+    </view>
+    <view class="pc-weight">{{product.weight}}</view>
+  </view>
+  <view class="pc-body">
+    <text class="pc-name">{{product.name}}</text>
+    <text class="pc-brief">{{product.brief}}</text>
+    <view class="pc-tags">
+      <text class="pc-tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="pc-bottom">
+      <view class="pc-price"><text class="pc-yen">¥</text>{{priceText}}<text class="pc-spec"> / {{product.spec}}</text></view>
+      <view class="pc-add" catchtap="onAdd">+</view>
+    </view>
+  </view>
+</view>

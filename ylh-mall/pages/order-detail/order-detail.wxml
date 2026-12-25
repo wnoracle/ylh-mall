@@ -1,0 +1,55 @@
+<view class="page od-page" wx:if="{{order.id}}">
+
+  <view class="od-status status-bg-{{order.status}}">
+    <view class="ods-icon">{{(order.status === 'done' || (order.virtual && order.status === 'pending')) ? '✓' : (order.status === 'cancelled' ? '×' : (order.status === 'unpaid' ? '!' : '◷'))}}</view>
+    <view class="ods-title">{{order.statusText}}</view>
+    <view class="ods-sub">{{order.statusSub}}</view>
+  </view>
+
+  <view class="card od-addr" wx:if="{{order.address}}">
+    <view class="oda-icon">◎</view>
+    <view class="oda-body">
+      <view class="oda-top"><text>{{order.address.name}}</text><text>{{order.address.phone}}</text></view>
+      <view class="oda-detail">{{order.address.region}} {{order.address.detail}}</view>
+    </view>
+  </view>
+
+  <view class="card od-goods">
+    <view class="odg-shop">
+      <view class="odg-mark">禾</view>
+      <text>钰洛禾农业园</text>
+    </view>
+    <view class="odg-item" wx:for="{{order.items}}" wx:key="name">
+      <view class="odg-thumb tone-{{item.tone}}">
+        <view class="odg-line"></view><view class="odg-line"></view><view class="odg-line"></view>
+      </view>
+      <view class="odg-info">
+        <view class="odg-name">{{item.name}}</view>
+        <view class="odg-spec">{{item.spec}}</view>
+      </view>
+      <view class="odg-right">
+        <view class="odg-price">¥{{item.priceText}}</view>
+        <view class="odg-qty">×{{item.qty}}</view>
+      </view>
+    </view>
+    <view class="divider"></view>
+    <view class="odg-row"><text>商品金额</text><text>¥{{goodsText}}</text></view>
+    <view class="odg-row"><text>运费</text><text>{{freightText}}</text></view>
+    <view class="odg-row total"><text>实付款</text><text class="odg-total">¥{{totalText}}</text></view>
+  </view>
+
+  <view class="card od-info">
+    <view class="odi-row"><text>订单编号</text><text>{{order.orderNo}}</text></view>
+    <view class="odi-row"><text>下单时间</text><text>{{order.timeText}}</text></view>
+    <view class="odi-row"><text>支付方式</text><text>{{order.payText}}</text></view>
+    <view class="odi-row" wx:if="{{order.remark}}"><text>订单备注</text><text>{{order.remark}}</text></view>
+  </view>
+
+  <view class="od-actions">
+    <button class="oda-btn" wx:if="{{order.status === 'unpaid' || order.status === 'pending'}}" bindtap="cancelOrder">取消订单</button>
+    <button class="oda-btn primary" wx:if="{{order.status === 'unpaid'}}" bindtap="payAgain">继续支付</button>
+    <button class="oda-btn primary" wx:if="{{order.status === 'pending'}}" bindtap="confirmOrder">确认收货</button>
+    <button class="oda-btn primary" bindtap="goShop">再逛逛</button>
+  </view>
+
+</view>

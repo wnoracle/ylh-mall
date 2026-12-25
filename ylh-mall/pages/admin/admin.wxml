@@ -1,0 +1,141 @@
+<view class="page admin-page">
+
+  <!-- 未登录：口令验证 -->
+  <view wx:if="{{!authed}}" class="auth-box">
+    <view class="auth-icon">🔒</view>
+    <view class="auth-title">商品管理后台</view>
+    <view class="auth-sub">请输入管理员口令</view>
+    <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" confirm-type="done" bindconfirm="doAuth" />
+    <button class="auth-btn" bindtap="doAuth">进入管理</button>
+    <view class="auth-tip">默认口令 ylh-admin-2026（可在云函数修改）</view>
+  </view>
+
+  <!-- 已登录：商品列表 -->
+  <view wx:else class="admin-main">
+    <view class="admin-head">
+      <view class="ah-title">商品共 {{products.length}} 款</view>
+      <view class="ah-actions">
+        <text class="ah-link" bindtap="changeToken">改口令</text>
+        <text class="ah-link" bindtap="logout">退出</text>
+      </view>
+    </view>
+
+    <view class="toolbar">
+      <button class="tb-btn primary" bindtap="addProduct">+ 新增商品</button>
+      <button class="tb-btn virtual" bindtap="addVirtualProduct">补差商品</button>
+      <button class="tb-btn" bindtap="seedProducts">初始化4款</button>
+      <button class="tb-btn" bindtap="loadProducts">刷新</button>
+    </view>
+    <view class="virtual-tip">「补差商品」= 0.01 元虚拟商品，免运费、无需发货。改它的价格即可自定义补差金额。</view>
+
+    <view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+
+    <view class="prod-list">
+      <view class="prod-item" wx:for="{{products}}" wx:key="id">
+        <image class="pi-img" src="{{item.image}}" mode="aspectFill" />
+        <view class="pi-body">
+          <view class="pi-name">{{item.name}}</view>
+          <view class="pi-meta">{{item.spec}} · {{item.categoryName || item.category}}</view>
+          <view class="pi-price">¥{{item.price / 100}} <text wx:if="{{item.originalPrice > item.price}}" class="pi-old">¥{{item.originalPrice / 100}}</text></view>
+        </view>
+        <view class="pi-ops">
+          <text class="pi-op edit" data-index="{{index}}" bindtap="editProduct">编辑</text>
+          <text class="pi-op del" data-index="{{index}}" bindtap="removeProduct">删除</text>
+        </view>
+      </view>
+      <view wx:if="{{!loading && products.length === 0}}" class="empty-tip">
+        暂无商品，点「初始化4款」或「新增商品」开始
+      </view>
+    </view>
+
+    <view class="admin-foot">改动即时生效，顾客下次打开即可看到</view>
+  </view>
+
+  <!-- 编辑弹层 -->
+  <view wx:if="{{editing}}" class="modal-mask">
+    <view class="modal" catchtap="onModalTap">
+      <view class="modal-title">
+        <text class="mt-text">{{editIndex >= 0 ? '编辑商品' : '新增商品'}}</text>
+        <view class="mt-actions">
+          <text class="mt-save" catchtap="saveProduct">保存</text>
+          <text class="mt-close" catchtap="cancelEdit">✕</text>
+        </view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view class="fld">
+          <text class="fld-label">商品名称 *</text>
+          <input class="fld-input" value="{{form.name}}" data-field="name" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如：一级红薯粉条·家用装" />
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">价格（元）</text>
+            <input class="fld-input" type="digit" value="{{form.price}}" data-field="price" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如 10" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">原价（元）</text>
+            <input class="fld-input" type="digit" value="{{form.originalPrice}}" data-field="originalPrice" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如 12" />
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">规格</text>
+            <input class="fld-input" value="{{form.spec}}" data-field="spec" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="200g / 袋" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">角标</text>
+            <input class="fld-input" value="{{form.badge}}" data-field="badge" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="口碑爆款" />
+          </view>
+        </view>
+        <view class="fld">
+          <text class="fld-label">分类</text>
+          <picker range="{{categories}}" range-key="name" bindchange="onCategoryPick">
+            <view class="fld-picker">{{form.categoryName || form.category}} ▾</view>
+          </picker>
+        </view>
+        <view class="fld">
+          <text class="fld-label">标签（用、分隔）</text>
+          <input class="fld-input" value="{{form.tags}}" data-field="tags" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="纯手工、零食用胶、久煮不烂" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">简介</text>
+          <input class="fld-input" value="{{form.brief}}" data-field="brief" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="一句话卖点" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">详细描述</text>
+          <textarea class="fld-textarea" value="{{form.desc}}" data-field="desc" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="商品详细介绍" maxlength="500" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">商品图片</text>
+          <view class="img-picker-row">
+            <image class="img-preview" src="{{form.image}}" mode="aspectFill" wx:if="{{form.image}}" />
+            <view class="img-preview img-placeholder" wx:else>暂无图片</view>
+            <button class="img-pick-btn" catchtap="chooseImage" disabled="{{uploading}}">{{uploading ? '上传中…' : '＋ 选择图片'}}</button>
+          </view>
+          <input class="fld-input img-path-input" value="{{form.image}}" data-field="image" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="上传后自动填入，或手填 /images/xxx.jpg" />
+          <view class="img-hint">点「选择图片」从相册/拍照上传，自动填入云地址；也可手填包内图片路径</view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">色调</text>
+            <input class="fld-input" value="{{form.tone}}" data-field="tone" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="amber/green/coral/red" />
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">重量</text>
+            <input class="fld-input" value="{{form.weight}}" data-field="weight" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="200g" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">排序（小在前）</text>
+            <input class="fld-input" type="number" value="{{form.sort}}" data-field="sort" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="0" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="cancelEdit">取消</button>
+        <button class="m-btn primary" catchtap="saveProduct">保存</button>
+      </view>
+    </view>
+  </view>
+
+</view>

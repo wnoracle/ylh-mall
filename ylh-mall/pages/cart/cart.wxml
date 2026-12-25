@@ -1,0 +1,47 @@
+<view class="page cart-page">
+
+  <view class="empty-box" wx:if="{{items.length === 0}}">
+    <view class="empty-icon">▤</view>
+    <view class="empty-text">购物车还是空的</view>
+    <button class="btn-primary go-shop" bindtap="goShop">去逛逛</button>
+  </view>
+
+  <block wx:else>
+    <view class="cart-tip">钰洛禾农业园 · 纯手工红薯粉条</view>
+
+    <view class="cart-item" wx:for="{{items}}" wx:key="key">
+      <view class="ci-check {{item.selected ? 'checked' : ''}}" data-key="{{item.key}}" bindtap="onToggle">✓</view>
+      <view class="ci-thumb tone-{{item.tone}}">
+        <view class="ci-line"></view>
+        <view class="ci-line"></view>
+        <view class="ci-line"></view>
+      </view>
+      <view class="ci-body">
+        <view class="ci-name">{{item.name}}</view>
+        <view class="ci-spec">{{item.spec}}</view>
+        <view class="ci-bottom">
+          <view class="ci-price">¥{{item.priceText}}</view>
+          <view class="qty-ctrl">
+            <view class="qty-btn" data-key="{{item.key}}" data-op="dec" bindtap="onQty">−</view>
+            <text class="qty-num">{{item.qty}}</text>
+            <view class="qty-btn plus" data-key="{{item.key}}" data-op="inc" bindtap="onQty">+</view>
+          </view>
+        </view>
+      </view>
+      <view class="ci-del" data-key="{{item.key}}" bindtap="onRemove">×</view>
+    </view>
+
+    <view class="cart-note">满 99 元包邮 · 陕西蒲城产地直发</view>
+  </block>
+
+  <view class="cart-footer" wx:if="{{items.length > 0}}">
+    <view class="cf-check {{allSelected ? 'checked' : ''}}" bindtap="onToggleAll">✓</view>
+    <text class="cf-all" bindtap="onToggleAll">全选</text>
+    <view class="cf-total">
+      <view>合计：<text class="cf-price">¥{{totalText}}</text></view>
+      <view class="cf-save" wx:if="{{saveText > 0}}">已优惠 ¥{{saveText}}</view>
+    </view>
+    <button class="cf-btn" bindtap="checkout">去结算({{selectedCount}})</button>
+  </view>
+
+</view>

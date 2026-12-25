@@ -1,0 +1,24 @@
+# 依赖与构建缓存
+node_modules/
+**/node_modules/
+
+# WorkBuddy 本地状态与记忆
+.workbuddy/
+*.genie
+
+# 宣传册提取的原始图片素材（中间产物）
+_ylh_raw_pdf_images/
+
+# 打包产物与临时文件
+*.zip
+_*/
+_*
+
+# 敏感凭据（私钥/证书，仅存云函数环境变量）
+*.pem
+*.key
+*.p12
+
+# 系统文件
+.DS_Store
+Thumbs.db

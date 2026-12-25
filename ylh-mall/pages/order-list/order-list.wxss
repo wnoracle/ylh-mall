@@ -1,0 +1,64 @@
+.order-list-page { padding-bottom: 40rpx; }
+
+.order-tabs {
+  display: flex;
+  background: #FFF;
+  border-bottom: 1rpx solid #EEE8DD;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.otab {
+  flex: 1;
+  text-align: center;
+  padding: 28rpx 0;
+  font-size: 27rpx;
+  color: #6E665B;
+  position: relative;
+}
+.otab.active { color: #8C2F22; font-weight: 600; }
+.otab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 48rpx; height: 4rpx;
+  background: #8C2F22; border-radius: 4rpx;
+}
+
+.order-card {
+  background: #FFF;
+  border-radius: 18rpx;
+  margin: 24rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 18rpx rgba(90,60,30,0.05);
+}
+.oc-hd { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18rpx; border-bottom: 1rpx solid #F2EDE3; }
+.oc-no { font-size: 22rpx; color: #9A948A; }
+.oc-status { font-size: 25rpx; font-weight: 600; }
+.status-pending { color: #B68A3E; }
+.status-done { color: #5C7C3A; }
+.status-cancelled { color: #A9A092; }
+
+.oc-body { padding: 16rpx 0; }
+.oc-item { display: flex; align-items: center; padding: 10rpx 0; }
+.oc-thumb { width: 100rpx; height: 100rpx; border-radius: 10rpx; flex-shrink: 0; padding: 16rpx 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; }
+.tone-amber { background: #EFE0C4; }
+.tone-green { background: #DCE8CE; }
+.tone-coral { background: #F0D9CE; }
+.tone-red { background: #EACCC4; }
+.oc-line { width: 64rpx; height: 8rpx; background: #FBF6EC; border-radius: 20rpx; }
+.oc-info { flex: 1; padding: 0 18rpx; min-width: 0; }
+.oc-name { font-size: 26rpx; font-weight: 600; }
+.oc-spec { font-size: 22rpx; color: #9A948A; margin-top: 8rpx; }
+.oc-right { text-align: right; }
+.oc-price { font-size: 27rpx; color: #8C2F22; font-weight: 600; }
+.oc-qty { font-size: 22rpx; color: #9A948A; margin-top: 8rpx; }
+
+.oc-ft { display: flex; justify-content: space-between; align-items: center; padding-top: 16rpx; border-top: 1rpx solid #F2EDE3; }
+.oc-time { font-size: 21rpx; color: #B0A99D; }
+.oc-btns { display: flex; }
+.oc-btn { font-size: 24rpx; padding: 10rpx 24rpx; border: 1rpx solid #DDD5C7; border-radius: 30rpx; color: #6E665B; margin-left: 14rpx; }
+.oc-btn.primary { border-color: #8C2F22; color: #8C2F22; }
+
+.go-shop { margin-top: 10rpx; padding: 0 60rpx; }
