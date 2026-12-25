@@ -1,0 +1,123 @@
+<view class="page ap-page">
+
+  <!-- 口令验证（与商品后台同一口令与本地记忆） -->
+  <block wx:if="{{!authed}}">
+    <view class="auth-card">
+      <view class="auth-title">推广管理后台</view>
+      <view class="auth-sub">请输入管理口令（与商品后台一致）</view>
+      <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" />
+      <button class="auth-btn" bindtap="doAuth">进入</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="ap-tabs">
+      <view class="ap-tab {{tab === 'promoters' ? 'active' : ''}}" bindtap="setTab" data-tab="promoters">推广码档案</view>
+      <view class="ap-tab {{tab === 'commissions' ? 'active' : ''}}" bindtap="setTab" data-tab="commissions">佣金对账</view>
+      <view class="ap-refresh" bindtap="logout">退出</view>
+    </view>
+
+    <!-- 推广码档案 -->
+    <block wx:if="{{tab === 'promoters'}}">
+      <view class="ap-add-row">
+        <button class="ap-add-btn" bindtap="openForm">＋ 新增推广码</button>
+      </view>
+      <view class="ap-card" wx:for="{{promoters}}" wx:key="code">
+        <view class="apc-main">
+          <view class="apc-line1">
+            <text class="apc-code">{{item.code}}</text>
+            <text class="apc-type">{{item.type === 'station' ? '驿站' : '达人'}}</text>
+            <text class="apc-status {{item.status === 'active' ? 'on' : 'off'}}">{{item.status === 'active' ? '启用中' : '已停用'}}</text>
+          </view>
+          <view class="apc-line2">{{item.type === 'station' ? (item.stationName || item.name) : item.name}} · 佣金{{item.commissionRate / 100}}%</view>
+          <view class="apc-line3" wx:if="{{item.type === 'station'}}">{{item.stationAddress}}</view>
+          <view class="apc-line3">{{item.phone}}</view>
+        </view>
+        <view class="apc-actions">
+          <view class="apc-btn" bindtap="togglePromoter" data-code="{{item.code}}" data-status="{{item.status}}">{{item.status === 'active' ? '停用' : '启用'}}</view>
+          <view class="apc-btn" bindtap="editPromoter" data-index="{{index}}">编辑</view>
+          <view class="apc-btn" bindtap="copyCode" data-code="{{item.code}}" wx:if="{{item.type === 'station'}}">复制码</view>
+        </view>
+      </view>
+      <view wx:if="{{!promoters.length}}" class="ap-empty">暂无推广码，点上方「新增推广码」录入达人或驿站</view>
+    </block>
+
+    <!-- 佣金对账 -->
+    <block wx:if="{{tab === 'commissions'}}">
+      <view class="cm-filter">
+        <view class="cm-f {{promoterType === '' ? 'active' : ''}}" bindtap="setPromoterType" data-type="">全部</view>
+        <view class="cm-f {{promoterType === 'daren' ? 'active' : ''}}" bindtap="setPromoterType" data-type="daren">达人</view>
+        <view class="cm-f {{promoterType === 'station' ? 'active' : ''}}" bindtap="setPromoterType" data-type="station">驿站</view>
+      </view>
+      <view class="cm-filter">
+        <view class="cm-f {{filter === '' ? 'active' : ''}}" bindtap="setFilter" data-status="">全部状态</view>
+        <view class="cm-f {{filter === 'pending' ? 'active' : ''}}" bindtap="setFilter" data-status="pending">待确认</view>
+        <view class="cm-f {{filter === 'confirmed' ? 'active' : ''}}" bindtap="setFilter" data-status="confirmed">已确认</view>
+        <view class="cm-f {{filter === 'settled' ? 'active' : ''}}" bindtap="setFilter" data-status="settled">已结算</view>
+        <view class="cm-f {{filter === 'cancelled' ? 'active' : ''}}" bindtap="setFilter" data-status="cancelled">已取消</view>
+      </view>
+
+      <!-- 批量操作栏 -->
+      <view class="cm-batch-bar" wx:if="{{commissions.length > 0}}">
+        <view class="cm-batch-left">
+          <text class="cm-sel" bindtap="selectAll">全选</text>
+          <text class="cm-sel" bindtap="clearSelect" wx:if="{{selectedCount > 0}}">取消</text>
+          <text class="cm-count" wx:if="{{selectedCount > 0}}">已选 {{selectedCount}}</text>
+        </view>
+        <view class="cm-batch-right">
+          <view class="cm-batch-btn" bindtap="batchSetStatus" data-status="confirmed" wx:if="{{selectedCount > 0}}">批量确认</view>
+          <view class="cm-batch-btn" bindtap="batchSetStatus" data-status="settled" wx:if="{{selectedCount > 0}}">批量已结算</view>
+          <view class="cm-batch-btn warn" bindtap="batchSetStatus" data-status="cancelled" wx:if="{{selectedCount > 0}}">批量取消</view>
+        </view>
+      </view>
+
+      <view class="ap-card cm-card" wx:for="{{commissions}}" wx:key="orderNo">
+        <view class="cm-check" bindtap="toggleSelect" data-order="{{item.orderNo}}">
+          <view class="cm-box {{item.selected ? 'on' : ''}}"></view>
+        </view>
+        <view class="apc-main">
+          <view class="apc-line1">
+            <text class="apc-code">{{item.promoterCode}}</text>
+            <text class="apc-type">{{item.typeText}}</text>
+            <text class="cm-status st-{{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="apc-line2">订单 {{item.orderNo}} · 实付 ¥{{item.totalText}}</view>
+          <view class="apc-line3">{{item.timeText}} · 佣金 <text class="cm-money">ﾥ{{item.commissionText}}</text></view>
+        </view>
+        <view class="apc-actions">
+          <view class="apc-btn" bindtap="markStatus" data-order="{{item.orderNo}}" data-status="confirmed" wx:if="{{item.status === 'pending'}}">确认</view>
+          <view class="apc-btn" bindtap="markStatus" data-order="{{item.orderNo}}" data-status="settled" wx:if="{{item.status === 'confirmed'}}">标记已发放</view>
+          <view class="apc-btn warn" bindtap="markStatus" data-order="{{item.orderNo}}" data-status="cancelled" wx:if="{{item.status === 'pending' || item.status === 'confirmed'}}">取消</view>
+        </view>
+      </view>
+      <view wx:if="{{!commissions.length}}" class="ap-empty">暂无佣金明细。带码订单成交后会出现在这里</view>
+    </block>
+  </block>
+
+  <!-- 新增/编辑推广码弹层 -->
+  <view class="ap-mask" wx:if="{{editing}}" bindtap="cancelForm">
+    <view class="ap-modal" catchtap="noop">
+      <view class="apm-title">{{form.code ? '编辑推广码 ' + form.code : '新增推广码'}}</view>
+      <view class="apm-row">
+        <text class="apm-label">类型</text>
+        <view class="apm-picker">
+          <radio-group bindchange="onTypeChange">
+            <label class="apm-radio"><radio value="daren" checked="{{form.type === 'daren'}}" color="#8C2F22" />达人</label>
+            <label class="apm-radio"><radio value="station" checked="{{form.type === 'station'}}" color="#8C2F22" />驿站</label>
+          </radio-group>
+        </view>
+      </view>
+      <view class="apm-row"><text class="apm-label">名称</text><input class="apm-input" placeholder="达人姓名/昵称" value="{{form.name}}" data-field="name" bindinput="onFormInput" /></view>
+      <view class="apm-row"><text class="apm-label">联系电话</text><input class="apm-input" type="number" placeholder="选填" value="{{form.phone}}" data-field="phone" bindinput="onFormInput" /></view>
+      <block wx:if="{{form.type === 'station'}}">
+        <view class="apm-row"><text class="apm-label">站点名称</text><input class="apm-input" placeholder="如 XX快递驿站" value="{{form.stationName}}" data-field="stationName" bindinput="onFormInput" /></view>
+        <view class="apm-row"><text class="apm-label">站点地址</text><input class="apm-input" placeholder="顾客自提的完整地址" value="{{form.stationAddress}}" data-field="stationAddress" bindinput="onFormInput" /></view>
+        <view class="apm-row"><text class="apm-label">营业时间</text><input class="apm-input" placeholder="如 周一至周日 8:00-20:00" value="{{form.hours}}" data-field="hours" bindinput="onFormInput" /></view>
+      </block>
+      <view class="apm-row"><text class="apm-label">佣金比例%</text><input class="apm-input" type="digit" placeholder="默认 5" value="{{form.rateText}}" data-field="rateText" bindinput="onFormInput" /></view>
+      <view class="apm-tip">佣金按订单实付金额计算（虚拟补差商品不计佣）；结算以《推广合作协议》与公司对账为准</view>
+      <button class="apm-save" bindtap="saveForm" loading="{{saving}}">保存</button>
+    </view>
+  </view>
+
+</view>

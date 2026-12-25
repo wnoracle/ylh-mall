@@ -1,0 +1,33 @@
+<view class="page recipes-page">
+
+  <view class="recipe-hero">
+    <view class="rh-eyebrow">一粉十做</view>
+    <view class="rh-title">红薯粉条家常菜谱</view>
+    <view class="rh-sub">从酸辣粉到粉条包子，10 道地道做法</view>
+    <view class="rh-deco">粉</view>
+  </view>
+
+  <view class="recipe-list">
+    <view class="recipe-item" wx:for="{{recipes}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="ri-index tone-{{item.tone}}">{{index + 1}}</view>
+      <view class="ri-body">
+        <view class="ri-top">
+          <text class="ri-name">{{item.name}}</text>
+          <text class="ri-tag">{{item.tag}}</text>
+        </view>
+        <view class="ri-intro">{{item.intro}}</view>
+        <view class="ri-meta">
+          <text>◷ {{item.minutes}}</text>
+          <text>✦ {{item.steps.length}} 步完成</text>
+        </view>
+      </view>
+      <view class="ri-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="tips-card">
+    <view class="tips-title">通用烹饪小贴士</view>
+    <view class="tips-item" wx:for="{{tips}}" wx:key="*this">{{item}}</view>
+  </view>
+
+</view>

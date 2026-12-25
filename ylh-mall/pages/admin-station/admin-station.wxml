@@ -1,0 +1,74 @@
+<view class="page station-page">
+  <view wx:if="{{!authed}}" class="auth-box">
+    <view class="auth-title">驿站管理</view>
+    <view class="auth-sub">请输入管理口令</view>
+    <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" confirm-type="done" bindconfirm="doAuth" />
+    <button class="auth-btn" bindtap="doAuth">进入</button>
+  </view>
+
+  <view wx:else class="st-main">
+    <view class="st-head">
+      <view class="st-title">合作驿站（{{stations.length}}个）</view>
+      <view class="st-actions">
+        <text class="st-link" bindtap="toggleDashboard">{{showDashboard ? '收起看板' : '业绩看板'}}</text>
+        <text class="st-link" bindtap="openForm">+ 新增驿站</text>
+      </view>
+    </view>
+
+    <!-- 业绩看板 -->
+    <view wx:if="{{showDashboard}}" class="dash-block">
+      <view class="dash-title">驿站业绩排行</view>
+      <view wx:if="{{dashboard.length === 0}}" class="dash-empty">暂无数据</view>
+      <view class="dash-item" wx:for="{{dashboard}}" wx:key="code">
+        <view class="dash-rank">{{item.rank}}</view>
+        <view class="dash-body">
+          <view class="dash-name">{{item.name}} <text class="dash-status">{{item.statusText}}</text></view>
+          <view class="dash-meta">{{item.orders}} 单 · 佣金 ¥{{item.commissionText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 驿站列表 -->
+    <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+    <view class="st-list">
+      <view class="st-card" wx:for="{{stations}}" wx:key="code">
+        <view class="stc-main">
+          <view class="stc-line1">
+            <text class="stc-name">{{item.stationName || item.name}}</text>
+            <text class="stc-status {{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="stc-addr">{{item.stationAddress}}</view>
+          <view class="stc-meta">{{item.phone}} · 佣金{{item.commissionText}}% · {{item.hours}}</view>
+          <view class="stc-code">推广码：{{item.code}}</view>
+        </view>
+        <view class="stc-actions">
+          <text class="stc-btn" data-code="{{item.code}}" data-status="{{item.status}}" bindtap="toggleStatus">{{item.status === 'active' ? '停用' : '启用'}}</text>
+          <text class="stc-btn" data-index="{{index}}" bindtap="editStation">编辑</text>
+          <text class="stc-btn" data-code="{{item.code}}" bindtap="copyCode">复制码</text>
+        </view>
+      </view>
+      <view wx:if="{{!loading && stations.length === 0}}" class="empty-tip">暂无驿站，点「新增驿站」添加</view>
+    </view>
+  </view>
+
+  <!-- 新增/编辑弹层 -->
+  <view wx:if="{{editing}}" class="modal-mask" bindtap="cancelForm">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">
+        <text class="mt-text">{{form.code ? '编辑驿站 ' + form.code : '新增驿站'}}</text>
+        <view class="mt-actions"><text class="mt-close" catchtap="cancelForm">✕</text></view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view class="fld"><text class="fld-label">站点名称 *</text><input class="fld-input" value="{{form.stationName}}" data-field="stationName" bindinput="onFormInput" placeholder="如 XX快递驿站" /></view>
+        <view class="fld"><text class="fld-label">站点地址 *</text><input class="fld-input" value="{{form.stationAddress}}" data-field="stationAddress" bindinput="onFormInput" placeholder="顾客自提的完整地址" /></view>
+        <view class="fld"><text class="fld-label">联系电话</text><input class="fld-input" type="number" value="{{form.phone}}" data-field="phone" bindinput="onFormInput" placeholder="选填" /></view>
+        <view class="fld"><text class="fld-label">营业时间</text><input class="fld-input" value="{{form.hours}}" data-field="hours" bindinput="onFormInput" placeholder="如 周一至周日 8:00-20:00" /></view>
+        <view class="fld"><text class="fld-label">佣金比例 %</text><input class="fld-input" type="digit" value="{{form.rateText}}" data-field="rateText" bindinput="onFormInput" placeholder="默认 5" /></view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="cancelForm">取消</button>
+        <button class="m-btn primary" catchtap="saveForm">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

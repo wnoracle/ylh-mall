@@ -1,0 +1,42 @@
+<view class="page order-list-page">
+
+  <view class="order-tabs">
+    <view class="otab {{tab === item.key ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+  </view>
+
+  <view class="empty-box" wx:if="{{orders.length === 0}}">
+    <view class="empty-icon">▤</view>
+    <view class="empty-text">暂无相关订单</view>
+    <button class="btn-primary go-shop" bindtap="goShop">去逛逛</button>
+  </view>
+
+  <view class="order-card" wx:for="{{orders}}" wx:key="id">
+    <view class="oc-hd">
+      <text class="oc-no">订单号 {{item.orderNo}}</text>
+      <text class="oc-status status-{{item.status}}">{{item.statusText}}</text>
+    </view>
+    <view class="oc-body" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="oc-item" wx:for="{{item.items}}" wx:for-item="good" wx:key="name">
+        <view class="oc-thumb tone-{{good.tone}}">
+          <view class="oc-line"></view><view class="oc-line"></view><view class="oc-line"></view>
+        </view>
+        <view class="oc-info">
+          <view class="oc-name">{{good.name}}</view>
+          <view class="oc-spec">{{good.spec}}</view>
+        </view>
+        <view class="oc-right">
+          <view class="oc-price">¥{{good.priceText}}</view>
+          <view class="oc-qty">×{{good.qty}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="oc-ft">
+      <text class="oc-time">{{item.timeText}}</text>
+      <view class="oc-btns">
+        <view class="oc-btn" wx:if="{{item.status === 'pending'}}" data-id="{{item.id}}" bindtap="onCancel">取消订单</view>
+        <view class="oc-btn primary" data-id="{{item.id}}" bindtap="goDetail">查看详情</view>
+      </view>
+    </view>
+  </view>
+
+</view>

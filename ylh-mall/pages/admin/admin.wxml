@@ -1,0 +1,319 @@
+<view class="page admin-page">
+
+  <!-- 未登录：口令验证 -->
+  <view wx:if="{{!authed}}" class="auth-box">
+    <view class="auth-icon">🔒</view>
+    <view class="auth-title">商品管理后台</view>
+    <view class="auth-sub">请输入管理员口令</view>
+    <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" confirm-type="done" bindconfirm="doAuth" />
+    <button class="auth-btn" bindtap="doAuth">进入管理</button>
+    <view class="auth-tip">默认口令 ylh-admin-2026（可在云函数修改）</view>
+  </view>
+
+  <!-- 已登录：商品列表 -->
+  <view wx:else class="admin-main">
+    <view class="admin-head">
+      <view class="ah-title">商品共 {{products.length}} 款</view>
+      <view class="ah-actions">
+        <text class="ah-link" bindtap="changeToken">改口令</text>
+        <text class="ah-link" bindtap="logout">退出</text>
+      </view>
+    </view>
+
+    <!-- 新手引导（首次进入显示） -->
+    <view wx:if="{{showGuide}}" class="guide-card">
+      <view class="guide-title">欢迎使用管理后台</view>
+      <view class="guide-step">1. 点上方按钮管理商品、优惠券、秒杀活动</view>
+      <view class="guide-step">2. 点「推广管理」管理达人和驿站、结算佣金</view>
+      <view class="guide-step">3. 点「客户管理」查看客户档案和待办</view>
+      <view class="guide-step">4. 「今日待办」自动提醒补货、发货、唤醒客户</view>
+      <view class="guide-close" bindtap="closeGuide">我知道了</view>
+    </view>
+
+    <view class="toolbar">
+      <button class="tb-btn primary" bindtap="addProduct">+ 新增商品</button>
+      <button class="tb-btn virtual" bindtap="addVirtualProduct">1分钱测试</button>
+      <button class="tb-btn" bindtap="goCouponAdmin">优惠券</button>
+      <button class="tb-btn" bindtap="goActivityAdmin">秒杀活动</button>
+      <button class="tb-btn" bindtap="goPromoterAdmin">推广管理</button>
+      <button class="tb-btn" bindtap="goStationAdmin">驿站管理</button>
+      <button class="tb-btn" bindtap="goCustomerAdmin">客户管理</button>
+      <button class="tb-btn" bindtap="goMaterialAdmin">素材管理</button>
+      <button class="tb-btn" bindtap="exportOrders">导出订单</button>
+      <button class="tb-btn" bindtap="seedProducts">一键上架4款</button>
+      <button class="tb-btn" bindtap="loadProducts">刷新</button>
+    </view>
+    <view class="virtual-tip">「1分钱测试」= 0.01元虚拟商品，免运费无需发货。「优惠券」= 创建满减券/新人券/节日券。「秒杀活动」= 配置限时抢购。「推广管理」= 达人/驿站推广码与佣金对账。「客户管理」= 订单自动汇总的客户档案。</view>
+
+    <!-- 优惠券管理 -->
+    <view class="section-block" wx:if="{{showCoupon}}">
+      <view class="sb-head">
+        <text class="sb-title">优惠券管理</text>
+        <view class="sb-actions">
+          <text class="sb-link" bindtap="addCoupon">+ 新建优惠券</text>
+          <text class="sb-link" bindtap="closeCoupon">收起</text>
+        </view>
+      </view>
+      <view wx:if="{{coupons.length === 0}}" class="sb-empty">暂无优惠券，点「新建优惠券」创建</view>
+      <view class="coupon-mgmt-item" wx:for="{{coupons}}" wx:key="id">
+        <view class="cmi-main">
+          <view class="cmi-name">{{item.name}}</view>
+          <view class="cmi-meta">{{item.typeText}} · {{item.thresholdText}} · {{item.discountText}} · 已领{{item.claimed}}/{{item.total || '∞'}}</view>
+        </view>
+        <view class="cmi-actions">
+          <text class="cmi-btn" data-id="{{item.id}}" bindtap="editCoupon">编辑</text>
+          <text class="cmi-btn warn" data-id="{{item.id}}" bindtap="deleteCoupon">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 秒杀活动管理 -->
+    <view class="section-block" wx:if="{{showActivity}}">
+      <view class="sb-head">
+        <text class="sb-title">秒杀活动管理</text>
+        <view class="sb-actions">
+          <text class="sb-link" bindtap="addActivity">+ 新建活动</text>
+          <text class="sb-link" bindtap="closeActivity">收起</text>
+        </view>
+      </view>
+      <view wx:if="{{activities.length === 0}}" class="sb-empty">暂无活动，点「新建活动」创建</view>
+      <view class="activity-mgmt-item" wx:for="{{activities}}" wx:key="id">
+        <view class="ami-main">
+          <view class="ami-name">{{item.title}}</view>
+          <view class="ami-meta">{{item.productName}} · 秒杀价¥{{item.seckillPriceText}} · 库存{{item.stock}}件 · {{item.statusText}}</view>
+        </view>
+        <view class="ami-actions">
+          <text class="ami-btn" data-id="{{item.id}}" bindtap="editActivity">编辑</text>
+          <text class="ami-btn warn" data-id="{{item.id}}" bindtap="deleteActivity">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 自动待办：由 workbench 按库存/发货/复购规则自动生成 -->
+    <view class="todo-box">
+      <view class="todo-head">
+        <text class="todo-title">今日待办 {{todos.length}}</text>
+        <view class="todo-actions">
+          <text class="todo-link" bindtap="loadTodos">{{todoLoading ? '生成中' : '重新生成'}}</text>
+          <text class="todo-link" bindtap="genPlan">运营建议</text>
+        </view>
+      </view>
+      <view wx:if="{{todoLoading && todos.length === 0}}" class="todo-empty">正在根据订单与库存生成…</view>
+      <view wx:elif="{{todos.length === 0}}" class="todo-empty">暂无待办，一切正常。</view>
+      <view wx:for="{{todos}}" wx:key="taskKey" class="todo-item">
+        <view class="ti-body">
+          <view class="ti-title"><text class="ti-dot lv-{{item.level}}"></text>{{item.title}}</view>
+          <view class="ti-desc">{{item.desc}}</view>
+        </view>
+        <text class="ti-done" data-key="{{item.taskKey}}" bindtap="markTask">完成</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-tip">加载中...</view>
+
+    <view class="prod-list">
+      <view class="prod-item" wx:for="{{products}}" wx:key="id">
+        <image class="pi-img" src="{{item.image}}" mode="aspectFill" />
+        <view class="pi-body">
+          <view class="pi-name">{{item.name}}</view>
+          <view class="pi-meta">{{item.spec}} · {{item.categoryName || item.category}}</view>
+          <view class="pi-price">¥{{item.price / 100}} <text wx:if="{{item.originalPrice > item.price}}" class="pi-old">¥{{item.originalPrice / 100}}</text></view>
+          <view class="pi-stock {{item.lowStock ? 'warn' : ''}}">
+            <text>{{item.stockText}}</text>
+            <text class="pi-sale {{item.onSale === false ? 'off' : ''}}">{{item.saleText}}</text>
+          </view>
+        </view>
+        <view class="pi-ops">
+          <text class="pi-op edit" data-index="{{index}}" bindtap="editProduct">编辑</text>
+          <text class="pi-op del" data-index="{{index}}" bindtap="removeProduct">删除</text>
+        </view>
+      </view>
+      <view wx:if="{{!loading && products.length === 0}}" class="empty-tip">
+        暂无商品，点「初始化4款」或「新增商品」开始
+      </view>
+    </view>
+
+    <view class="admin-foot">改动即时生效，顾客下次打开即可看到</view>
+  </view>
+
+  <!-- 编辑弹层 -->
+  <view wx:if="{{editing}}" class="modal-mask">
+    <view class="modal" catchtap="onModalTap">
+      <view class="modal-title">
+        <text class="mt-text">{{editIndex >= 0 ? '编辑商品' : '新增商品'}}</text>
+        <view class="mt-actions">
+          <text class="mt-save" catchtap="saveProduct">保存</text>
+          <text class="mt-close" catchtap="cancelEdit">✕</text>
+        </view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view class="fld">
+          <text class="fld-label">商品名称 *</text>
+          <input class="fld-input" value="{{form.name}}" data-field="name" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如：一级红薯粉条·家用装" />
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">价格（元）</text>
+            <input class="fld-input" type="digit" value="{{form.price}}" data-field="price" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如 10" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">原价（元）</text>
+            <input class="fld-input" type="digit" value="{{form.originalPrice}}" data-field="originalPrice" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="如 12" />
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">规格</text>
+            <input class="fld-input" value="{{form.spec}}" data-field="spec" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="200g / 袋" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">角标</text>
+            <input class="fld-input" value="{{form.badge}}" data-field="badge" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="口碑爆款" />
+          </view>
+        </view>
+        <view class="fld">
+          <text class="fld-label">分类</text>
+          <picker range="{{categories}}" range-key="name" bindchange="onCategoryPick">
+            <view class="fld-picker">{{form.categoryName || form.category}} ▾</view>
+          </picker>
+        </view>
+        <view class="fld">
+          <text class="fld-label">标签（用、分隔）</text>
+          <input class="fld-input" value="{{form.tags}}" data-field="tags" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="纯手工、零食用胶、久煮不烂" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">简介</text>
+          <input class="fld-input" value="{{form.brief}}" data-field="brief" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="一句话卖点" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">详细描述</text>
+          <textarea class="fld-textarea" value="{{form.desc}}" data-field="desc" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="商品详细介绍" maxlength="500" />
+        </view>
+        <view class="fld">
+          <text class="fld-label">商品图片</text>
+          <view class="img-picker-row">
+            <image class="img-preview" src="{{form.image}}" mode="aspectFill" wx:if="{{form.image}}" />
+            <view class="img-preview img-placeholder" wx:else>暂无图片</view>
+            <button class="img-pick-btn" catchtap="chooseImage" disabled="{{uploading}}">{{uploading ? '上传中…' : '＋ 选择图片'}}</button>
+          </view>
+          <input class="fld-input img-path-input" value="{{form.image}}" data-field="image" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="上传后自动填入，或手填 /images/xxx.jpg" />
+          <view class="img-hint">点「选择图片」从相册/拍照上传，自动填入云地址；也可手填包内图片路径</view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">色调</text>
+            <input class="fld-input" value="{{form.tone}}" data-field="tone" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="amber/green/coral/red" />
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">库存（件）</text>
+            <input class="fld-input" type="number" value="{{form.stock}}" data-field="stock" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="留空不参与预警" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">上架状态</text>
+            <view class="switch-row">
+              <text class="switch-label">{{form.onSale === false ? '已下架' : '在售'}}</text>
+              <switch checked="{{form.onSale !== false}}" color="#8C2F22" bindchange="onSaleChange" />
+            </view>
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half">
+            <text class="fld-label">重量</text>
+            <input class="fld-input" value="{{form.weight}}" data-field="weight" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="200g" />
+          </view>
+          <view class="fld half">
+            <text class="fld-label">排序（小在前）</text>
+            <input class="fld-input" type="number" value="{{form.sort}}" data-field="sort" bindinput="onFormInput" adjust-position="{{false}}" cursor-spacing="16" placeholder="0" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="cancelEdit">取消</button>
+        <button class="m-btn primary" catchtap="saveProduct">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 运营建议弹层 -->
+  <view wx:if="{{plan}}" class="modal-mask">
+    <view class="modal" catchtap="onModalTap">
+      <view class="modal-title">
+        <text class="mt-text">{{plan.title}}</text>
+        <view class="mt-actions">
+          <text class="mt-close" catchtap="closePlan">✕</text>
+        </view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view wx:for="{{plan.items}}" wx:key="*this" class="plan-item">{{index + 1}}. {{item}}</view>
+        <view class="plan-src">{{plan.source === 'ai' ? '由 AI 根据经营数据生成' : '规则模板生成（配置 AI 密钥后自动切换为 AI 版本）'}}</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 优惠券创建/编辑弹层 -->
+  <view wx:if="{{couponForm}}" class="modal-mask">
+    <view class="modal" catchtap="onModalTap">
+      <view class="modal-title">
+        <text class="mt-text">{{couponForm.id ? '编辑优惠券' : '新建优惠券'}}</text>
+        <view class="mt-actions"><text class="mt-close" catchtap="closeCouponForm">✕</text></view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view class="fld"><text class="fld-label">券名称 *</text><input class="fld-input" value="{{couponForm.name}}" data-field="name" bindinput="onCouponInput" placeholder="如 新年满减券" /></view>
+        <view class="fld"><text class="fld-label">类型</text>
+          <view class="type-picker">
+            <text class="type-opt {{couponForm.type === 'fullcut' ? 'on' : ''}}" data-type="fullcut" bindtap="pickCouponType">满减券</text>
+            <text class="type-opt {{couponForm.type === 'newuser' ? 'on' : ''}}" data-type="newuser" bindtap="pickCouponType">新人券</text>
+            <text class="type-opt {{couponForm.type === 'festival' ? 'on' : ''}}" data-type="festival" bindtap="pickCouponType">节日券</text>
+          </view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half"><text class="fld-label">满多少元</text><input class="fld-input" type="digit" value="{{couponForm.threshold}}" data-field="threshold" bindinput="onCouponInput" placeholder="0=无门槛" /></view>
+          <view class="fld half"><text class="fld-label">减多少元</text><input class="fld-input" type="digit" value="{{couponForm.discount}}" data-field="discount" bindinput="onCouponInput" placeholder="如 5" /></view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half"><text class="fld-label">发放总量</text><input class="fld-input" type="number" value="{{couponForm.total}}" data-field="total" bindinput="onCouponInput" placeholder="0=不限" /></view>
+          <view class="fld half"><text class="fld-label">每人限领</text><input class="fld-input" type="number" value="{{couponForm.perUserLimit}}" data-field="perUserLimit" bindinput="onCouponInput" placeholder="默认1" /></view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="closeCouponForm">取消</button>
+        <button class="m-btn primary" catchtap="saveCoupon">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 秒杀活动创建/编辑弹层 -->
+  <view wx:if="{{activityForm}}" class="modal-mask">
+    <view class="modal" catchtap="onModalTap">
+      <view class="modal-title">
+        <text class="mt-text">{{activityForm.id ? '编辑活动' : '新建秒杀活动'}}</text>
+        <view class="mt-actions"><text class="mt-close" catchtap="closeActivityForm">✕</text></view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view class="fld"><text class="fld-label">活动名称 *</text><input class="fld-input" value="{{activityForm.title}}" data-field="title" bindinput="onActivityInput" placeholder="如 新年粉条秒杀" /></view>
+        <view class="fld"><text class="fld-label">选择商品 *</text>
+          <picker range="{{products}}" range-key="name" bindchange="onActivityProductPick">
+            <view class="fld-picker">{{activityForm.productName || '请选择商品'}} ▾</view>
+          </picker>
+        </view>
+        <view class="fld-row">
+          <view class="fld half"><text class="fld-label">原价（元）</text><input class="fld-input" type="digit" value="{{activityForm.originalPrice}}" data-field="originalPrice" bindinput="onActivityInput" placeholder="自动填充" /></view>
+          <view class="fld half"><text class="fld-label">秒杀价（元）*</text><input class="fld-input" type="digit" value="{{activityForm.seckillPrice}}" data-field="seckillPrice" bindinput="onActivityInput" placeholder="如 8.8" /></view>
+        </view>
+        <view class="fld-row">
+          <view class="fld half"><text class="fld-label">库存（件）</text><input class="fld-input" type="number" value="{{activityForm.stock}}" data-field="stock" bindinput="onActivityInput" placeholder="如 50" /></view>
+          <view class="fld half"><text class="fld-label">排序</text><input class="fld-input" type="number" value="{{activityForm.sort}}" data-field="sort" bindinput="onActivityInput" placeholder="0" /></view>
+        </view>
+        <view class="fld"><text class="fld-label">开始时间</text><input class="fld-input" value="{{activityForm.startAt}}" data-field="startAt" bindinput="onActivityInput" placeholder="2026-12-25T10:00:00" /></view>
+        <view class="fld"><text class="fld-label">结束时间</text><input class="fld-input" value="{{activityForm.endAt}}" data-field="endAt" bindinput="onActivityInput" placeholder="2026-12-25T22:00:00" /></view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="closeActivityForm">取消</button>
+        <button class="m-btn primary" catchtap="saveActivity">保存</button>
+      </view>
+    </view>
+  </view>
+
+</view>

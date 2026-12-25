@@ -1,0 +1,78 @@
+<view class="page detail-page" wx:if="{{product.id}}">
+
+  <view class="detail-hero tone-{{product.tone}}">
+    <view class="detail-badge" wx:if="{{product.badge}}">{{product.badge}}</view>
+    <image wx:if="{{product.image}}" class="detail-img" src="{{product.image}}" mode="aspectFit" />
+    <view class="detail-noodle" wx:else>
+      <view class="dn-line" wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this"></view>
+    </view>
+    <view class="detail-weight">{{product.weight}}</view>
+  </view>
+
+  <view class="detail-price-bar">
+    <view class="dp-left">
+      <view class="dp-price"><text class="dp-yen">¥</text>{{priceText}}</view>
+      <view class="dp-origin">¥{{originText}}</view>
+    </view>
+    <view class="dp-sales">已售 {{sales}} 件</view>
+  </view>
+
+  <view class="detail-info">
+    <view class="di-name">{{product.name}}</view>
+    <view class="di-brief">{{product.brief}}</view>
+    <view class="di-tags">
+      <text class="tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="card spec-card">
+    <view class="spec-row">
+      <text class="spec-label">规格</text>
+      <view class="spec-value">{{product.spec}}</view>
+    </view>
+    <view class="spec-row">
+      <text class="spec-label">数量</text>
+      <view class="qty-ctrl">
+        <view class="qty-btn" bindtap="decQty">−</view>
+        <text class="qty-num">{{qty}}</text>
+        <view class="qty-btn plus" bindtap="incQty">+</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card param-card">
+    <view class="param-title">商品参数</view>
+    <view class="param-row"><text>产地</text><text>{{product.origin}}</text></view>
+    <view class="param-row"><text>净含量</text><text>{{product.weight}}</text></view>
+    <view class="param-row"><text>保质期</text><text>{{product.shelfLife}}</text></view>
+    <view class="param-row"><text>储存方式</text><text>{{product.storage}}</text></view>
+  </view>
+
+  <view class="card desc-card">
+    <view class="param-title">商品详情</view>
+    <view class="desc-text">{{product.desc}}</view>
+  </view>
+
+  <view class="recipe-tip" bindtap="goRecipes">
+    <view class="rt-icon">✦</view>
+    <view class="rt-body">
+      <view class="rt-title">买回去怎么做？</view>
+      <view class="rt-sub">附赠 10 道家常菜谱，酸辣粉、炖菜、包子全都有</view>
+    </view>
+    <view class="rt-arrow">›</view>
+  </view>
+
+  <view class="footer-actions">
+    <view class="fa-icon" bindtap="goCart">
+      <view class="fa-cart">▤</view>
+      <text>购物车</text>
+    </view>
+    <view class="fa-icon" bindtap="toggleFav">
+      <view class="fa-cart {{isFav ? 'faved' : ''}}">{{isFav ? '♥' : '♡'}}</view>
+      <text>收藏</text>
+    </view>
+    <button class="fa-btn add" bindtap="addToCart">加入购物车</button>
+    <button class="fa-btn buy" bindtap="buyNow">立即购买</button>
+  </view>
+
+</view>

@@ -1,0 +1,41 @@
+<view class="page rd-page" wx:if="{{recipe.id}}">
+
+  <view class="rd-hero tone-{{recipe.tone}}">
+    <image wx:if="{{recipe.image}}" class="rdh-img" src="{{recipe.image}}" mode="aspectFill" />
+    <view class="rdh-tag">{{recipe.tag}}</view>
+    <view class="rdh-name">{{recipe.name}}</view>
+    <view class="rdh-meta">
+      <text>◷ {{recipe.minutes}}</text>
+      <text>✦ {{recipe.steps.length}} 步完成</text>
+    </view>
+    <view class="rdh-deco" wx:if="{{!recipe.image}}">食</view>
+  </view>
+
+  <view class="card rd-intro-card">
+    <view class="rd-h">这道菜</view>
+    <view class="rd-intro">{{recipe.intro}}</view>
+  </view>
+
+  <view class="card rd-ing-card">
+    <view class="rd-h">所需食材</view>
+    <view class="rd-ing">{{recipe.ingredients}}</view>
+  </view>
+
+  <view class="card rd-steps-card">
+    <view class="rd-h">制作步骤</view>
+    <view class="rd-step" wx:for="{{recipe.steps}}" wx:key="*this">
+      <view class="rds-num">{{index + 1}}</view>
+      <view class="rds-text">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="rd-buy" bindtap="goBuy">
+    <view class="rdb-icon">禾</view>
+    <view class="rdb-body">
+      <view class="rdb-title">用钰洛禾纯手工红薯粉条</view>
+      <view class="rdb-sub">北洛河沙地红薯 · 古法手工 · 产地直发</view>
+    </view>
+    <view class="rdb-btn">去选购</view>
+  </view>
+
+</view>

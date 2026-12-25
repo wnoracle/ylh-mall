@@ -1,0 +1,26 @@
+<view class="page category-page">
+  <view class="cat-layout">
+    <scroll-view class="cat-side" scroll-y>
+      <view
+        class="cat-item {{activeId === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onCatTap">
+        <text class="cat-icon">{{item.icon}}</text>
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view class="cat-main" scroll-y>
+      <view class="cat-banner">
+        <view class="cat-banner-t">{{current.name}}</view>
+        <view class="cat-banner-s">北洛河沙地红薯 · 纯手工古法制作</view>
+      </view>
+      <view class="cat-list">
+        <product-card wx:for="{{products}}" wx:key="id" product="{{item}}" />
+      </view>
+      <view class="cat-tip" wx:if="{{products.length === 0}}">该分类暂无商品</view>
+    </scroll-view>
+  </view>
+</view>

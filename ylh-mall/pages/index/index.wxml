@@ -1,0 +1,82 @@
+<view class="page index-page">
+
+  <view class="hero">
+    <view class="hero-deco deco-1"></view>
+    <view class="hero-deco deco-2"></view>
+    <view class="hero-inner">
+      <view class="hero-eyebrow">陕西 · 蒲城 · 北洛河</view>
+      <view class="hero-title">钰洛禾农业园</view>
+      <view class="hero-slogan">四十年古法 · 纯手工红薯粉条</view>
+      <view class="hero-line"></view>
+      <view class="hero-desc">管理赋能实业，匠心守护本味</view>
+    </view>
+    <view class="hero-seal">手工<br/>古法</view>
+  </view>
+
+  <view class="quick-row">
+    <view class="quick-item" bindtap="goCategory">
+      <view class="quick-icon q1">◈</view>
+      <text>全部商品</text>
+    </view>
+    <view class="quick-item" bindtap="goRecipes">
+      <view class="quick-icon q2">✦</view>
+      <text>家常菜谱</text>
+    </view>
+    <view class="quick-item" bindtap="goAbout">
+      <view class="quick-icon q3">禾</view>
+      <text>品牌故事</text>
+    </view>
+    <view class="quick-item" bindtap="goOrders">
+      <view class="quick-icon q4">▤</view>
+      <text>我的订单</text>
+    </view>
+  </view>
+
+  <view class="story-strip" bindtap="goAbout">
+    <image class="story-logo" src="/images/logo.jpg" mode="aspectFit" />
+    <view class="story-text">
+      <view class="story-h">源自北洛河沙地的自然馈赠</view>
+      <view class="story-p">精选高淀粉红薯，二十余道纯手工工序，零食用胶，晶莹剔透、筋道爽滑。</view>
+    </view>
+    <view class="story-arrow">›</view>
+  </view>
+
+  <view class="field-banner">
+    <image src="/images/field.jpg" mode="aspectFill" />
+    <view class="fb-mask">
+      <text class="fb-t">北洛河畔 · 生态沃土</text>
+      <text class="fb-s">公司 + 基地 + 合作社 · 产地直发</text>
+    </view>
+  </view>
+
+  <view class="section-hd">
+    <view class="section-title">招牌推荐</view>
+    <view class="section-sub" bindtap="goCategory">查看全部 ›</view>
+  </view>
+  <view class="product-grid">
+    <product-card wx:for="{{products}}" wx:key="id" product="{{item}}" />
+  </view>
+
+  <view class="recipe-banner" bindtap="goRecipes">
+    <view class="recipe-banner-deco">粉</view>
+    <view class="recipe-banner-body">
+      <view class="recipe-banner-title">一粉十做 · 家常菜谱</view>
+      <view class="recipe-banner-sub">酸辣粉、炖菜、凉拌、包子……10 道地道做法</view>
+    </view>
+    <view class="recipe-banner-btn">去看看</view>
+  </view>
+
+  <view class="craft-card">
+    <view class="craft-title">二十余道纯手工工序</view>
+    <view class="craft-steps">
+      <text wx:for="{{craftSteps}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="craft-foot">全程传统工艺 · 零食用胶 · 久煮不烂</view>
+  </view>
+
+  <view class="footer-note">
+    <view>蒲城钰洛禾农业发展有限公司</view>
+    <view>地址：陕西 · 蒲城　电话：155 7327 7327</view>
+  </view>
+
+</view>

@@ -1,0 +1,7 @@
+{
+  "name": "rankings",
+  "version": "1.0.0",
+  "description": "推广排行榜 + 驿站业绩看板",
+  "main": "index.js",
+  "dependencies": { "wx-server-sdk": "~2.6.3" }
+}

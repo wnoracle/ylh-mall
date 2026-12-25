@@ -1,0 +1,11 @@
+.material-page { min-height: 100vh; background: #F7F3EA; padding-bottom: 40rpx; }
+.mat-list { padding: 20rpx 24rpx; }
+.mat-card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 16rpx; border: 1rpx solid #EFE9DD; }
+.mat-title { font-size: 28rpx; font-weight: 600; color: #3A322A; margin-bottom: 12rpx; }
+.mat-img { width: 100%; border-radius: 12rpx; margin-bottom: 12rpx; }
+.mat-content { font-size: 26rpx; color: #5A5248; line-height: 1.7; }
+.mat-actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.mat-btn { font-size: 24rpx; color: #fff; background: #8C2F22; border-radius: 24rpx; padding: 10rpx 28rpx; }
+.mat-btn-share { font-size: 24rpx; color: #8C2F22; background: #F7EFE9; border-radius: 24rpx; padding: 10rpx 28rpx; line-height: 1.5; margin: 0; }
+.mat-btn-share::after { border: none; }
+.loading-tip, .empty-tip { text-align: center; font-size: 24rpx; color: #9A948A; padding: 60rpx 0; }

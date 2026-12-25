@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "钰洛禾农业园",
+  "usingComponents": {
+    "product-card": "/components/product-card/product-card"
+  }
+}

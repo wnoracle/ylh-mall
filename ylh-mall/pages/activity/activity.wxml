@@ -1,0 +1,26 @@
+<view class="page activity-page">
+  <view class="act-hero">
+    <view class="act-title">限时秒杀</view>
+    <view class="act-sub">手慢无 · 产地直供</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+
+  <view class="act-list">
+    <view class="act-card" wx:for="{{activities}}" wx:key="id">
+      <image class="act-img" src="{{item.productImage}}" mode="aspectFill" />
+      <view class="act-body">
+        <view class="act-name">{{item.productName}}</view>
+        <view class="act-price-row">
+          <text class="act-seckill">ﾥ{{item.seckillPriceText}}</text>
+          <text class="act-original">ﾥ{{item.originalPriceText}}</text>
+        </view>
+        <view class="act-meta">仅剩 {{item.stockText}} · {{item.endText}} 截止</view>
+        <view class="act-btn {{item.stock <= 0 ? 'disabled' : ''}}" data-id="{{item.id}}" bindtap="onJoin">
+          {{item.stock <= 0 ? '已售罄' : '立即抢购'}}
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!loading && activities.length === 0}}" class="empty-tip">暂无秒杀活动，敬请期待</view>
+  </view>
+</view>

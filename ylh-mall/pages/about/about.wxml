@@ -1,0 +1,54 @@
+<view class="page about-page">
+
+  <view class="about-hero">
+    <view class="ah-seal">钰洛禾</view>
+    <view class="ah-title">植根北洛河生态沃土</view>
+    <view class="ah-slogan">管理赋能实业 · 匠心守护本味</view>
+  </view>
+
+  <view class="card about-sec">
+    <view class="as-title">企业简介</view>
+    <view class="as-text">{{intro1}}</view>
+    <view class="as-text">{{intro2}}</view>
+  </view>
+
+  <view class="card about-sec">
+    <view class="as-title">匠心工艺</view>
+    <view class="as-text">精选陕西渭南北洛河边沙质土壤孕育的高淀粉红薯，遵循四百余年传承的古法工艺，经清洗、粉碎、过滤、沉淀、打芡、漏丝、蒸煮、冷冻、晾晒等二十余道纯手工工序匠心制作。全程传统工艺、零食用胶，成就粉条晶莹剔透、筋道爽滑、久煮不烂的地道口感。</view>
+    <view class="craft-flow">
+      <text wx:for="{{craftSteps}}" wx:key="*this">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="card about-sec">
+    <view class="as-title">经营模式</view>
+    <view class="mode-row">
+      <view class="mode-item"><view class="mi-mark">公</view><text>公司</text></view>
+      <view class="mode-plus">＋</view>
+      <view class="mode-item"><view class="mi-mark">基</view><text>基地</text></view>
+      <view class="mode-plus">＋</view>
+      <view class="mode-item"><view class="mi-mark">社</view><text>合作社</text></view>
+    </view>
+    <view class="as-text">联动当地农户标准化种植，以管理创新激活传统产业活力，让农家作坊的匠心好物走向规模化、品牌化发展。</view>
+  </view>
+
+  <view class="card about-sec">
+    <view class="as-title">企业资质</view>
+    <view class="qual-item" wx:for="{{qualifications}}" wx:key="*this">
+      <view class="qi-check">✓</view>
+      <text>{{item}}</text>
+    </view>
+    <view class="qual-imgs">
+      <image src="/images/license.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/license.jpg" />
+      <image src="/images/permit.jpg" mode="aspectFit" bindtap="previewLicense" data-src="/images/permit.jpg" />
+    </view>
+  </view>
+
+  <view class="about-contact">
+    <view class="ac-line">蒲城钰洛禾农业发展有限公司</view>
+    <view class="ac-line">地址：陕西省渭南市蒲城县</view>
+    <view class="ac-line" bindtap="callPhone">电话：155 7327 7327　1806 675 9707</view>
+    <view class="ac-brand">钰洛禾农业园 · 三秦大地的自然馈赠</view>
+  </view>
+
+</view>

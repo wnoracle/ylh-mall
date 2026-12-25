@@ -1,0 +1,71 @@
+<view class="page promoter-page">
+
+  <!-- 未绑定：输入推广码 -->
+  <block wx:if="{{!bound}}">
+    <view class="p-hero">
+      <view class="p-hero-mark">推</view>
+      <view class="p-hero-title">达人 · 驿站推广中心</view>
+      <view class="p-hero-sub">输入你的专属推广码，查看推广订单与佣金明细</view>
+    </view>
+    <view class="card bind-card">
+      <view class="bind-label">推广码</view>
+      <input class="bind-input" placeholder="如 Y8234（见推广合作协议）" maxlength="8" value="{{codeInput}}" bindinput="onCodeInput" />
+      <button class="bind-btn" bindtap="doBind" loading="{{checking}}">绑定查看</button>
+      <view class="bind-tip">还没有推广码？联系客服申请：155 7327 7327。
+签约成为达人或合作驿站后，会获得专属推广码。</view>
+    </view>
+  </block>
+
+  <!-- 已绑定：推广码 + 佣金数据 -->
+  <block wx:else>
+    <view class="p-hero bound">
+      <view class="p-code-row">
+        <view class="p-code-label">我的推广码</view>
+        <view class="p-code">{{self.code}}</view>
+        <view class="p-type">{{self.type === 'station' ? '合作驿站' : '推广达人'}}</view>
+      </view>
+      <view class="p-hero-sub">分享商城给好友，好友下单后按订单实付金额的 {{rateText}} 计入佣金</view>
+    </view>
+
+    <view class="card stat-card">
+      <view class="stat-row">
+        <view class="stat-item"><view class="stat-num">¥{{summary.pendingText}}</view><view class="stat-label">待确认</view></view>
+        <view class="stat-item"><view class="stat-num">¥{{summary.confirmedText}}</view><view class="stat-label">已确认</view></view>
+        <view class="stat-item"><view class="stat-num">¥{{summary.settledText}}</view><view class="stat-label">已结算</view></view>
+      </view>
+      <view class="stat-tip">待确认 = 订单已下单未对账；已确认 = 公司对账确认；已结算 = 佣金已发放</view>
+    </view>
+
+    <view class="card share-card">
+      <button class="share-btn" open-type="share">分享商城赚佣金</button>
+      <view class="share-tip">点右上角「···」也可转发给好友或分享到朋友圈</view>
+    </view>
+
+    <view class="card list-card">
+      <view class="list-item" bindtap="goMaterial">
+        <view class="li-icon a2">材</view><text>素材中心</text><view class="li-arrow">›</view>
+      </view>
+      <view class="list-item" bindtap="goRankings">
+        <view class="li-icon a3">榜</view><text>我的排名</text><view class="li-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="card list-card">
+      <view class="list-title">佣金明细</view>
+      <view wx:if="{{!records.length}}" class="list-empty">暂无明细，快去分享吧</view>
+      <view class="rec-row" wx:for="{{records}}" wx:key="orderNo">
+        <view class="rec-main">
+          <view class="rec-no">订单 {{item.orderNoTail}}</view>
+          <view class="rec-time">{{item.timeText}}</view>
+        </view>
+        <view class="rec-right">
+          <view class="rec-commission">+¥{{item.commissionText}}</view>
+          <view class="rec-status st-{{item.status}}">{{item.statusText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="unbind-row" bindtap="doUnbind">解除绑定</view>
+  </block>
+
+</view>

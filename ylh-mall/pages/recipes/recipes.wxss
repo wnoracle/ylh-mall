@@ -1,0 +1,65 @@
+.recipes-page { padding-bottom: 40rpx; }
+
+.recipe-hero {
+  position: relative;
+  background: #3F5A3A;
+  padding: 56rpx 40rpx 60rpx;
+  overflow: hidden;
+}
+.rh-eyebrow { font-size: 22rpx; color: #C7D9B8; letter-spacing: 6rpx; margin-bottom: 16rpx; }
+.rh-title { font-size: 44rpx; font-weight: 700; color: #FFF8EC; }
+.rh-sub { font-size: 24rpx; color: #CFDCC4; margin-top: 14rpx; }
+.rh-deco { position: absolute; right: 40rpx; top: 20rpx; font-size: 200rpx; color: rgba(255,255,255,0.07); font-weight: 700; }
+
+.recipe-list {
+  background: #FFF;
+  margin: 24rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 18rpx rgba(90,60,30,0.05);
+}
+
+.recipe-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid #F2EDE3;
+}
+.recipe-item:last-child { border-bottom: none; }
+
+.ri-index {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  font-weight: 700;
+  margin-right: 20rpx;
+}
+.tone-amber { background: #EFE0C4; color: #9A6E3C; }
+.tone-green { background: #E4EDD8; color: #5C7C3A; }
+.tone-coral { background: #F0D9CE; color: #9A5B3E; }
+.tone-red { background: #EACCC4; color: #8C2F22; }
+.tone-teal { background: #D5E7E4; color: #2E7A6E; }
+
+.ri-body { flex: 1; min-width: 0; }
+.ri-top { display: flex; align-items: center; }
+.ri-name { font-size: 30rpx; font-weight: 600; }
+.ri-tag { font-size: 18rpx; color: #B68A3E; background: #F5EEE0; padding: 4rpx 12rpx; border-radius: 6rpx; margin-left: 14rpx; }
+.ri-intro { font-size: 23rpx; color: #8A8378; margin-top: 8rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ri-meta { display: flex; gap: 24rpx; margin-top: 12rpx; font-size: 20rpx; color: #A9A092; }
+.ri-arrow { font-size: 44rpx; color: #C8BCA6; margin-left: 12rpx; }
+
+.tips-card {
+  background: #FFFDF8;
+  border: 1rpx solid #EBE0CB;
+  border-radius: 18rpx;
+  margin: 24rpx;
+  padding: 28rpx;
+}
+.tips-title { font-size: 28rpx; font-weight: 600; color: #8C2F22; margin-bottom: 18rpx; }
+.tips-item { font-size: 24rpx; color: #6E665B; line-height: 1.7; padding: 8rpx 0 8rpx 28rpx; position: relative; }
+.tips-item::before { content: '·'; position: absolute; left: 8rpx; color: #B68A3E; font-weight: 700; }

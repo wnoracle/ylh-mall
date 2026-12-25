@@ -1,0 +1,9 @@
+{
+  "name": "ylh-mall",
+  "version": "1.0.0",
+  "description": "蒲城钰洛禾农业园小程序商城",
+  "private": true,
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.71e5d1e.202611161655"
+  }
+}

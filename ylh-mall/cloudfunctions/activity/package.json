@@ -1,0 +1,7 @@
+{
+  "name": "activity",
+  "version": "1.0.0",
+  "description": "限时秒杀活动",
+  "main": "index.js",
+  "dependencies": { "wx-server-sdk": "~2.6.3" }
+}

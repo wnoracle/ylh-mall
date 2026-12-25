@@ -1,0 +1,24 @@
+.rank-page { min-height: 100vh; background: #F7F3EA; }
+.rank-tabs { display: flex; background: #fff; border-bottom: 2rpx solid #EFE9DD; }
+.rank-tab { flex: 1; text-align: center; padding: 24rpx 0; font-size: 28rpx; color: #807A70; }
+.rank-tab.active { color: #8C2F22; font-weight: 600; border-bottom: 4rpx solid #8C2F22; }
+.my-rank-card { margin: 20rpx 24rpx; background: linear-gradient(135deg, #8C2F22, #B8422E); border-radius: 16rpx; padding: 28rpx; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+.my-rank-label { font-size: 26rpx; opacity: 0.85; }
+.my-rank-num { font-size: 36rpx; font-weight: 700; margin-left: 20rpx; }
+.my-rank-total { font-size: 22rpx; opacity: 0.7; margin-left: auto; }
+.rank-list { padding: 0 24rpx; }
+.rank-item { display: flex; align-items: center; background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 12rpx; border: 1rpx solid #EFE9DD; }
+.rank-no { width: 60rpx; text-align: center; font-size: 32rpx; font-weight: 700; color: #8C2F22; flex-shrink: 0; }
+.rank-info { flex: 1; margin-left: 16rpx; }
+.rank-name { font-size: 28rpx; font-weight: 600; color: #3A322A; }
+.rank-type { font-size: 20rpx; color: #9A948A; margin-left: 8rpx; }
+.rank-meta { font-size: 22rpx; color: #9A948A; margin-top: 4rpx; }
+.station-list { padding: 20rpx 24rpx; }
+.station-item { display: flex; align-items: center; background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 12rpx; border: 1rpx solid #EFE9DD; }
+.st-rank { width: 50rpx; text-align: center; font-size: 28rpx; font-weight: 700; color: #8C2F22; flex-shrink: 0; }
+.st-body { flex: 1; margin-left: 16rpx; }
+.st-name { font-size: 28rpx; font-weight: 600; color: #3A322A; }
+.st-status { font-size: 20rpx; color: #5C7C3A; margin-left: 8rpx; }
+.st-addr { font-size: 22rpx; color: #9A948A; margin-top: 4rpx; }
+.st-meta { font-size: 22rpx; color: #807A70; margin-top: 4rpx; }
+.empty-tip { text-align: center; font-size: 24rpx; color: #9A948A; padding: 60rpx 0; }

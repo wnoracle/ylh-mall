@@ -1,0 +1,34 @@
+<view class="page coupon-page">
+  <view class="section-title">可领取优惠券</view>
+  <view class="coupon-list">
+    <view class="coupon-card" wx:for="{{templates}}" wx:key="id">
+      <view class="cc-left">
+        <view class="cc-amount">ﾥ{{item.discountText}}</view>
+        <view class="cc-threshold">{{item.thresholdText}}</view>
+      </view>
+      <view class="cc-right">
+        <view class="cc-name">{{item.name}}</view>
+        <view class="cc-info">{{item.type === 'newuser' ? '新人专享' : item.type === 'festival' ? '节日福利' : '满减优惠'}} · {{item.claimedText}}</view>
+        <view class="cc-btn {{item.total && item.claimed >= item.total ? 'disabled' : ''}}" data-id="{{item.id}}" bindtap="onClaim">
+          {{item.total && item.claimed >= item.total ? '已领完' : '立即领取'}}
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{templates.length === 0}}" class="empty-tip">暂无可领取优惠券</view>
+  </view>
+
+  <view class="section-title">我的优惠券</view>
+  <view class="coupon-list">
+    <view class="coupon-card mine {{item.status}}" wx:for="{{userCoupons}}" wx:key="id">
+      <view class="cc-left">
+        <view class="cc-amount">¥{{item.discountText}}</view>
+        <view class="cc-threshold">{{item.thresholdText}}</view>
+      </view>
+      <view class="cc-right">
+        <view class="cc-name">{{item.name}}</view>
+        <view class="cc-info">{{item.statusText}}</view>
+      </view>
+    </view>
+    <view wx:if="{{userCoupons.length === 0}}" class="empty-tip">还没有优惠券，快去领取吧</view>
+  </view>
+</view>
