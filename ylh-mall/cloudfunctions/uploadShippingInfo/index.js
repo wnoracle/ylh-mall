@@ -71,6 +71,32 @@ async function getAccessToken() {
 
 exports.main = async (event) => {
   const e = event || {};
+  if (e.action === 'diagnose') {
+    const out = { appid: APPID, mchid: process.env.WXPAY_MCH_ID || FALLBACK_MCH_ID };
+    const openapi = cloud.openapi || {};
+    const ns = openapi.wxaSecOrder || (openapi.wxa && openapi.wxa.sec && openapi.wxa.sec.order) || openapi;
+    const checks = [
+      ['isTradeManaged', { appid: APPID }],
+      ['isTradeManagementConfirmationCompleted', { appid: APPID }],
+      ['getOrderDetailPath', {}]
+    ];
+    for (const pair of checks) {
+      const name = pair[0];
+      try {
+        const fn = (openapi.wxa && openapi.wxa.sec && openapi.wxa.sec.order && openapi.wxa.sec.order[name])
+          || (openapi.wxaSecOrder && openapi.wxaSecOrder[name]);
+        if (!fn) { out[name] = 'SDK 未提供该云调用方法'; continue; }
+        out[name] = await fn.call(ns, pair[1]);
+      } catch (err) {
+        out[name] = {
+          errCode: err && err.errCode,
+          error: (err && (err.errMsg || err.message)) || String(err)
+        };
+      }
+    }
+    return out;
+  }
+
   const orderNo = String(e.orderNo || '').trim();
   const transactionId = String(e.transactionId || '').trim();
   const virtual = e.virtual === true || e.virtual === 'true' || e.virtual === 1;
