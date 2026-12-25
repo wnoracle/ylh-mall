@@ -15,6 +15,8 @@ const crypto = require('crypto');
 
 // 商户 API 证书序列号（非机密，随请求签名公开；环境变量未配置时的兑底值，2026-12-19 从证书核验）
 const FALLBACK_SERIAL_NO = '2DC49E047E796AA2EDF0C387E772D8F9B3279CFF';
+// 商户号非机密（前端配置亦有记录），作为环境变量缺失时的兜底，避免漏配导致下单失败
+const FALLBACK_MCH_ID = '1009867114';
 
 
 /** 规范化私钥：兼容直接 PEM / base64 / 字面 \n / 首尾引号与空白四种形态 */
@@ -77,7 +79,7 @@ function getConfig() {
     if (fk.key) nk = fk;
   }
   return {
-    mchId: process.env.WXPAY_MCH_ID || '',
+    mchId: process.env.WXPAY_MCH_ID || FALLBACK_MCH_ID,
     serialNo: process.env.WXPAY_SERIAL_NO || FALLBACK_SERIAL_NO,
     apiV3Key: process.env.WXPAY_API_V3_KEY || '',
     privateKey: nk.key,
