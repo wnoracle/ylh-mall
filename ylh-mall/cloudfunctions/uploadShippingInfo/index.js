@@ -126,7 +126,11 @@ exports.main = async (event) => {
   let mode = 'cloud_openapi';
   let result = null;
   try {
-    result = await cloud.openapi.wxa.sec.order.uploadShippingInfo(body);
+    const openapi = cloud.openapi || {};
+    const fn = (openapi.wxa && openapi.wxa.sec && openapi.wxa.sec.order && openapi.wxa.sec.order.uploadShippingInfo)
+      || (openapi.wxaSecOrder && openapi.wxaSecOrder.uploadShippingInfo);
+    if (!fn) throw new Error('SDK 未提供 wxa.sec.order.uploadShippingInfo 云调用方法');
+    result = await fn.call(openapi.wxaSecOrder || (openapi.wxa && openapi.wxa.sec && openapi.wxa.sec.order) || openapi, body);
   } catch (err) {
     if (!process.env.WX_APP_SECRET) {
       return {
