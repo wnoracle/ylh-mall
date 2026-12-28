@@ -48,8 +48,9 @@ Page({
       list = list.filter(function (o) { return o.status === this.data.tab; }.bind(this));
     }
     const orders = list.map(function (o) {
+      const shipped = o.shippingUploaded && (o.status === 'pending' || o.status === 'paid');
       return Object.assign({}, o, {
-        statusText: STATUS_TEXT[o.status] || '待发货',
+        statusText: shipped ? '已发货' : (STATUS_TEXT[o.status] || '待发货'),
         timeText: timeText(o.createdAt),
         items: o.items.map(function (g) {
           return Object.assign({}, g, { priceText: formatPrice(g.price) });

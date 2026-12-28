@@ -1,0 +1,44 @@
+.order-page { min-height: 100vh; background: #F7F3EA; padding-bottom: 40rpx; }
+
+.auth-box { padding: 140rpx 60rpx 0; display: flex; flex-direction: column; align-items: center; }
+.auth-title { font-size: 36rpx; font-weight: 600; color: #2E2A26; }
+.auth-sub { font-size: 26rpx; color: #9A948A; margin: 12rpx 0 40rpx; }
+.auth-input { width: 100%; height: 88rpx; background: #fff; border-radius: 12rpx; padding: 0 28rpx; font-size: 28rpx; box-sizing: border-box; border: 1rpx solid #E8E2D6; }
+.auth-btn { width: 100%; height: 88rpx; line-height: 88rpx; margin-top: 24rpx; background: #8C2F22; color: #fff; font-size: 30rpx; border-radius: 12rpx; }
+
+.ord-main { padding: 24rpx; }
+.ord-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
+.ord-title { font-size: 30rpx; font-weight: 600; color: #3A322A; }
+.ord-link { font-size: 26rpx; color: #8C2F22; }
+
+.ord-tabs { display: flex; gap: 16rpx; margin-bottom: 20rpx; }
+.ord-tab { font-size: 26rpx; color: #807A70; background: #fff; border: 1rpx solid #EFE9DD; border-radius: 40rpx; padding: 10rpx 28rpx; }
+.ord-tab.on { background: #8C2F22; color: #fff; border-color: #8C2F22; }
+
+.ord-list { display: flex; flex-direction: column; }
+.ord-card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 16rpx; border: 1rpx solid #EFE9DD; }
+.oc-top { display: flex; align-items: center; justify-content: space-between; }
+.oc-no { font-size: 26rpx; color: #3A322A; font-weight: 600; word-break: break-all; }
+.oc-status { font-size: 22rpx; color: #8C2F22; background: #F7EFE9; border-radius: 20rpx; padding: 4rpx 16rpx; }
+.oc-status.shipped { color: #4A7A45; background: #EAF3E6; }
+.oc-items { font-size: 26rpx; color: #3A322A; margin-top: 12rpx; }
+.oc-addr { font-size: 24rpx; color: #807A70; margin-top: 8rpx; }
+.oc-meta { font-size: 22rpx; color: #9A948A; margin-top: 8rpx; }
+.oc-tag { font-size: 20rpx; color: #B07A2A; background: #F8F0DD; border-radius: 8rpx; padding: 2rpx 10rpx; margin-left: 8rpx; }
+.oc-track { font-size: 22rpx; color: #5C7C3A; margin-top: 8rpx; }
+.oc-actions { display: flex; justify-content: flex-end; margin-top: 16rpx; }
+.oc-btn { font-size: 24rpx; border-radius: 10rpx; padding: 12rpx 32rpx; }
+.oc-btn.primary { color: #fff; background: #8C2F22; }
+.oc-btn.disabled { color: #B7B1A7; background: #F2EDE3; }
+
+.loading-tip, .empty-tip { text-align: center; font-size: 24rpx; color: #9A948A; padding: 80rpx 0; }
+
+.sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.45); display: flex; align-items: flex-end; z-index: 99; }
+.sheet-box { width: 100%; background: #fff; border-radius: 24rpx 24rpx 0 0; padding: 32rpx 32rpx 48rpx; box-sizing: border-box; }
+.sheet-title { font-size: 30rpx; font-weight: 600; color: #2E2A26; text-align: center; margin-bottom: 24rpx; }
+.sheet-label { font-size: 24rpx; color: #807A70; margin: 16rpx 0 10rpx; }
+.sheet-picker { height: 84rpx; line-height: 84rpx; border: 1rpx solid #E8E2D6; border-radius: 12rpx; padding: 0 24rpx; font-size: 28rpx; color: #3A322A; }
+.sheet-input { height: 84rpx; line-height: 84rpx; border: 1rpx solid #E8E2D6; border-radius: 12rpx; padding: 0 24rpx; font-size: 28rpx; }
+.sheet-actions { display: flex; gap: 20rpx; margin-top: 32rpx; }
+.sheet-btn { flex: 1; height: 88rpx; line-height: 88rpx; text-align: center; border-radius: 12rpx; font-size: 30rpx; background: #F2EDE3; color: #3A322A; }
+.sheet-btn.primary { background: #8C2F22; color: #fff; }

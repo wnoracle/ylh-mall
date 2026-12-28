@@ -493,6 +493,40 @@ exports.main = async (event) => {
 
     if (action === 'generatePlan') return ok(await generatePlan());
 
+    if (action === 'listOrders') {
+      const orders = await fetchAll(COLL.order, 1000);
+      const STATUS_TEXT = { pending: '待发货', paid: '待发货', done: '已完成', cancelled: '已取消', unpaid: '待支付' };
+      const rows = orders.map(function (o) {
+        const addr = o.address || {};
+        const items = (o.items || []).map(function (it) { return (it.name || '商品') + '×' + (it.qty || 1); }).join('、');
+        const t = ts(o.created_at || o.createdAt);
+        const shipped = !!o.shippingUploaded;
+        let statusText = STATUS_TEXT[o.status] || o.status || '';
+        if (shipped && (o.status === 'pending' || o.status === 'paid')) statusText = '已发货';
+        const canShip = !shipped && (o.status === 'pending' || o.status === 'paid' || (o.virtual === true && o.status === 'done'));
+        return {
+          orderNo: o.order_no || o.orderNo || '',
+          status: o.status || '',
+          statusText: statusText,
+          itemsText: items,
+          totalText: money(o.total),
+          freightText: money(o.freight),
+          addressText: [addr.name || '', addr.phone || '', ((addr.region || '') + ' ' + (addr.detail || '')).trim()].filter(Boolean).join(' / '),
+          virtual: o.virtual === true,
+          createdAt: t,
+          createdAtText: t ? new Date(t + 8 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' ') : '',
+          shippingUploaded: shipped,
+          trackingNo: o.trackingNo || '',
+          expressCompany: o.expressCompany || '',
+          expressCompanyName: o.expressCompanyName || '',
+          hasOpenid: !!o.openid,
+          canShip: canShip
+        };
+      });
+      rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      return ok({ orders: rows, count: rows.length });
+    }
+
     if (action === 'exportOrders') {
       const orders = await fetchAll(COLL.order, 500);
       const STATUS_TEXT = { pending: '待发货', paid: '已支付', done: '已完成', cancelled: '已取消', unpaid: '待支付' };

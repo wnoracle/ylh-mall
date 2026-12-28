@@ -466,6 +466,11 @@ Page({
     wx.navigateTo({ url: '/pages/admin-station/admin-station' });
   },
 
+  /** 进入订单发货管理页 */
+  goOrderAdmin() {
+    wx.navigateTo({ url: '/pages/admin-orders/admin-orders' });
+  },
+
   closeGuide() {
     this.setData({ showGuide: false });
   },

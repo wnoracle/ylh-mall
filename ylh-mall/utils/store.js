@@ -108,6 +108,10 @@ function orderToRow(o) {
     total: o.total, freight: o.freight || 0, address: o.address || null,
     remark: o.remark || '', pay_method: o.payMethod || 'wechat',
     virtual: !!o.virtual,
+    shippingUploaded: !!o.shippingUploaded,
+    trackingNo: o.trackingNo || '',
+    expressCompany: o.expressCompany || '',
+    expressCompanyName: o.expressCompanyName || '',
     created_at: new Date(o.createdAt || Date.now()).toISOString()
   };
 }
@@ -117,6 +121,10 @@ function orderFromRow(r) {
     total: r.total, freight: r.freight || 0, address: r.address || null,
     remark: r.remark || '', payMethod: r.pay_method || 'wechat',
     virtual: !!r.virtual,
+    shippingUploaded: !!r.shippingUploaded,
+    trackingNo: r.trackingNo || '',
+    expressCompany: r.expressCompany || '',
+    expressCompanyName: r.expressCompanyName || '',
     createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
   };
 }

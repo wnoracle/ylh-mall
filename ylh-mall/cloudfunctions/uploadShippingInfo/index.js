@@ -28,6 +28,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const APPID = 'wx129ac07bfa5665a6';
 const FALLBACK_MCH_ID = '1009867114';
+const ADMIN_TOKEN = 'ylh-admin-2026';
 
 function rfc3339Now() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('Z', '+08:00');
@@ -71,6 +72,10 @@ async function getAccessToken() {
 
 exports.main = async (event) => {
   const e = event || {};
+  // 发货信息录入属敏感运营操作，仅管理员可调用
+  if (String(e.token || '') !== ADMIN_TOKEN) {
+    return { success: false, error: '管理员口令不正确' };
+  }
   if (e.action === 'diagnose') {
     const out = { appid: APPID, mchid: process.env.WXPAY_MCH_ID || FALLBACK_MCH_ID };
     const openapi = cloud.openapi || {};
@@ -199,13 +204,19 @@ exports.main = async (event) => {
   if (orderNo) {
     try {
       const coll = cloud.database().collection('ylh_orders');
-      const updateData = {
-        data: {
-          shippingUploaded: true,
-          shippingLogisticsType: body.logistics_type,
-          shippingUploadedAt: cloud.database().serverDate()
-        }
+      const upd = {
+        shippingUploaded: true,
+        shippingLogisticsType: body.logistics_type,
+        shippingUploadedAt: cloud.database().serverDate(),
+        shippedAt: cloud.database().serverDate()
       };
+      if (!virtual) {
+        upd.trackingNo = String(e.trackingNo || '').trim();
+        upd.expressCompany = String(e.expressCompany || '').trim();
+        const nm = String(e.expressCompanyName || '').trim();
+        if (nm) upd.expressCompanyName = nm;
+      }
+      const updateData = { data: upd };
       let up = await coll.where({ order_no: orderNo }).update(updateData);
       if (!(up && up.stats && up.stats.updated)) {
         await coll.where({ orderNo: orderNo }).update(updateData);

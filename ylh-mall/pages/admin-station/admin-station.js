@@ -13,7 +13,13 @@ Page({
     form: {},
     saving: false,
     showDashboard: false,
-    dashboard: []
+    dashboard: [],
+    showDrain: false,
+    drainStationCode: '',
+    drainStationName: '',
+    allProducts: [],
+    drainSelected: [],
+    drainLoading: false
   },
 
   onLoad() {
@@ -160,5 +166,49 @@ Page({
   copyCode(e) {
     const code = e.currentTarget.dataset.code;
     wx.setClipboardData({ data: code, success() { wx.showToast({ title: '已复制 ' + code, icon: 'success' }); } });
+  },
+
+  /** 配置驿站引流商品（多选） */
+  openDrain(e) {
+    const code = e.currentTarget.dataset.code;
+    const name = e.currentTarget.dataset.name || '';
+    const self = this;
+    this.setData({ showDrain: true, drainStationCode: code, drainStationName: name, drainLoading: true, drainSelected: [] });
+    wx.cloud.callFunction({
+      name: 'manageProducts', data: { action: 'list' },
+      success(res) {
+        const r = res && res.result;
+        if (r && r.success && Array.isArray(r.data)) {
+          self.setData({ allProducts: r.data, drainLoading: false });
+        } else { self.setData({ drainLoading: false }); }
+      },
+      fail() { self.setData({ drainLoading: false }); }
+    });
+  },
+
+  toggleDrain(e) {
+    const id = e.currentTarget.dataset.id;
+    const sel = (this.data.drainSelected || []).slice();
+    const idx = sel.indexOf(id);
+    if (idx >= 0) sel.splice(idx, 1); else sel.push(id);
+    this.setData({ drainSelected: sel });
+  },
+
+  closeDrain() { this.setData({ showDrain: false }); },
+
+  saveDrain() {
+    const code = this.data.drainStationCode;
+    const ids = this.data.drainSelected || [];
+    const token = wx.getStorageSync(TOKEN_KEY) || '';
+    const self = this;
+    wx.cloud.callFunction({
+      name: 'managePromoters', data: { action: 'saveStationDrain', code: code, drainProductIds: ids, token: token },
+      success(res) {
+        const r = res && res.result;
+        if (r && r.success) { wx.showToast({ title: '已保存 ' + r.data.count + ' 款引流商品', icon: 'success' }); self.setData({ showDrain: false }); }
+        else { wx.showToast({ title: (r && r.error) || '保存失败', icon: 'none' }); }
+      },
+      fail() { wx.showToast({ title: '网络异常', icon: 'none' }); }
+    });
   }
 });

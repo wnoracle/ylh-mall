@@ -98,6 +98,13 @@ exports.main = async (event) => {
       const promoter = (pres.data || [])[0];
       if (!promoter) return fail('推广码无效或未启用');
 
+      // 新客判断：该推广码下首笔成交订单视为"新客"，用于驿站联盟引流归因展示
+      let isNewCustomer = false;
+      try {
+        const hist = await db.collection(COLL_COMMISSIONS).where({ promoterCode: code }).count();
+        isNewCustomer = (hist.total || 0) === 0;
+      } catch (e) { isNewCustomer = false; }
+
       const rate = Math.min(Math.max(Number(promoter.commissionRate) || DEFAULT_RATE, 0), MAX_RATE);
       const commission = Math.round(total * rate / 10000);
       const rec = await db.collection(COLL_COMMISSIONS).add({
@@ -109,6 +116,7 @@ exports.main = async (event) => {
           promoterName: promoter.name || '',
           rate: rate,
           commission: commission,
+          isNewCustomer: isNewCustomer,
           status: 'pending',       // pending 待确认 → confirmed 已确认 → settled 已结算
           createdAt: db.serverDate(),
           updatedAt: db.serverDate()
@@ -161,6 +169,32 @@ exports.main = async (event) => {
         };
       });
       return ok(stations);
+    }
+
+    /* ---------- 驿站引流商品：读取某驿站配置的引流商品详情 ---------- */
+    if (action === 'getStationDrain') {
+      const code = normalizeCode(event.code);
+      if (!code) return fail('缺少推广码');
+      const pres = await db.collection(COLL_PROMOTERS).where({ code: code, status: 'active' }).get();
+      const station = (pres.data || [])[0];
+      if (!station) return ok({ station: null, products: [] });
+      const ids = Array.isArray(station.drainProductIds) ? station.drainProductIds : [];
+      let products = [];
+      if (ids.length) {
+        try {
+          const res = await db.collection('ylh_products').where({ id: db.command.in(ids) }).get();
+          products = (res.data || []).filter(function (p) { return p && p.onSale !== false; });
+        } catch (e) { products = []; }
+      }
+      return ok({
+        station: {
+          code: station.code,
+          name: station.stationName || station.name || '',
+          address: station.stationAddress || '',
+          phone: station.phone || ''
+        },
+        products: products
+      });
     }
 
     return fail('未知 action: ' + action);

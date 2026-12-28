@@ -102,11 +102,14 @@ function ensureVirtualProduct(list) {
 /** 拉取并应用（app 启动 / 管理页改动后调用） */
 function refresh() {
   return fetchProducts(true).then(function (list) {
-    // 云端不可用时 fetchProducts 回退到本地缓存，不能把缓存当成云端结果再写回，
-    // 但数组内容一致，applyToLocal 幂等，直接应用无副作用。
-    ensureVirtualProduct(list);
-    applyToLocal(list);
-    return list;
+    // 顾客端只展示在售商品：后台把 onSale 置为 false 即下架，前台/分类/详情都看不到。
+    // 云端不可用时 fetchProducts 回退到本地缓存/种子，内容一致，过滤后应用幂等无副作用。
+    var active = (Array.isArray(list) ? list : []).filter(function (p) {
+      return p && p.onSale !== false;
+    });
+    ensureVirtualProduct(active);
+    applyToLocal(active);
+    return active;
   });
 }
 

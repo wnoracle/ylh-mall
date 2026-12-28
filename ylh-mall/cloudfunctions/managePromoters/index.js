@@ -183,6 +183,22 @@ exports.main = async (event) => {
       return ok(res.data || []);
     }
 
+    if (action === 'saveStationDrain') {
+      // 驿站引流商品：为指定驿站保存引流商品 id 列表（后台配置）
+      const code = String(event.code || '').trim().toUpperCase();
+      const ids = Array.isArray(event.drainProductIds)
+        ? event.drainProductIds.map(String).filter(Boolean)
+        : [];
+      if (!code) return fail('缺少驿站推广码');
+      const res = await db.collection(COLL_PROMOTERS).where({ code: code }).get();
+      const old = (res.data || [])[0];
+      if (!old) return fail('驿站不存在');
+      await db.collection(COLL_PROMOTERS).doc(old._id).update({
+        data: { drainProductIds: ids, drainUpdatedAt: db.serverDate() }
+      });
+      return ok({ code: code, count: ids.length });
+    }
+
     return fail('未知 action: ' + action);
   } catch (e) {
     return fail('处理失败：' + ((e && (e.errMsg || e.message)) || e));

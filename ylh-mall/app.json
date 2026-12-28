@@ -21,7 +21,9 @@
     "pages/activity/activity",
     "pages/rankings/rankings",
     "pages/material/material",
-    "pages/admin-station/admin-station"
+    "pages/admin-station/admin-station",
+    "pages/admin-orders/admin-orders",
+    "pages/promoter-screen/promoter-screen"
   ],
   "window": {
     "navigationBarTitleText": "钰洛禾农业园",

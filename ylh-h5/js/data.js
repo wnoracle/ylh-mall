@@ -38,6 +38,16 @@
       desc: '2500g 大规格囤货装，适合大家庭常备、农家乐与餐饮商用。精选北洛河沙地高淀粉红薯，四百余年古法、二十余道纯手工工序，全程零食用胶。粉条晶莹剔透、筋道爽滑，久煮不烂，是三秦大地传承至今的地道风味。',
       weight: '2500g', shelfLife: '18个月', storage: '阴凉干燥处存放',
       origin: '陕西 · 渭南 · 蒲城', tone: 'red', image: 'images/product-2500.jpg'
+    },
+    {
+      id: 'pv_001', name: '补差专用 · 虚拟商品', spec: '虚拟商品 / 无需发货',
+      price: 1, originalPrice: 1, category: 'single', badge: '1分钱测试',
+      tags: ['免运费', '无需发货', '支付测试'],
+      brief: '0.01 元虚拟商品，用于微信支付链路测试。',
+      desc: '此商品为虚拟商品，下单后免运费、无需发货。支付成功后订单直接标记为已完成。用于验证微信支付全链路是否正常。',
+      weight: '—', shelfLife: '—', storage: '—',
+      origin: '陕西 · 渭南 · 蒲城', tone: 'amber', image: 'images/product-200a.jpg',
+      virtual: true
     }
   ];
 
@@ -110,9 +120,7 @@
   ];
 
   function formatPrice(fen) {
-    var n = Number(fen);
-    if (!isFinite(n)) return '0';
-    return (n / 100).toFixed(2).replace(/\.00$/, '');
+    return (fen / 100).toFixed(2).replace(/\.00$/, '');
   }
 
   global.YLH_DATA = {

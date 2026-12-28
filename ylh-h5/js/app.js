@@ -298,6 +298,11 @@
         break;
       }
       case 'goPromo': navigate('promo'); break;
+      case 'goScreen': {
+        var sc = (S.promoter.getSelf() || {}).code || '';
+        navigate('screen', { code: sc });
+        break;
+      }
       case 'promoBind': {
         var cur = S.promoter.getSelf();
         prompt('绑定推广码', '输入协议约定的专属推广码', cur && cur.code || '', '如 Y8234').then(function (v) {
@@ -596,8 +601,8 @@
       '<img src="' + p.image + '" alt="' + esc(p.name) + '"></div>' +
       '<div class="pc-body"><div class="pc-name">' + esc(p.name) + '</div>' +
       '<div class="pc-brief">' + esc(p.brief) + '</div>' +
-      '<div class="pc-bottom"><div class="pc-price"><small>¥</small>' + fp(p.price) + '</div>' +
-      '<div class="pc-origin">¥' + fp(p.originalPrice) + '</div></div></div></div>';
+      '<div class="pc-bottom"><div class="pc-price"><small>￥</small>' + fp(p.price) + '</div>' +
+      '<div class="pc-origin">￥' + fp(p.originalPrice) + '</div></div></div></div>';
   }
 
   /* ==================== 页面渲染器 ==================== */
@@ -669,8 +674,8 @@
       return '<div class="page detail-page">' +
         '<div class="detail-hero tone-' + pd.tone + '"><span class="detail-badge">' + esc(pd.badge) + '</span>' + img +
         '<span class="detail-weight">' + pd.weight + '</span></div>' +
-        '<div class="detail-price-bar"><div><div class="dp-price"><span class="dp-yen">¥</span>' + fp(pd.price) + '</div>' +
-        '<div class="dp-origin">¥' + fp(pd.originalPrice) + '</div></div><div class="dp-sales">已售 ' + (120 + Math.floor(Math.random() * 800)) + ' 件</div></div>' +
+        '<div class="detail-price-bar"><div><div class="dp-price"><span class="dp-yen">￥</span>' + fp(pd.price) + '</div>' +
+        '<div class="dp-origin">￥' + fp(pd.originalPrice) + '</div></div><div class="dp-sales">已售 ' + (120 + Math.floor(Math.random() * 800)) + ' 件</div></div>' +
         '<div class="detail-info"><div class="di-name">' + esc(pd.name) + '</div>' +
         '<div class="di-brief">' + esc(pd.brief) + '</div><div class="di-tags">' + tags + '</div></div>' +
         '<div class="card spec-card"><div class="spec-row"><span class="spec-label">规格</span><span class="spec-value">' + pd.spec + '</span></div>' +
@@ -706,7 +711,7 @@
         return '<div class="cart-item"><span class="ci-check ' + (i.selected ? 'checked' : '') + '" data-action="cartToggle" data-key="' + i.key + '">✓</span>' +
           '<div class="ci-thumb tone-' + i.tone + '"><div class="ci-line"></div><div class="ci-line"></div><div class="ci-line"></div></div>' +
           '<div class="ci-body"><div class="ci-name">' + esc(i.name) + '</div><div class="ci-spec">' + i.spec + '</div>' +
-          '<div class="ci-bottom"><span class="ci-price">¥' + fp(i.price) + '</span><div class="qty-ctrl">' +
+          '<div class="ci-bottom"><span class="ci-price">￥' + fp(i.price) + '</span><div class="qty-ctrl">' +
           '<div class="qty-btn" data-action="cartQty" data-key="' + i.key + '" data-value="dec">−</div>' +
           '<span class="qty-num">' + i.qty + '</span>' +
           '<div class="qty-btn plus" data-action="cartQty" data-key="' + i.key + '" data-value="inc">+</div></div></div></div>' +
@@ -720,7 +725,7 @@
         '<div class="cart-note">满 99 元包邮 · 陕西蒲城产地直发</div>' +
         '<div class="cart-footer"><span class="cf-check ' + (all ? 'checked' : '') + '" data-action="cartToggleAll">✓</span>' +
         '<span class="cf-all" data-action="cartToggleAll">全选</span>' +
-        '<div class="cf-total"><div>合计：<span class="cf-price">¥' + fp(total) + '</span></div></div>' +
+        '<div class="cf-total"><div>合计：<span class="cf-price">￥' + fp(total) + '</span></div></div>' +
         '<button class="cf-btn" data-action="checkout">去结算(' + count + ')</button></div></div>';
     }
   };
@@ -767,7 +772,7 @@
       var rows = items.map(function (i) {
         return '<div class="oc-item"><div class="oc-thumb tone-' + i.tone + '"><div class="oc-line"></div><div class="oc-line"></div><div class="oc-line"></div></div>' +
           '<div class="oc-info"><div class="oc-name">' + esc(i.name) + '</div><div class="oc-spec">' + i.spec + '</div></div>' +
-          '<div class="oc-right"><div class="oc-price">¥' + fp(i.price) + '</div><div class="oc-qty">×' + i.qty + '</div></div></div>';
+          '<div class="oc-right"><div class="oc-price">￥' + fp(i.price) + '</div><div class="oc-qty">×' + i.qty + '</div></div></div>';
       }).join('');
       var payNote = PAY.isConfigured()
         ? '<div class="pay-note">微信内/手机浏览器完成支付后自动回跳确认</div>'
@@ -783,16 +788,16 @@
         stationHtml + '</div>' +
         '<div class="card order-card"><div class="oc-shop"><span class="oc-shop-mark">禾</span><span>钰洛禾农业园</span><span class="oc-shop-tag">产地直发</span></div>' +
         rows + '<div class="divider"></div>' +
-        '<div class="oc-row"><span>商品金额</span><span>¥' + fp(goods) + '</span></div>' +
-        '<div class="oc-row"><span>运费</span><span class="' + (freight === 0 ? 'free' : '') + '">' + (freight === 0 ? (pickup ? '自提免运费' : '包邮') : '¥' + fp(freight)) + '</span></div>' +
-        '<div class="oc-row total"><span>实付款</span><span class="oc-total">¥' + fp(goods + freight) + '</span></div></div>' +
+        '<div class="oc-row"><span>商品金额</span><span>￥' + fp(goods) + '</span></div>' +
+        '<div class="oc-row"><span>运费</span><span class="' + (freight === 0 ? 'free' : '') + '">' + (freight === 0 ? (pickup ? '自提免运费' : '包邮') : '￥' + fp(freight)) + '</span></div>' +
+        '<div class="oc-row total"><span>实付款</span><span class="oc-total">￥' + fp(goods + freight) + '</span></div></div>' +
         '<div class="card remark-card"><div class="rm-label">订单备注</div>' +
         '<input class="rm-input" id="remarkInput" placeholder="选填，如配送时间、口味需求等" maxlength="100" value="' + esc(pageState.remark) + '"></div>' +
         '<div class="pay-card"><div class="pay-title">支付方式</div>' +
         '<div class="pay-row" data-action="setPay" data-value="wechat"><span class="pay-ico wxpay">微</span><span class="pay-name">微信支付</span><span class="pay-check ' + (pageState.payMethod === 'wechat' ? 'checked' : '') + '" data-value="wechat">✓</span></div>' +
         '<div class="pay-row" data-action="setPay" data-value="cod"><span class="pay-ico cod">到</span><span class="pay-name">货到付款</span><span class="pay-check ' + (pageState.payMethod === 'cod' ? 'checked' : '') + '" data-value="cod">✓</span></div>' +
         payNote + '</div>' +
-        '<div class="submit-bar"><div class="sb-total">合计 <span>¥' + fp(goods + freight) + '</span></div>' +
+        '<div class="submit-bar"><div class="sb-total">合计 <span>￥' + fp(goods + freight) + '</span></div>' +
         '<button class="sb-btn" data-action="submitOrder">提交订单</button></div></div>';
     }
   };
@@ -855,7 +860,7 @@
         var goods = o.items.map(function (g) {
           return '<div class="oc-item"><div class="oc-thumb tone-' + g.tone + '"><div class="oc-line"></div><div class="oc-line"></div><div class="oc-line"></div></div>' +
             '<div class="oc-info"><div class="oc-name">' + esc(g.name) + '</div><div class="oc-spec">' + g.spec + '</div></div>' +
-            '<div class="oc-right"><div class="oc-price">¥' + fp(g.price) + '</div><div class="oc-qty">×' + g.qty + '</div></div></div>';
+            '<div class="oc-right"><div class="oc-price">￥' + fp(g.price) + '</div><div class="oc-qty">×' + g.qty + '</div></div></div>';
         }).join('');
         return '<div class="order-card"><div class="oc-hd"><span class="oc-no">订单号 ' + o.orderNo + '</span>' +
           '<span class="oc-status status-' + o.status + '">' + (ST[o.status] || '待发货') + '</span></div>' +
@@ -881,7 +886,7 @@
       var goods = o.items.map(function (g) {
         return '<div class="odg-item"><div class="odg-thumb tone-' + g.tone + '"><div class="odg-line"></div><div class="odg-line"></div><div class="odg-line"></div></div>' +
           '<div class="odg-info"><div class="odg-name">' + esc(g.name) + '</div><div class="odg-spec">' + g.spec + '</div></div>' +
-          '<div class="odg-right"><div class="odg-price">¥' + fp(g.price) + '</div><div class="odg-qty">×' + g.qty + '</div></div></div>';
+          '<div class="odg-right"><div class="odg-price">￥' + fp(g.price) + '</div><div class="odg-qty">×' + g.qty + '</div></div></div>';
       }).join('');
       var a = o.address || {};
       var qrBlock = '';
@@ -895,7 +900,7 @@
             qrSvg = qr.createSvgTag(6, 2);
           }
         } catch (e) { qrSvg = ''; }
-        qrBlock = '<div class="card od-pay"><div class="odp-title">扫码支付 ¥' + fp(o.total) + '</div>' +
+        qrBlock = '<div class="card od-pay"><div class="odp-title">扫码支付 ￥' + fp(o.total) + '</div>' +
           '<div class="odp-qr">' + qrSvg + '</div>' +
           '<div class="odp-tip">打开微信「扫一扫」完成支付，支付成功后订单自动更新</div>' +
           '<div class="odp-wait">等待支付中…</div></div>';
@@ -907,9 +912,9 @@
           '<div class="oda-top"><span>' + esc(a.name) + '</span><span>' + a.phone + '</span></div>' +
           '<div class="oda-detail">' + esc(a.region) + ' ' + esc(a.detail) + '</div></div></div>' : '') +
         '<div class="card od-goods"><div class="odg-shop"><span class="odg-mark">禾</span><span>钰洛禾农业园</span></div>' + goods +
-        '<div class="divider"></div><div class="odg-row"><span>商品金额</span><span>¥' + fp(goodsTotal) + '</span></div>' +
-        '<div class="odg-row"><span>运费</span><span>' + (o.freight === 0 ? '包邮' : '¥' + fp(o.freight)) + '</span></div>' +
-        '<div class="odg-row total"><span>实付款</span><span class="odg-total">¥' + fp(o.total) + '</span></div></div>' +
+        '<div class="divider"></div><div class="odg-row"><span>商品金额</span><span>￥' + fp(goodsTotal) + '</span></div>' +
+        '<div class="odg-row"><span>运费</span><span>' + (o.freight === 0 ? '包邮' : '￥' + fp(o.freight)) + '</span></div>' +
+        '<div class="odg-row total"><span>实付款</span><span class="odg-total">￥' + fp(o.total) + '</span></div></div>' +
         '<div class="card od-info"><div class="odi-row"><span>订单编号</span><span>' + o.orderNo + '</span></div>' +
         '<div class="odi-row"><span>下单时间</span><span>' + timeText(o.createdAt) + '</span></div>' +
         '<div class="odi-row"><span>支付方式</span><span>' + (o.payMethod === 'cod' ? '货到付款' : '微信支付') + '</span></div>' +
@@ -986,10 +991,8 @@
         '<div class="mode-item"><div class="mi-mark">社</div><span>合作社</span></div></div>' +
         '<div class="as-text">联动当地农户标准化种植，以管理创新激活传统产业活力，让农家作坊的匠心好物走向规模化、品牌化发展。</div></div>' +
         '<div class="card about-sec"><div class="as-title">企业资质</div>' + ql +
-        '<div class="qual-imgs">' +
-        '<div class="qual-cell"><img src="images/business-license.jpg" alt="营业执照" data-action="preview" data-value="images/business-license.jpg"><span>营业执照</span></div>' +
-        '<div class="qual-cell"><img src="images/license.jpg" alt="食品经营备案" data-action="preview" data-value="images/license.jpg"><span>食品经营备案</span></div>' +
-        '<div class="qual-cell"><img src="images/permit.jpg" alt="生产许可证" data-action="preview" data-value="images/permit.jpg"><span>生产许可证</span></div></div></div>' +
+        '<div class="qual-imgs"><img src="images/license.jpg" alt="营业执照" data-action="preview" data-value="images/license.jpg">' +
+        '<img src="images/permit.jpg" alt="生产许可证" data-action="preview" data-value="images/permit.jpg"></div></div>' +
         '<div class="about-contact"><div class="ac-line">蒲城钰洛禾农业发展有限公司</div>' +
         '<div class="ac-line">地址：陕西省渭南市蒲城县</div>' +
         '<div class="ac-line" data-action="callPhone">电话：155 7327 7327　1806 675 9707</div>' +
@@ -1009,9 +1012,9 @@
         var el = $('promoStats');
         if (!el) return;
         el.innerHTML =
-          '<div class="ps-item"><div class="ps-num">¥' + fp(s.pending || 0) + '</div><div class="ps-label">待确认</div></div>' +
-          '<div class="ps-item"><div class="ps-num">¥' + fp(s.confirmed || 0) + '</div><div class="ps-label">已确认</div></div>' +
-          '<div class="ps-item"><div class="ps-num">¥' + fp(s.settled || 0) + '</div><div class="ps-label">已结算</div></div>';
+          '<div class="ps-item"><div class="ps-num">￥' + fp(s.pending || 0) + '</div><div class="ps-label">待确认</div></div>' +
+          '<div class="ps-item"><div class="ps-num">￥' + fp(s.confirmed || 0) + '</div><div class="ps-label">已确认</div></div>' +
+          '<div class="ps-item"><div class="ps-num">￥' + fp(s.settled || 0) + '</div><div class="ps-label">已结算</div></div>';
       }).catch(function () {});
     },
     render: function () {
@@ -1033,6 +1036,8 @@
         '<div class="stat-tip">待确认＝已下单未对账；已确认＝公司对账完成；已结算＝佣金已发放</div></div>' +
         '<div class="card share-card"><button class="promo-btn" data-action="promoCopy">复制推广链接</button>' +
         '<div class="share-tip">把链接发给好友/微信群，从链接下单的订单会计入你的佣金</div></div>' +
+        '<div class="card share-card"><button class="promo-btn" data-action="goScreen">驿站联盟推广屏</button>' +
+        '<div class="share-tip">全屏轮动展示本驿站引流商品，新客扫码即归因到本店</div></div>' +
         '<div class="unbind-row" data-action="promoUnbind">解除绑定</div></div>';
     }
   };
@@ -1097,6 +1102,54 @@
     }
   };
 
+  /* H5 驿站联盟推广屏（全屏轮动引流商品） */
+  var _screenTimer = null;
+  PAGES.screen = {
+    title: '驿站联盟推广屏',
+    render: function (params) {
+      return '<div class="screen-page" id="screenPage">' +
+        '<div class="ps-head"><div class="ps-station" id="psStation">驿站联盟</div>' +
+        '<div class="ps-sub">新客扫码下单 · 归因到本店 · 享联盟佣金</div></div>' +
+        '<div class="ps-stage" id="psStage"><div class="ps-loading">加载中…</div></div>' +
+        '<div class="ps-dots" id="psDots"></div></div>';
+    },
+    after: function (params) {
+      var code = params.code || '';
+      if (_screenTimer) { clearInterval(_screenTimer); _screenTimer = null; }
+      if (!code) { document.getElementById('psStage').innerHTML = '<div class="ps-empty">缺少驿站码</div>'; return; }
+      fetch(PAY.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'getStationDrain', code: code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r || !r.success || !r.data) { document.getElementById('psStage').innerHTML = '<div class="ps-empty">加载失败</div>'; return; }
+          var st = r.data.station || {};
+          var ps = r.data.products || [];
+          if (!ps.length) { document.getElementById('psStation').textContent = st.name || '驿站联盟'; document.getElementById('psStage').innerHTML = '<div class="ps-empty">该驿站暂未配置引流商品</div>'; return; }
+          document.getElementById('psStation').textContent = st.name || '驿站联盟';
+          var idx = 0;
+          function money(fen) { return (Number(fen || 0) / 100).toFixed(2); }
+          function draw() {
+            var p = ps[idx];
+            document.getElementById('psStage').innerHTML =
+              '<div class="ps-card">' +
+                '<div class="ps-img" style="background:' + (p.tone === 'green' ? '#EAF3E6' : (p.tone === 'red' ? '#F7E9E6' : (p.tone === 'coral' ? '#FBEAE3' : '#F8F0DD'))) + '"><span class="ps-img-mark">' + (p.badge || '好物') + '</span></div>' +
+                '<div class="ps-body">' +
+                  '<div class="ps-name">' + p.name + '</div>' +
+                  '<div class="ps-spec">' + (p.spec || '') + '</div>' +
+                  '<div class="ps-brief">' + (p.brief || '') + '</div>' +
+                  '<div class="ps-tags">' + (p.tags || []).map(function (t) { return '<span class="ps-tag">' + t + '</span>'; }).join('') + '</div>' +
+                  '<div class="ps-price"><span class="ps-now">￥' + money(p.price) + '</span>' +
+                  (p.originalPrice > p.price ? '<span class="ps-origin">￥' + money(p.originalPrice) + '</span>' : '') +
+                  '<span class="ps-go">立即抢购 ›</span></div>' +
+                '</div></div>';
+            document.getElementById('psDots').innerHTML = ps.map(function (_, i) { return '<span class="ps-dot' + (i === idx ? ' on' : '') + '"></span>'; }).join('');
+          }
+          draw();
+          _screenTimer = setInterval(function () { idx = (idx + 1) % ps.length; draw(); }, 3200);
+        })
+        .catch(function () { document.getElementById('psStage').innerHTML = '<div class="ps-empty">加载失败</div>'; });
+    }
+  };
+
   /* H5 优惠券/秒杀数据加载 */
   function loadH5Coupons() {
     if (!PAY.isConfigured()) {
@@ -1109,7 +1162,7 @@
       .then(function (r) {
         if (!r.success) return;
         var html = r.data.map(function (t) {
-          return '<div class="coupon-card"><div class="cc-left"><div class="cc-amount">¥' + (t.discount / 100).toFixed(2) + '</div><div class="cc-threshold">' + (t.threshold > 0 ? '满' + (t.threshold / 100).toFixed(0) + '元' : '无门槛') + '</div></div>' +
+          return '<div class="coupon-card"><div class="cc-left"><div class="cc-amount">￥' + (t.discount / 100).toFixed(2) + '</div><div class="cc-threshold">' + (t.threshold > 0 ? '满' + (t.threshold / 100).toFixed(0) + '元' : '无门槛') + '</div></div>' +
             '<div class="cc-right"><div class="cc-name">' + esc(t.name) + '</div><div class="cc-info">' + (t.total > 0 ? '已领' + t.claimed + '/' + t.total : '限量发放') + '</div>' +
             '<div class="cc-btn" data-action="claimCoupon" data-id="' + t.id + '">立即领取</div></div></div>';
         }).join('') || '<div class="empty-tip">暂无可领取优惠券</div>';
@@ -1134,7 +1187,7 @@
         var html = r.data.map(function (a) {
           return '<div class="act-card"><img class="act-img" src="' + (a.productImage || '') + '" mode="aspectFill" />' +
             '<div class="act-body"><div class="act-name">' + esc(a.productName) + '</div>' +
-            '<div class="act-price-row"><span class="act-seckill">¥' + (a.seckillPrice / 100).toFixed(2) + '</span><span class="act-original">¥' + (a.originalPrice / 100).toFixed(2) + '</span></div>' +
+            '<div class="act-price-row"><span class="act-seckill">￥' + (a.seckillPrice / 100).toFixed(2) + '</span><span class="act-original">￥' + (a.originalPrice / 100).toFixed(2) + '</span></div>' +
             '<div class="act-meta">仅剩 ' + a.stock + ' 件</div>' +
             '<div class="act-btn" data-action="joinActivity" data-id="' + a.id + '">立即抢购</div></div></div>';
         }).join('');
@@ -1183,6 +1236,33 @@
   };
 
   /* ---------------- 启动 ---------------- */
+  /* 小程序后台维护的云端商品同步到 H5（云端优先，失败保留静态种子） */
+  function syncProductsFromCloud() {
+    try {
+      if (!PAY.isConfigured || !PAY.isConfigured()) return;
+      fetch(PAY.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'listProducts' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r || !r.success || !Array.isArray(r.data) || r.data.length === 0) return;
+          var list = r.data.map(function (p) {
+            var q = Object.assign({}, p);
+            if (q.image) q.image = String(q.image).replace(/^\/+/, ''); // 云图字段 /images/x -> images/x
+            return q;
+          });
+          // 云端若无虚拟补差商品，保留静态种子的 0.01 测试商品，避免 H5 支付测试失效
+          var hasVirtual = list.some(function (p) { return p.virtual === true; });
+          if (!hasVirtual) {
+            var seedVirtual = D.PRODUCTS.find(function (p) { return p.virtual === true; });
+            if (seedVirtual) list.push(Object.assign({}, seedVirtual));
+          }
+          // 原地替换 PRODUCTS（各渲染器共用同一引用），随后重渲染当前页
+          Array.prototype.splice.apply(PRODUCTS, [0, PRODUCTS.length].concat(list));
+          render();
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
   function init() {
     // 推广归因：分享链接 ?p=CODE（路径参数或 hash 参数），本地归因 30 天
     try {
@@ -1200,6 +1280,7 @@
     }
     current = stack[stack.length - 1];
     render();
+    syncProductsFromCloud();
     // 状态栏时间
     try {
       var d = new Date();

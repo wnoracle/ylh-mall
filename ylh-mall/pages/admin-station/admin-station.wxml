@@ -42,6 +42,7 @@
           <view class="stc-code">推广码：{{item.code}}</view>
         </view>
         <view class="stc-actions">
+          <text class="stc-btn" data-code="{{item.code}}" data-name="{{item.stationName || item.name}}" bindtap="openDrain">引流商品</text>
           <text class="stc-btn" data-code="{{item.code}}" data-status="{{item.status}}" bindtap="toggleStatus">{{item.status === 'active' ? '停用' : '启用'}}</text>
           <text class="stc-btn" data-index="{{index}}" bindtap="editStation">编辑</text>
           <text class="stc-btn" data-code="{{item.code}}" bindtap="copyCode">复制码</text>
@@ -68,6 +69,31 @@
       <view class="modal-actions">
         <button class="m-btn" catchtap="cancelForm">取消</button>
         <button class="m-btn primary" catchtap="saveForm">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 引流商品配置弹层 -->
+  <view wx:if="{{showDrain}}" class="modal-mask" bindtap="closeDrain">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">
+        <text class="mt-text">{{drainStationName}} · 引流商品（{{drainSelected.length}} 款）</text>
+        <view class="mt-actions"><text class="mt-close" catchtap="closeDrain">✕</text></view>
+      </view>
+      <scroll-view class="modal-scroll" scroll-y>
+        <view wx:if="{{drainLoading}}" class="loading-tip">加载商品中…</view>
+        <view wx:elif="{{allProducts.length === 0}}" class="empty-tip">暂无在售商品</view>
+        <view wx:for="{{allProducts}}" wx:key="id" class="drain-item" data-id="{{item.id}}" bindtap="toggleDrain">
+          <view class="di-check {{drainSelected.indexOf(item.id) >= 0 ? 'on' : ''}}"></view>
+          <view class="di-body">
+            <view class="di-name">{{item.name}}</view>
+            <view class="di-meta">￥{{item.price / 100}} · {{item.spec}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="m-btn" catchtap="closeDrain">取消</button>
+        <button class="m-btn primary" catchtap="saveDrain">保存引流商品</button>
       </view>
     </view>
   </view>

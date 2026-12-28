@@ -81,6 +81,7 @@
   }
 
   global.YLH_PAY = {
+    endpoint: CFG.endpoint,
     isConfigured: isConfigured,
     createOrder: createOrder,
     createNative: createNative,

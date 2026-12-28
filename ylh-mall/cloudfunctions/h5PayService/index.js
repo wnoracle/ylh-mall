@@ -129,6 +129,36 @@ exports.main = async (event) => {
   }
 
   try {
+    /* ---------- H5 商品同步：读取云端在售商品（公开，供 H5 前端渲染） ---------- */
+    if (action === 'listProducts') {
+      try {
+        const res = await db.collection('ylh_products').limit(100).get();
+        const list = (res.data || [])
+          .map(function (d) {
+            const c = Object.assign({}, d);
+            delete c._id; delete c.createdAt; delete c.updatedAt;
+            return c;
+          })
+          .filter(function (p) { return p && p.onSale !== false; });
+        list.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
+        // 后台上传的图片是云存储 fileID（cloud://），H5 不能直接渲染，转成临时 https 地址
+        const cloudIds = list
+          .filter(function (p) { return typeof p.image === 'string' && p.image.indexOf('cloud://') === 0; })
+          .map(function (p) { return p.image; });
+        if (cloudIds.length) {
+          try {
+            const t = await cloud.getTempFileURL({ fileList: cloudIds });
+            const map = {};
+            (t.fileList || []).forEach(function (f) { if (f && f.tempFileURL) map[f.fileID] = f.tempFileURL; });
+            list.forEach(function (p) { if (p.image && map[p.image]) p.image = map[p.image]; });
+          } catch (e) { /* 转换失败保留原 fileID，H5 端做兜底 */ }
+        }
+        return ok(list);
+      } catch (e) {
+        return fail('读取商品失败：' + ((e && (e.errMsg || e.message)) || e));
+      }
+    }
+
     /* ---------- 创建订单（服务端验价） ---------- */
     if (action === 'createOrder') {
       const r = await recomputeOrder(payload);
@@ -193,8 +223,10 @@ exports.main = async (event) => {
           h5_info: { type: 'Wap' }
         }
       };
-      // notify_url 为 APIv3 必填项：apiv3.js 已提供 HTTPS 兜底地址，无条件下发
-      bodyObj.notify_url = cfg.notifyUrl;
+      if (cfg.notifyUrl) bodyObj.notify_url = cfg.notifyUrl;
+      // notify_url 为 APIv3 必填项：未配置回调时用占位地址（对账走 queryOrder 查单），
+      // 与 createWxPayOrder 云函数的约定保持一致
+      if (!bodyObj.notify_url) bodyObj.notify_url = 'https://ylh-mall.app.workbuddy.host/notify';
 
       const resp = await api.requestApi('POST', MWEB_PATH, bodyObj);
       const data = resp.data || {};
@@ -341,6 +373,27 @@ exports.main = async (event) => {
           hours: p.hours || '', status: 'active'
         };
       }));
+    }
+
+    /* ---------- 驿站引流商品（推广屏用） ---------- */
+    if (action === 'getStationDrain') {
+      const code = String(payload.code || '').trim().toUpperCase();
+      if (!code) return fail('缺少推广码');
+      const pres = await db.collection('ylh_promoters').where({ code: code, status: 'active' }).get();
+      const station = (pres.data || [])[0];
+      if (!station) return ok({ station: null, products: [] });
+      const ids = Array.isArray(station.drainProductIds) ? station.drainProductIds : [];
+      let products = [];
+      if (ids.length) {
+        try {
+          const res = await db.collection('ylh_products').where({ id: db.command.in(ids) }).get();
+          products = (res.data || []).filter(function (p) { return p && p.onSale !== false; });
+        } catch (e) { products = []; }
+      }
+      return ok({
+        station: { code: station.code, name: station.stationName || station.name || '', address: station.stationAddress || '', phone: station.phone || '' },
+        products: products
+      });
     }
 
     /* ---------- 推广中心：校验推广码 ---------- */

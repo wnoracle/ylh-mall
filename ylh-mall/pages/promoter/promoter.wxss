@@ -66,3 +66,8 @@
 .unbind-row {
   text-align: center; font-size: 24rpx; color: #B0A897; padding: 30rpx 0 60rpx;
 }
+
+.li-icon { width: 52rpx; height: 52rpx; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; margin-right: 18rpx; }
+.a2 { background: #FBE9EE; color: #B54A6A; }
+.a3 { background: #F3EAD3; color: #B68A3E; }
+.a4 { background: #EAF3E6; color: #4A7A45; }

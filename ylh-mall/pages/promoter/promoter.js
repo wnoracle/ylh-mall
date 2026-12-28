@@ -135,6 +135,12 @@ Page({
     wx.navigateTo({ url: '/pages/rankings/rankings' });
   },
 
+  /** 打开驿站联盟推广屏（全屏轮动引流商品） */
+  goScreen() {
+    const code = this.data.self ? this.data.self.code : '';
+    wx.navigateTo({ url: '/pages/promoter-screen/promoter-screen?code=' + code });
+  },
+
   /** 带码分享商城首页 */
   onShareAppMessage() {
     return {

@@ -1,0 +1,65 @@
+<view class="order-page">
+
+  <!-- 未登录：口令验证 -->
+  <view wx:if="{{!authed}}" class="auth-box">
+    <view class="auth-title">订单发货</view>
+    <view class="auth-sub">请输入管理员口令</view>
+    <input class="auth-input" password placeholder="管理口令" value="{{tokenInput}}" bindinput="onTokenInput" bindconfirm="doAuth" confirm-type="done" />
+    <button class="auth-btn" bindtap="doAuth">进入</button>
+  </view>
+
+  <!-- 已登录 -->
+  <view wx:else class="ord-main">
+    <view class="ord-head">
+      <view class="ord-title">订单共 {{orders.length}} 笔</view>
+      <view class="ord-link" bindtap="load">刷新</view>
+    </view>
+
+    <view class="ord-tabs">
+      <view wx:for="{{filters}}" wx:key="key" class="ord-tab {{filter === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onFilter">{{item.name}}</view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-tip">加载中…</view>
+    <view wx:elif="{{filtered.length === 0}}" class="empty-tip">暂无订单</view>
+
+    <view class="ord-list">
+      <view class="ord-card" wx:for="{{filtered}}" wx:key="orderNo">
+        <view class="oc-top">
+          <text class="oc-no">{{item.orderNo || '未编号'}}</text>
+          <text class="oc-status {{item.shippingUploaded ? 'shipped' : ''}}">{{item.statusText}}</text>
+        </view>
+        <view class="oc-items">{{item.itemsText}}</view>
+        <view class="oc-addr">{{item.addressText || '（无地址信息）'}}</view>
+        <view class="oc-meta">￥{{item.totalText}} · 运费￥{{item.freightText}} · {{item.createdAtText}}
+          <text wx:if="{{item.virtual}}" class="oc-tag">虚拟</text>
+        </view>
+        <view wx:if="{{item.shippingUploaded && item.trackingNo}}" class="oc-track">已发 {{item.expressCompanyName || item.expressCompany}} · 单号 {{item.trackingNo}}</view>
+        <view wx:if="{{item.shippingUploaded && !item.trackingNo}}" class="oc-track">已上传发货信息（虚拟 / 无物流单号）</view>
+        <view class="oc-actions" wx:if="{{item.canShip}}">
+          <view class="oc-btn primary" data-order="{{item.orderNo}}" data-virtual="{{item.virtual}}" data-openid="{{item.hasOpenid}}" data-items="{{item.itemsText}}" bindtap="openShip">{{item.virtual ? '虚拟发货' : '发货'}}</view>
+        </view>
+        <view class="oc-actions" wx:else>
+          <view class="oc-btn disabled">{{item.shippingUploaded ? '已发货' : (item.status === 'cancelled' ? '已取消' : (item.status === 'unpaid' ? '待支付' : '无需操作'))}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发货弹层（实物） -->
+  <view wx:if="{{showSheet}}" class="sheet-mask" bindtap="closeSheet">
+    <view class="sheet-box" catchtap="noop">
+      <view class="sheet-title">填写物流信息</view>
+      <view class="sheet-label">快递公司</view>
+      <picker mode="selector" range="{{expressNames}}" value="{{sheet.expressIndex}}" bindchange="onExpressChange">
+        <view class="sheet-picker">{{expressNames[sheet.expressIndex]}}</view>
+      </picker>
+      <view class="sheet-label">快递单号</view>
+      <input class="sheet-input" placeholder="请输入快递单号" value="{{sheet.trackingNo}}" bindinput="onTrackingInput" />
+      <view class="sheet-actions">
+        <view class="sheet-btn" bindtap="closeSheet">取消</view>
+        <view class="sheet-btn primary" bindtap="submitShip">确认发货</view>
+      </view>
+    </view>
+  </view>
+
+</view>

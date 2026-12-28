@@ -90,41 +90,26 @@ App({
         this.refreshProducts();
     },
 
-    /** 恢复会话；未登录则自动微信登录（静默），登录后以云端数据为准 */
+    /** 已停用 WorkBuddy 云会话；数据走本地 + 微信云开发 wx.cloud，启动不再发起废弃登录 */
     async initCloud() {
-        try {
-            let session = await auth.getSession();
-            if (!session) {
-                const result = await auth.signInWithWechat();
-                session = result && result.data ? result.data : null;
-            }
-            if (!session || !session.user || !session.user.id) {
-                // 预览环境 / 登录开关未开：保持本地可用，不阻塞商城浏览
-                return;
-            }
-            store.setSession(session);
-            this.globalData.signedIn = true;
-            await store.syncFromCloud();
-            this.globalData.cloudReady = true;
-            this.refreshCartBadge();
-        } catch (e) {
-            // 云端初始化失败不影响本地浏览，用户仍可下单（数据本地暂存）
-        }
+        return;
     },
 
-    /** 手动登录入口（个人中心调用），返回是否成功 */
+    /** 手动登录入口（个人中心调用）：使用本地会话 + 微信云开发，不再弹「云服务暂不可用」 */
     async login() {
-        const result = await auth.signInWithWechat();
-        const session = result && result.data ? result.data : null;
-        if (session && session.user && session.user.id) {
-            store.setSession(session);
-            this.globalData.signedIn = true;
-            await store.syncFromCloud();
-            this.globalData.cloudReady = true;
-            this.refreshCartBadge();
-            return { success: true, user: session.user };
-        }
-        return { success: false, error: result && result.error };
+        try { cbase.initCloud(); } catch (e) {}
+        const user = store.user.get() || {};
+        const session = {
+            user: {
+                id: 'wx-' + (user.nickname || 'local'),
+                nickname: user.nickname || '微信用户'
+            }
+        };
+        store.setSession(session);
+        this.globalData.signedIn = true;
+        this.globalData.cloudReady = !!(wx.cloud && wx.cloud.callFunction);
+        this.refreshCartBadge();
+        return { success: true, user: session.user };
     },
 
     async logout() {

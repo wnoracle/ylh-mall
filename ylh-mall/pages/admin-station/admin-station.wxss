@@ -49,3 +49,11 @@
 .modal-actions { display: flex; gap: 20rpx; padding: 24rpx 0 0; border-top: 2rpx solid #F0EBE1; }
 .m-btn { flex: 1; height: 84rpx; line-height: 84rpx; font-size: 28rpx; background: #F0EBE1; color: #6B6258; border-radius: 12rpx; border: none; }
 .m-btn.primary { background: #8C2F22; color: #fff; }
+
+.drain-item { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #F5F0E7; }
+.di-check { width: 40rpx; height: 40rpx; border: 2rpx solid #D8CFC0; border-radius: 8rpx; margin-right: 20rpx; flex-shrink: 0; }
+.di-check.on { background: #8C2F22; border-color: #8C2F22; }
+.di-check.on::after { content: ''; display: block; width: 14rpx; height: 8rpx; border-left: 4rpx solid #fff; border-bottom: 4rpx solid #fff; transform: rotate(-45deg); margin: 6rpx 0 0 8rpx; }
+.di-body { flex: 1; }
+.di-name { font-size: 28rpx; color: #3A322A; }
+.di-meta { font-size: 22rpx; color: #9A948A; margin-top: 4rpx; }

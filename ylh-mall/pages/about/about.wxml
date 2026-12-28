@@ -54,6 +54,14 @@
     </view>
   </view>
 
+  <view class="card about-sec">
+    <view class="as-title">用户隐私保护指引</view>
+    <view class="as-text">本小程序尊重并保护您的个人信息，仅在您主动使用相关功能时，按以下范围处理信息：</view>
+    <view class="as-text">1. 选中的照片或视频信息：仅在管理员于商品管理后台点击「选择图片」上传商品主图、营业执照及食品经营资质图片时使用，上传至本小程序云存储，用于商品展示与资质公示，不用于其他用途。</view>
+    <view class="as-text">2. 剪切板：仅在管理员或推广者主动点击「复制」推广码、邀请码或导出订单数据时写入剪贴板，便于粘贴分享或导入 Excel；本小程序不读取剪贴板中已有内容。</view>
+    <view class="as-text">顾客浏览商品、下单与支付不采集相册或剪贴板信息。如有隐私相关疑问，可通过下方联系电话与我们联系。</view>
+  </view>
+
   <view class="about-contact">
     <view class="ac-line">蒲城钰洛禾农业发展有限公司</view>
     <view class="ac-line">地址：陕西省渭南市蒲城县</view>

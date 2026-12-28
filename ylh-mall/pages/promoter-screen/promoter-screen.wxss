@@ -1,0 +1,33 @@
+.screen-page { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: #F7F3EA; display: flex; flex-direction: column; overflow: hidden; }
+
+.screen-loading, .screen-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9A948A; }
+.se-icon { font-size: 80rpx; margin-bottom: 20rpx; }
+.se-text { font-size: 28rpx; color: #807A70; margin-bottom: 40rpx; }
+.se-btn { font-size: 28rpx; color: #fff; background: #8C2F22; padding: 18rpx 56rpx; border-radius: 40rpx; }
+
+.ps-head { padding: 28rpx 32rpx 12rpx; }
+.ps-station { font-size: 36rpx; font-weight: 700; color: #2E2A26; }
+.ps-sub { font-size: 24rpx; color: #8C2F22; margin-top: 8rpx; }
+
+.ps-swiper { flex: 1; height: 0; }
+.ps-card { height: 100%; display: flex; flex-direction: column; margin: 0 24rpx; background: #fff; border-radius: 24rpx; overflow: hidden; box-shadow: 0 8rpx 30rpx rgba(60,40,20,0.08); }
+.ps-img { height: 380rpx; display: flex; align-items: center; justify-content: center; }
+.ps-img-mark { font-size: 40rpx; font-weight: 700; color: #8C2F22; }
+.ps-body { flex: 1; padding: 28rpx 32rpx; display: flex; flex-direction: column; }
+.ps-name { font-size: 34rpx; font-weight: 700; color: #2E2A26; }
+.ps-spec { font-size: 24rpx; color: #9A948A; margin-top: 8rpx; }
+.ps-brief { font-size: 26rpx; color: #5C564C; margin-top: 16rpx; line-height: 1.5; }
+.ps-tags { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 18rpx; }
+.ps-tag { font-size: 22rpx; color: #5C7C3A; background: #EAF3E6; border-radius: 8rpx; padding: 4rpx 14rpx; }
+.ps-price { display: flex; align-items: baseline; margin-top: auto; padding-top: 20rpx; }
+.ps-now { font-size: 40rpx; font-weight: 700; color: #8C2F22; }
+.ps-origin { font-size: 24rpx; color: #B7B1A7; text-decoration: line-through; margin-left: 14rpx; }
+.ps-go { margin-left: auto; font-size: 28rpx; color: #fff; background: #8C2F22; padding: 12rpx 28rpx; border-radius: 32rpx; }
+
+.ps-dots { display: flex; justify-content: center; gap: 12rpx; padding: 16rpx 0; }
+.ps-dot { width: 14rpx; height: 14rpx; border-radius: 8rpx; background: #D8CFC0; }
+.ps-dot.on { width: 36rpx; background: #8C2F22; }
+
+.ps-foot { padding: 12rpx 32rpx 36rpx; display: flex; align-items: center; justify-content: space-between; }
+.ps-foot-tip { font-size: 22rpx; color: #9A948A; }
+.ps-foot-btn { font-size: 28rpx; color: #fff; background: #8C2F22; padding: 16rpx 44rpx; border-radius: 40rpx; }

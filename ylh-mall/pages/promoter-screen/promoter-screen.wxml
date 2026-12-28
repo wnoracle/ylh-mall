@@ -1,0 +1,56 @@
+<view class="screen-page">
+
+  <view wx:if="{{loading}}" class="screen-loading">加载中…</view>
+
+  <block wx:elif="{{empty}}">
+    <view class="screen-empty">
+      <view class="se-icon">📡</view>
+      <view class="se-text">该驿站暂未配置引流商品</view>
+      <view class="se-btn" bindtap="goHome">去逛逛商城</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 顶部驿站信息 -->
+    <view class="ps-head">
+      <view class="ps-station">{{station.name || '驿站联盟'}}</view>
+      <view class="ps-sub">新客扫码下单 · 归因到本店 · 享联盟佣金</view>
+    </view>
+
+    <!-- 全屏轮动 -->
+    <swiper class="ps-swiper" autoplay interval="3200" circular="{{products.length > 1}}" bindchange="onSwiperChange" current="{{current}}">
+      <swiper-item wx:for="{{products}}" wx:key="id">
+        <view class="ps-card" data-id="{{item.id}}" bindtap="goDetail">
+          <view class="ps-img" style="background:{{item.tone === 'green' ? '#EAF3E6' : (item.tone === 'red' ? '#F7E9E6' : (item.tone === 'coral' ? '#FBEAE3' : '#F8F0DD'))}}">
+            <text class="ps-img-mark">{{item.badge || '好物'}}</text>
+          </view>
+          <view class="ps-body">
+            <view class="ps-name">{{item.name}}</view>
+            <view class="ps-spec">{{item.spec}}</view>
+            <view class="ps-brief">{{item.brief}}</view>
+            <view class="ps-tags">
+              <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="ps-tag">{{tag}}</text>
+            </view>
+            <view class="ps-price">
+              <text class="ps-now">￥{{item.priceText}}</text>
+              <text wx:if="{{item.originalPrice > item.price}}" class="ps-origin">￥{{item.originalPrice / 100}}</text>
+              <text class="ps-go">立即抢购 ›</text>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 指示点 -->
+    <view class="ps-dots">
+      <view wx:for="{{products}}" wx:key="id" class="ps-dot {{current === index ? 'on' : ''}}"></view>
+    </view>
+
+    <!-- 底部引导 -->
+    <view class="ps-foot">
+      <view class="ps-foot-tip">扫码进入即归因到本驿站 · 下单享联盟佣金</view>
+      <view class="ps-foot-btn" bindtap="goHome">进入商城</view>
+    </view>
+  </block>
+
+</view>

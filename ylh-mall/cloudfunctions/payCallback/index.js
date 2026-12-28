@@ -87,9 +87,12 @@ exports.main = async (event) => {
       if (order) {
         const orderAmt = Number(order.total || 0);
         if (!orderAmt || orderAmt === Number(paidFee)) {
-          await db.collection('ylh_orders').doc(order._id).update({
-            data: { status: 'paid', paid_fee: paidFee, paid_at: db.serverDate() }
-          });
+          // 回写付款人 openid 与微信支付单号：发货信息录入（uploadShippingInfo）必须用到 payer.openid
+          const upd = { status: 'paid', paid_fee: paidFee, paid_at: db.serverDate() };
+          const payerOpenid = (data.payer && data.payer.openid) || '';
+          if (payerOpenid) upd.openid = payerOpenid;
+          if (data.transaction_id) upd.transaction_id = data.transaction_id;
+          await db.collection('ylh_orders').doc(order._id).update({ data: upd });
         } else {
           console.error('[payCallback] amount mismatch', outTradeNo, orderAmt, paidFee);
         }
