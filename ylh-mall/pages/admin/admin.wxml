@@ -23,28 +23,22 @@
     <!-- 新手引导（首次进入显示） -->
     <view wx:if="{{showGuide}}" class="guide-card">
       <view class="guide-title">欢迎使用管理后台</view>
-      <view class="guide-step">1. 点上方按钮管理商品、优惠券、秒杀活动</view>
-      <view class="guide-step">2. 点「推广管理」管理达人和驿站、结算佣金</view>
-      <view class="guide-step">3. 点「客户管理」查看客户档案和待办</view>
-      <view class="guide-step">4. 「今日待办」自动提醒补货、发货、唤醒客户</view>
+      <view class="guide-step">1. 点「+ 新增商品」上架商品，或「一键上架4款」快速初始化</view>
+      <view class="guide-step">2. 点「订单发货」处理待发货订单并录入物流</view>
+      <view class="guide-step">3. 点「导出订单」下载订单明细</view>
+      <view class="guide-step">4. 修改商品、价格与库存后记得保存</view>
       <view class="guide-close" bindtap="closeGuide">我知道了</view>
     </view>
 
     <view class="toolbar">
       <button class="tb-btn primary" bindtap="addProduct">+ 新增商品</button>
       <button class="tb-btn virtual" bindtap="addVirtualProduct">1分钱测试</button>
-      <button class="tb-btn" bindtap="goCouponAdmin">优惠券</button>
-      <button class="tb-btn" bindtap="goActivityAdmin">秒杀活动</button>
-      <button class="tb-btn" bindtap="goPromoterAdmin">推广管理</button>
-      <button class="tb-btn" bindtap="goStationAdmin">驿站管理</button>
-      <button class="tb-btn" bindtap="goCustomerAdmin">客户管理</button>
       <button class="tb-btn" bindtap="goOrderAdmin">订单发货</button>
-      <button class="tb-btn" bindtap="goMaterialAdmin">素材管理</button>
       <button class="tb-btn" bindtap="exportOrders">导出订单</button>
       <button class="tb-btn" bindtap="seedProducts">一键上架4款</button>
       <button class="tb-btn" bindtap="loadProducts">刷新</button>
     </view>
-    <view class="virtual-tip">「1分钱测试」= 0.01元虚拟商品，免运费无需发货。「优惠券」= 创建满减券/新人券/节日券。「秒杀活动」= 配置限时抢购。「推广管理」= 达人/驿站推广码与佣金对账。「客户管理」= 订单自动汇总的客户档案。</view>
+    <view class="virtual-tip">「1分钱测试」= 0.01元虚拟商品，免运费无需发货。优惠券、秒杀、推广等营销功能尚未开通，暂不展示。</view>
 
     <!-- 优惠券管理 -->
     <view class="section-block" wx:if="{{showCoupon}}">

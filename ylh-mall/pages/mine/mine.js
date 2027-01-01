@@ -1,4 +1,5 @@
 const store = require('../../utils/store');
+const SECRET_HOLD_MS = 5000; // 长按「品牌故事」5 秒进入商品管理后台
 
 Page({
   data: {
@@ -7,7 +8,6 @@ Page({
     signedIn: false,
     cloudReady: false,
     stats: { orders: 0, favorites: 0, cart: 0 },
-    points: 0,
     orderEntries: [
       { key: 'pending', name: '待发货', icon: '◷', status: 'pending' },
       { key: 'done', name: '已完成', icon: '✓', status: 'done' },
@@ -31,20 +31,6 @@ Page({
       signedIn: !!app.globalData.signedIn,
       cloudReady: !!app.globalData.cloudReady
     });
-    // 加载积分
-    if (wx.cloud && wx.cloud.callFunction) {
-      wx.cloud.callFunction({
-        name: 'points',
-        data: { action: 'get' },
-        success: (res) => {
-          const r = res && res.result;
-          if (r && r.success && r.data) {
-            this.setData({ points: r.data.totalPoints || 0 });
-          }
-        },
-        fail: () => {}
-      });
-    }
   },
 
   onUserTap() {
@@ -113,48 +99,6 @@ Page({
 
   goOrders() {
     wx.navigateTo({ url: '/pages/order-list/order-list' });
-  },
-
-  goPromoter() {
-    wx.navigateTo({ url: '/pages/promoter/promoter' });
-  },
-
-  goCoupon() {
-    wx.navigateTo({ url: '/pages/coupon-list/coupon-list' });
-  },
-
-  goActivity() {
-    wx.navigateTo({ url: '/pages/activity/activity' });
-  },
-
-  goRankings() {
-    wx.navigateTo({ url: '/pages/rankings/rankings' });
-  },
-
-  redeemPoints() {
-    const self = this;
-    wx.showModal({
-      title: '积分兑换',
-      content: '消耗 100 积分兑换一张 5 元无门槛优惠券。确认兑换？',
-      success(res) {
-        if (!res.confirm) return;
-        wx.showLoading({ title: '兑换中' });
-        wx.cloud.callFunction({
-          name: 'points', data: { action: 'redeem' },
-          success(r) {
-            wx.hideLoading();
-            const rr = r && r.result;
-            if (rr && rr.success) {
-              wx.showToast({ title: '兑换成功！', icon: 'success' });
-              self.refresh();
-            } else {
-              wx.showToast({ title: (rr && rr.error) || '兑换失败', icon: 'none' });
-            }
-          },
-          fail() { wx.hideLoading(); wx.showToast({ title: '网络异常', icon: 'none' }); }
-        });
-      }
-    });
   },
 
   goOrderTab(e) {

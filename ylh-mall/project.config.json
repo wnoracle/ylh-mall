@@ -11,6 +11,10 @@
         "type": "folder"
       },
       {
+        "value": "scripts",
+        "type": "folder"
+      },
+      {
         "value": "云开发解绑服务商操作指南.txt",
         "type": "file"
       },

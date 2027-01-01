@@ -13,17 +13,11 @@
     "pages/recipes/recipes",
     "pages/recipe-detail/recipe-detail",
     "pages/about/about",
-    "pages/promoter/promoter",
     "pages/admin/admin",
     "pages/admin-promoter/admin-promoter",
     "pages/admin-customer/admin-customer",
-    "pages/coupon-list/coupon-list",
-    "pages/activity/activity",
-    "pages/rankings/rankings",
-    "pages/material/material",
     "pages/admin-station/admin-station",
-    "pages/admin-orders/admin-orders",
-    "pages/promoter-screen/promoter-screen"
+    "pages/admin-orders/admin-orders"
   ],
   "window": {
     "navigationBarTitleText": "钰洛禾农业园",
