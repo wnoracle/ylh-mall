@@ -1,0 +1,7 @@
+{
+  "onlineVersion": "1.3.5",
+  "previousVersion": "1.3.5",
+  "syncedAt": "2027-01-01T18:52:29.726+08:00",
+  "source": "manual",
+  "note": "APP_VERSION 运行时动态读取 wx.getAccountInfoSync().miniProgram.version，此处仅记录兜底值与发布台账"
+}

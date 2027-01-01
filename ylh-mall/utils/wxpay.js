@@ -15,7 +15,7 @@ function getAppVersion() {
     const version = info && info.miniProgram && info.miniProgram.version;
     if (version) return version;
   } catch (e) {}
-  return '1.3.4';
+  return '1.3.5';
 }
 const APP_VERSION = getAppVersion();
 
