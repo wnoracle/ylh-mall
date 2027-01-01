@@ -13,25 +13,48 @@ require('./polyfill');
  *   WXPAY_MCH_ID       商户号，如 1009867114
  *   WXPAY_SERIAL_NO    商户 API 证书序列号
  *   WXPAY_PRIVATE_KEY  商户 API 私钥（apiclient_key.pem 全文，或 base64）
- *   WXPAY_NOTIFY_URL   支付回调 HTTPS 地址（可选；APIv3 下单必填 notify_url，
- *                      未配置时自动使用 apiv3.js 中的 HTTPS 兜底地址。
- *                      服务端对账无需 HTTP 回调：支付成功后前端触发本函数
- *                      action='verifyOrder' 主动向微信支付查单并幂等落库）
+ *   WXPAY_NOTIFY_URL   支付回调 HTTPS 地址（可留空，留空则对账走前端状态推进）
  * 配置路径：云开发控制台 → 云函数 → createWxPayOrder → 配置 → 环境变量。
  *
  * 部署：微信开发者工具中右键本目录 → 上传并部署：云端安装依赖
  */
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
 const api = require('./apiv3.js');
 
 const APPID = 'wx129ac07bfa5665a6'; // 与商户号绑定的认证小程序
 const ORDER_PATH = '/v3/pay/transactions/jsapi';
-const QUERY_PATH_PREFIX = '/v3/pay/transactions/out-trade-no/';
+const FREE_SHIPPING = 9900; // 满99元包邮（分），与结算页规则一致
+const SHIPPING_FEE = 800;   // 不满包邮线收8元运费（分）
+
+/** 服务端验价：按 ylh_products 云端商品库重算订单金额，与客户端传入 totalFee 比对 */
+async function recomputeOrder(event) {
+  const items = Array.isArray(event.items) ? event.items : [];
+  if (!items.length) return { error: '订单缺少商品明细' };
+  let goods = 0;
+  let allVirtual = true;
+  for (const it of items) {
+    const qty = Math.max(1, Math.min(999, Number(it.qty) || 1));
+    const res = await db.collection('ylh_products').where({ id: String(it.id || '') }).get();
+    const p = (res.data || [])[0];
+    if (!p) return { error: '商品不存在或已下架：' + (it.id || '') };
+    if (p.onSale === false) return { error: '商品已下架：' + (it.id || '') };
+    const price = Number(p.price) || 0;
+    if (price <= 0) return { error: '商品价格无效：' + (it.id || '') };
+    goods += price * qty;
+    if (!p.virtual) allVirtual = false;
+  }
+  const pickup = event.deliveryMode === 'pickup' && !allVirtual;
+  const freight = allVirtual ? 0 : (pickup ? 0 : (goods >= FREE_SHIPPING ? 0 : SHIPPING_FEE));
+  // 优惠券抵扣：上限为商品+运费总额，防止伪造超额抵扣
+  const discount = Math.max(0, Math.min(Number(event.couponDiscount) || 0, goods + freight));
+  return { goods: goods, freight: freight, total: Math.max(0, goods + freight - discount), allVirtual: allVirtual };
+}
 
 exports.main = async (event) => {
   const outTradeNo = event.outTradeNo;
-  const totalFee = Number(event.totalFee);
+  let totalFee = Number(event.totalFee);
   const description = event.body || '钰洛禾农业园-红薯粉条';
   const attach = event.attach || '';
 
@@ -56,64 +79,16 @@ exports.main = async (event) => {
     };
   }
 
-  // 服务端查单对账：替代 HTTP 回调，支付成功后由前端触发，无需配置控制台回调地址。
-  // 向微信支付查询真实交易状态，校验金额后幂等写入 ylh_pay_results 并同步订单。
-  if (event.action === 'verifyOrder') {
-    const verifyNo = String(outTradeNo || '').trim();
-    if (!verifyNo) return { success: false, error: '缺少 outTradeNo' };
-    try {
-      const cfg = api.getConfig();
-      if (!cfg.mchId || !cfg.privateKey) return { success: false, error: '支付未配置' };
-      const urlPath = QUERY_PATH_PREFIX + encodeURIComponent(verifyNo) + '?mchid=' + cfg.mchId;
-      const resp = await api.requestApi('GET', urlPath, null);
-      const data = resp.data || {};
-      if (resp.status !== 200 || data.trade_state !== 'SUCCESS') {
-        return { success: true, verified: false, tradeState: data.trade_state || '(无)', status: resp.status };
-      }
-      const paidFee = Number((data.amount && data.amount.total) || 0);
-      const db = cloud.database();
-      // 幂等：按商户订单号去重，重复查单不重复入账
-      const exist = await db.collection('ylh_pay_results').where({ outTradeNo: verifyNo }).limit(1).get();
-      const inserted = !(exist && exist.data && exist.data.length);
-      if (inserted) {
-        await db.collection('ylh_pay_results').add({
-          data: {
-            outTradeNo: verifyNo, totalFee: paidFee, resultCode: 'SUCCESS',
-            attach: data.attach || '', paidAt: db.serverDate(), source: 'verifyOrder'
-          }
-        });
-      }
-      // 金额校验后同步云端订单状态（虚拟=done，实物=pending，与前端一致）
-      let amountMatched = true;
-      try {
-        const found = await db.collection('ylh_orders').where({ order_no: verifyNo }).limit(1).get();
-        const order = found && found.data && found.data[0];
-        if (order) {
-          const orderAmt = Number(order.total || 0);
-          if (orderAmt && orderAmt !== paidFee) {
-            amountMatched = false;
-            console.error('[verifyOrder] amount mismatch', verifyNo, orderAmt, paidFee);
-          } else {
-            await db.collection('ylh_orders').doc(order._id).update({
-              data: {
-                status: order.virtual ? 'done' : 'pending',
-                paid_fee: paidFee,
-                paid_at: db.serverDate()
-              }
-            });
-          }
-        }
-      } catch (e) { console.error('[verifyOrder] order sync failed:', e && e.message); }
-      return {
-        success: true, verified: true, tradeState: 'SUCCESS', totalFee: paidFee,
-        duplicate: !inserted, amountMatched: amountMatched
-      };
-    } catch (e) {
-      return { success: false, error: (e && e.message) || '查单异常' };
-    }
-  }
-
   if (!totalFee || totalFee <= 0) return { success: false, error: '订单金额无效' };
+
+  // 服务端验价：按云端商品库重算金额，与客户端传入 totalFee 比对，防篡改
+  const recomputed = await recomputeOrder(event);
+  if (recomputed.error) return { success: false, error: recomputed.error };
+  const serverTotal = recomputed.total;
+  if (Math.round(serverTotal) !== Math.round(Number(totalFee))) {
+    return { success: false, error: '订单金额校验失败（服务端 ¥' + (serverTotal / 100).toFixed(2) + ' ≠ 客户端 ¥' + (Number(totalFee) / 100).toFixed(2) + '），已拒绝下单' };
+  }
+  totalFee = serverTotal; // 以服务端重算值为准
 
   const cfg = api.getConfig();
   if (cfg.privateKeyError) {
@@ -140,9 +115,9 @@ exports.main = async (event) => {
     payer: { openid: openid }
   };
 
-  // 支付回调地址：APIv3 JSAPI 下单必填字段，必须无条件下发。
-  // cfg.notifyUrl 优先取 WXPAY_NOTIFY_URL，未配置时取 HTTPS 兜底地址，避免 PARAM_ERROR。
-  bodyObj.notify_url = cfg.notifyUrl;
+  // 支付回调地址：只有显式配置了 WXPAY_NOTIFY_URL 才传给微信。
+  // 不配置时不下发 notify_url，由小程序端主动查单兜底，避免把支付通知发到无关域名。
+  if (cfg.notifyUrl) bodyObj.notify_url = cfg.notifyUrl;
 
   try {
     const resp = await api.requestApi('POST', ORDER_PATH, bodyObj);

@@ -210,7 +210,7 @@ Page({
 
     const payload = {
       items: this.data.items.map(function (i) {
-        return { name: i.name, spec: i.spec, price: i.price, qty: i.qty, tone: i.tone, virtual: !!i.virtual };
+        return { id: i.productId || i.id, name: i.name, spec: i.spec, price: i.price, qty: i.qty, tone: i.tone, virtual: !!i.virtual };
       }),
       total: Math.max(0, goods + this.data.freight - this.data.couponDiscount),
       freight: this.data.freight,

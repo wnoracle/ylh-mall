@@ -8,8 +8,16 @@
  */
 const { CONFIG, isReady } = require('./cloudbase-config');
 
-// 客户端版本探针：失败弹窗会显示它，用于确认手机跑的是哪一版代码
-const APP_VERSION = '1.3.0';
+// 客户端版本探针：动态读取小程序线上版本，避免硬编码与实际发布版本不一致
+function getAppVersion() {
+  try {
+    const info = wx.getAccountInfoSync && wx.getAccountInfoSync();
+    const version = info && info.miniProgram && info.miniProgram.version;
+    if (version) return version;
+  } catch (e) {}
+  return '1.3.4';
+}
+const APP_VERSION = getAppVersion();
 
 /**
  * 发起微信支付
@@ -32,7 +40,13 @@ function pay(order) {
         outTradeNo: order.orderNo,
         totalFee: order.total,
         body: CONFIG.bodyPrefix,
-        attach: order.id || ''
+        attach: order.id || '',
+        // 云端验价需要商品明细（id/qty）、配送方式与优惠券抵扣，缺一会被拒单
+        items: (order.items || []).map(function (i) {
+          return { id: i.id || i.productId || '', qty: i.qty || 1 };
+        }),
+        deliveryMode: order.deliveryMode || 'express',
+        couponDiscount: order.couponDiscount || 0
       },
       success: function (res) {
         const r = res && res.result ? res.result : {};
