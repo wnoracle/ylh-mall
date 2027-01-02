@@ -1,6 +1,6 @@
-﻿/**
+/**
  * 管理门户（独立入口）
- * 登录方式：管理员手机号 或 微信（openid 白名单）
+ * 登录方式：微信 openid 白名单 或 管理员手机号+口令（双因子）
  * 登录后进入统一管理入口：商品 / 达人 / 联盟店面 / 订单 / 客户 / 驿站 等。
  * 登录态存 ylh_admin_token，与各管理子页共用。
  */
@@ -10,6 +10,7 @@ Page({
   data: {
     logged: false,
     phoneInput: '',
+    passcodeInput: '',
     logging: false,
     via: ''
   },
@@ -26,16 +27,21 @@ Page({
     this.setData({ phoneInput: e.detail.value });
   },
 
+  onPasscodeInput(e) {
+    this.setData({ passcodeInput: e.detail.value });
+  },
+
   /** 手机号登录 */
   loginByPhone() {
     const phone = (this.data.phoneInput || '').trim();
-    if (!phone) { wx.showToast({ title: '请输入管理员手机号', icon: 'none' }); return; }
+    const passcode = (this.data.passcodeInput || '').trim();
+    if (!phone || !passcode) { wx.showToast({ title: '请输入管理员手机号和口令', icon: 'none' }); return; }
     if (this.data.logging) return;
     this.setData({ logging: true });
     const self = this;
     wx.cloud.callFunction({
       name: 'workbench',
-      data: { action: 'adminLogin', phone: phone },
+      data: { action: 'adminLogin', phone: phone, passcode: passcode },
       success(res) {
         const r = res && res.result;
         if (r && r.success && r.data && r.data.token) {
@@ -43,7 +49,7 @@ Page({
           self.setData({ logged: true, via: '手机号', logging: false });
         } else {
           self.setData({ logging: false });
-          wx.showToast({ title: (r && r.error) || '手机号不正确', icon: 'none' });
+          wx.showToast({ title: (r && r.error) || '手机号或口令不正确', icon: 'none' });
         }
       },
       fail() { self.setData({ logging: false }); wx.showToast({ title: '网络异常', icon: 'none' }); }
@@ -65,7 +71,7 @@ Page({
           self.setData({ logged: true, via: '微信', logging: false });
         } else {
           self.setData({ logging: false });
-          wx.showToast({ title: (r && r.error) || '微信未登记为管理员，请先用手机号登录', icon: 'none' });
+          wx.showToast({ title: (r && r.error) || '微信未登记为管理员，请先用手机号+口令登录', icon: 'none' });
         }
       },
       fail() { self.setData({ logging: false }); wx.showToast({ title: '网络异常', icon: 'none' }); }

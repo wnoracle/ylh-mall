@@ -4,15 +4,17 @@
   <view wx:if="{{!logged}}" class="login-box">
     <view class="login-hero">
       <view class="lh-title">钰洛禾 · 管理门户</view>
-      <view class="lh-sub">管理员手机号 或 微信登录</view>
+      <view class="lh-sub">微信登录 或 管理员手机号+口令</view>
     </view>
     <view class="login-card">
       <view class="lc-label">管理员手机号</view>
       <input class="lc-input" type="number" placeholder="请输入管理员手机号" value="{{phoneInput}}" bindinput="onPhoneInput" maxlength="11" />
-      <button class="lc-btn" bindtap="loginByPhone" loading="{{logging}}" disabled="{{logging}}">手机号登录</button>
+      <view class="lc-label">管理员口令</view>
+      <input class="lc-input" password placeholder="请输入管理员口令" value="{{passcodeInput}}" bindinput="onPasscodeInput" />
+      <button class="lc-btn" bindtap="loginByPhone" loading="{{logging}}" disabled="{{logging}}">手机号 + 口令登录</button>
       <view class="lc-divider">或</view>
       <button class="lc-btn wechat" bindtap="loginByWechat" loading="{{logging}}" disabled="{{logging}}">微信一键登录</button>
-      <view class="lc-tip">首次登录请用管理员手机号，之后可用微信直接登录。</view>
+      <view class="lc-tip">首次登录请用手机号+口令，成功后自动登记微信，之后可直接微信一键登录。</view>
     </view>
   </view>
 

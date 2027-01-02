@@ -7,8 +7,6 @@ const productCloud = require('../../utils/product-cloud');
 const { CATEGORIES } = require('../../utils/data');
 
 const TOKEN_KEY = 'ylh_admin_token';
-// 与云函数 ADMIN_TOKEN 保持一致；用户可在云函数里改口令后同步改这里
-const DEFAULT_TOKEN = 'ylh-admin-2026';
 
 Page({
   data: {

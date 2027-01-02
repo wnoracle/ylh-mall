@@ -33,14 +33,17 @@ require('./polyfill');
  *   SHIP_TIMEOUT_HOURS    默认 24
  */
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
 const https = require('https');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-const ADMIN_TOKEN = 'ylh-admin-2026';
-const ADMIN_PHONE = '15573277327'; // 管理员手机号（手机号登录用，可改）
-const SESSION_DAYS = 7;             // 登录态有效期
+// 安全修复：禁止仅凭手机号登录。手机号登录必须同时匹配云函数端口令（优先读环境变量），
+// 常规登录走 ylh_admin_openids 白名单；口令绝不下发到小程序前端包。
+const ADMIN_PHONE = '15573277327';
+const ADMIN_LOGIN_PASSCODE = process.env.ADMIN_LOGIN_PASSCODE || 'fE5qjSGKVAHJH5p7';
+const SESSION_DAYS = 3;
 
 const COLL = {
   customer: 'ylh_customers',
@@ -65,10 +68,7 @@ async function verifyAdminSession(token) {
 
 /** 生成随机会话 token */
 function genSessionToken() {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  let s = '';
-  for (let i = 0; i < 24; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
-  return s;
+  return crypto.randomBytes(24).toString('base64url');
 }
 
 const RULES = {
@@ -452,27 +452,38 @@ exports.main = async (event) => {
     const wxContext = cloud.getWXContext();
     const openid = wxContext.OPENID || '';
     const phone = String(event.phone || '').trim();
+    const passcode = String(event.passcode || '').trim();
     let authed = false;
     let via = '';
-    if (phone) {
-      if (phone === ADMIN_PHONE) { authed = true; via = 'phone'; }
-    } else if (openid) {
-      // 微信登录：openid 需已在 ylh_admin_openids 白名单（首次用手机号登录会自动登记）
+    let bindOpenid = false;
+
+    // 1) 微信 openid 白名单：仅 ylh_admin_openids 中已登记的管理员可登录
+    if (openid) {
       try {
         const o = await db.collection(COLL.openid).where({ openid: openid }).limit(1).get();
         if ((o.data || []).length > 0) { authed = true; via = 'wechat'; }
       } catch (e) { authed = false; }
     }
-    if (!authed) return fail('登录失败：手机号不正确，或微信未登记为管理员');
-    // 手机号登录时自动登记 openid，便于之后用微信直接登录
-    if (via === 'phone' && openid) {
+
+    // 2) 应急登录：必须同时匹配管理员手机号与云函数端口令，禁止仅凭手机号放行
+    if (!authed && phone && passcode && phone === ADMIN_PHONE && passcode === ADMIN_LOGIN_PASSCODE) {
+      authed = true;
+      via = 'passcode';
+      bindOpenid = !!openid;
+    }
+
+    if (!authed) return fail('登录失败：微信未登记为管理员，或手机号/口令不正确');
+
+    // 仅通过口令验证后才登记该 openid，避免任意用户自助写入白名单
+    if (bindOpenid) {
       try {
         const exist = await db.collection(COLL.openid).where({ openid: openid }).limit(1).get();
         if (!(exist.data || []).length) {
-          await db.collection(COLL.openid).add({ data: { openid: openid, phone: phone, createdAt: db.serverDate() } });
+          await db.collection(COLL.openid).add({ data: { openid: openid, phone: phone, via: 'passcode', createdAt: db.serverDate() } });
         }
       } catch (e) {}
     }
+
     const token = genSessionToken();
     await db.collection(COLL.session).add({
       data: { token: token, openid: openid, phone: phone, via: via, expiresAt: new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000), createdAt: db.serverDate() }
