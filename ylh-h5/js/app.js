@@ -1103,6 +1103,8 @@
         '<div class="card share-card"><button class="promo-btn" data-action="goScreen">驿站联盟推广屏</button>' +
         '<div class="share-tip">全屏轮动展示本驿站引流商品，新客扫码即归因到本店</div></div>' +
         '<div class="card list-card"><div class="list-title">推广订单明细</div><div id="promoRecords"><div class="pr-empty">加载中…</div></div></div>' +
+        '<div class="card share-card"><div class="odp-title">佣金提现与微信零钱到账</div>' +
+        '<div class="share-tip">需在微信中打开小程序「我的 → 达人 / 驿站中心」申请提现并确认收款；<br>本 H5 页仅用于查看销售与佣金明细。</div></div>' +
         '<div class="unbind-row" data-action="promoUnbind">退出登录</div></div>';
     }
   };

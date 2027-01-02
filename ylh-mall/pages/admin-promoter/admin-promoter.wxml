@@ -15,6 +15,7 @@
       <view class="ap-tab {{tab === 'promoters' ? 'active' : ''}}" bindtap="setTab" data-tab="promoters">推广码档案</view>
       <view class="ap-tab {{tab === 'pending' ? 'active' : ''}}" bindtap="setTab" data-tab="pending">待审核</view>
       <view class="ap-tab {{tab === 'commissions' ? 'active' : ''}}" bindtap="setTab" data-tab="commissions">佣金对账</view>
+      <view class="ap-tab {{tab === 'withdrawals' ? 'active' : ''}}" bindtap="setTab" data-tab="withdrawals">提现审核</view>
       <view class="ap-refresh" bindtap="logout">退出</view>
     </view>
 
@@ -117,6 +118,32 @@
         </view>
       </view>
       <view wx:if="{{!commissions.length}}" class="ap-empty">暂无佣金明细。带码订单成交后会出现在这里</view>
+    </block>
+
+    <!-- 提现审核与微信转账 -->
+    <block wx:if="{{tab === 'withdrawals'}}">
+      <view class="wd-tip-bar">流程：达人/驿站申请 → 管理员审核 → 发起微信转账 → 收款人在微信确认收款 → 到账。发起前需在云函数配置转账场景 ID。</view>
+      <view class="ap-card wd-adm-card" wx:for="{{withdrawals}}" wx:key="withdrawalNo">
+        <view class="apc-main">
+          <view class="apc-line1">
+            <text class="apc-code">￥{{item.amountText}}</text>
+            <text class="apc-type">{{item.promoterType === 'station' ? '驿站' : '达人'}}</text>
+            <text class="wd-adm-status wds-{{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="apc-line2">{{item.promoterName || ''}} · {{item.code}}</view>
+          <view class="apc-line3">单号 {{item.withdrawalNo}} · {{item.timeText}}</view>
+          <view class="apc-line3" wx:if="{{item.transferBillNo}}">微信转账单号 {{item.transferBillNo}}</view>
+          <view class="apc-line3 wd-fail" wx:if="{{item.failReason}}">{{item.failReason}}</view>
+        </view>
+        <view class="wd-adm-actions">
+          <view class="apc-btn primary" wx:if="{{item.canApprove}}" bindtap="reviewWithdraw" data-no="{{item.withdrawalNo}}" data-status="approve">通过</view>
+          <view class="apc-btn warn" wx:if="{{item.canApprove}}" bindtap="reviewWithdraw" data-no="{{item.withdrawalNo}}" data-status="reject">驳回</view>
+          <view class="apc-btn primary" wx:if="{{item.canTransfer}}" bindtap="startTransfer" data-no="{{item.withdrawalNo}}">发起转账</view>
+          <view class="apc-btn" wx:if="{{item.canSync}}" bindtap="syncWithdraw" data-no="{{item.withdrawalNo}}">查单同步</view>
+          <view class="apc-btn warn" wx:if="{{item.canCancelTransfer}}" bindtap="cancelTransfer" data-no="{{item.withdrawalNo}}">撤销</view>
+        </view>
+      </view>
+      <view wx:if="{{!withdrawals.length}}" class="ap-empty">暂无提现申请</view>
     </block>
   </block>
 

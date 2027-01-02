@@ -54,6 +54,37 @@ exports.main = async (event) => {
       data = decryptResource(apiV3Key, payload.resource) || {};
     }
 
+    // —— 商家转账回调（新版 /v3/fund-app/mch-transfer/transfer-bills）——
+    // 与支付回调共用 /payCallback 路由，按 out_bill_no 区分
+    const outBillNo = data.out_bill_no || '';
+    if (outBillNo) {
+      const transferState = data.state || '';
+      const wdRes = await db.collection('ylh_withdrawals').where({ withdrawalNo: outBillNo }).limit(1).get();
+      const w = (wdRes.data || [])[0];
+      if (w && w.status !== 'success') {
+        if (transferState === 'SUCCESS') {
+          await db.collection('ylh_withdrawals').doc(w._id).update({
+            data: { status: 'success', state: 'SUCCESS', paidAt: Date.now(), updatedAt: Date.now() }
+          });
+          for (const no of (w.lockedCommissionNos || [])) {
+            try {
+              await db.collection('ylh_commissions')
+                .where({ orderNo: no, promoterCode: w.code, status: 'confirmed' })
+                .update({ data: { status: 'settled', withdrawalNo: outBillNo, updatedAt: db.serverDate() } });
+            } catch (e) {}
+          }
+        } else if (transferState === 'FAIL' || transferState === 'CANCELLED') {
+          await db.collection('ylh_withdrawals').doc(w._id).update({
+            data: {
+              status: 'failed', state: transferState,
+              failReason: data.fail_reason || transferState, updatedAt: Date.now()
+            }
+          });
+        }
+      }
+      return { errcode: 0, code: 'SUCCESS', message: '成功' };
+    }
+
     const outTradeNo = data.out_trade_no || data.outTradeNo || '';
     const paidFee = (data.amount && data.amount.total) || data.total_fee || data.totalFee || 0;
     const tradeState = data.trade_state || data.resultCode || '';

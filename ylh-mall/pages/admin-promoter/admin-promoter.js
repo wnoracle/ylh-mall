@@ -2,6 +2,11 @@
 const TOKEN_KEY = 'ylh_admin_token'; // 与 pages/admin/admin.js 保持一致
 
 const STATUS_TEXT = { pending: '待确认', confirmed: '已确认', settled: '已结算', cancelled: '已取消' };
+const WD_STATUS_TEXT = {
+  pending: '待审核', approved: '审核通过', paying: '转账处理中',
+  waiting_confirm: '待确认收款', success: '已到账', rejected: '已驳回',
+  cancelled: '已取消', cancelling: '撤销中', failed: '转账失败'
+};
 
 function fenToYuan(fen) {
   return ((fen || 0) / 100).toFixed(2).replace(/\.00$/, '');
@@ -26,9 +31,30 @@ function call(self, data, onOk, onFail) {
   });
 }
 
+/** 调用提现云函数：自动注入管理员会话 token */
+function callWithdraw(self, data, onOk, onFail) {
+  const token = wx.getStorageSync(TOKEN_KEY) || '';
+  wx.cloud.callFunction({
+    name: 'withdrawService',
+    data: Object.assign({ token: token }, data),
+    success(res) {
+      const r = res && res.result;
+      if (r && r.success) { if (onOk) onOk(r.data, r); }
+      else if (onFail) onFail((r && r.error) || '操作失败');
+      else wx.showToast({ title: (r && r.error) || '操作失败', icon: 'none' });
+    },
+    fail(err) {
+      const msg = (err && err.errMsg) || '云函数调用失败';
+      if (onFail) onFail(msg);
+      else wx.showToast({ title: '提现服务未部署或网络异常', icon: 'none' });
+    }
+  });
+}
+
 Page({
   data: {
     authed: false,
+    withdrawals: [],
     tokenInput: '',
     tab: 'promoters',
     filter: '',
@@ -95,7 +121,100 @@ Page({
   loadAll() {
     if (this.data.tab === 'promoters') this.loadPromoters();
     else if (this.data.tab === 'pending') this.loadPending();
+    else if (this.data.tab === 'withdrawals') this.loadWithdrawals();
     else this.loadCommissions();
+  },
+
+  /** 提现单列表 */
+  loadWithdrawals() {
+    const self = this;
+    callWithdraw(this, { action: 'listWithdrawals' }, function (data) {
+      const list = (data || []).map(function (w) {
+        return Object.assign({}, w, {
+          amountText: ((w.amount || 0) / 100).toFixed(2),
+          statusText: WD_STATUS_TEXT[w.status] || w.status,
+          timeText: w.createdAt ? new Date(w.createdAt).toLocaleString('zh-CN', { hour12: false }) : '',
+          canApprove: w.status === 'pending',
+          canTransfer: w.status === 'approved' || w.status === 'failed',
+          canSync: w.status === 'paying' || w.status === 'waiting_confirm' || w.status === 'cancelling',
+          canCancelTransfer: w.status === 'waiting_confirm' || w.status === 'paying'
+        });
+      });
+      self.setData({ withdrawals: list });
+    });
+  },
+
+  /** 审核提现申请：通过 / 驳回 */
+  reviewWithdraw(e) {
+    const no = e.currentTarget.dataset.no;
+    const status = e.currentTarget.dataset.status;
+    const self = this;
+    wx.showModal({
+      title: status === 'approve' ? '审核通过' : '驳回提现',
+      editable: status === 'reject',
+      placeholderText: '请填写驳回原因',
+      content: status === 'approve' ? '确认通过提现单 ' + no + '？通过后仍需点「发起转账」才会向用户付款。' : '',
+      success(res) {
+        if (!res.confirm) return;
+        callWithdraw(self, {
+          action: 'reviewWithdraw', withdrawalNo: no,
+          status: status, reason: status === 'reject' ? String(res.content || '').trim() : ''
+        }, function () {
+          wx.showToast({ title: status === 'approve' ? '已通过' : '已驳回', icon: 'success' });
+          self.loadWithdrawals();
+        });
+      }
+    });
+  },
+
+  /** 调用微信商家转账发起付款 */
+  startTransfer(e) {
+    const no = e.currentTarget.dataset.no;
+    const self = this;
+    wx.showModal({
+      title: '发起微信转账',
+      content: '确认向收款人微信零钱发起转账（单号 ' + no + '）？\n发起后需由收款人在微信内确认收款才会到账。',
+      success(res) {
+        if (!res.confirm) return;
+        wx.showLoading({ title: '发起转账中', mask: true });
+        callWithdraw(self, { action: 'initiateTransfer', withdrawalNo: no }, function (d) {
+          wx.hideLoading();
+          wx.showModal({ title: '发起结果', content: (d && d.message) || '已发起', showCancel: false });
+          self.loadWithdrawals();
+        }, function (err) {
+          wx.hideLoading();
+          wx.showModal({ title: '发起失败', content: err || '请稍后重试', showCancel: false });
+          self.loadWithdrawals();
+        });
+      }
+    });
+  },
+
+  /** 主动查单兜底 */
+  syncWithdraw(e) {
+    const no = e.currentTarget.dataset.no;
+    const self = this;
+    callWithdraw(this, { action: 'syncWithdraw', withdrawalNo: no }, function (d) {
+      wx.showToast({ title: (d && d.message) || '已同步', icon: 'none' });
+      self.loadWithdrawals();
+    });
+  },
+
+  /** 撤销未确认收款的转账单 */
+  cancelTransfer(e) {
+    const no = e.currentTarget.dataset.no;
+    const self = this;
+    wx.showModal({
+      title: '撤销转账',
+      content: '确认撤销转账单 ' + no + '？撤销后资金退回商户账户，请随后点「查单同步」确认。',
+      success(res) {
+        if (!res.confirm) return;
+        callWithdraw(self, { action: 'cancelTransfer', withdrawalNo: no }, function (d) {
+          wx.showToast({ title: (d && d.message) || '已撤销', icon: 'none' });
+          self.loadWithdrawals();
+        });
+      }
+    });
   },
 
   loadPromoters() {

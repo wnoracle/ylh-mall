@@ -43,6 +43,44 @@
       <view class="stat-tip">待确认 = 订单已下单未对账；已确认 = 公司对账确认；已结算 = 佣金已发放</view>
     </view>
 
+    <view class="card wd-card">
+      <view class="wd-title">佣金提现</view>
+      <view class="wd-balance">
+        <view class="wd-available">￥{{wallet.availableText}}</view>
+        <view class="wd-available-label">可提现余额（微信零钱）</view>
+      </view>
+      <view class="wd-mini-row">
+        <view class="wd-mini"><text>待对账 ￥{{wallet.pendingText}}</text></view>
+        <view class="wd-mini"><text>累计已提 ￥{{wallet.withdrawnText}}</text></view>
+      </view>
+      <view class="wd-input-row">
+        <text class="wd-yen">￥</text>
+        <input class="wd-input" type="digit" placeholder="输入提现金额" value="{{withdrawAmountInput}}" bindinput="onWithdrawAmountInput" />
+        <button class="wd-btn" bindtap="doApplyWithdraw" loading="{{withdrawing}}">申请提现</button>
+      </view>
+      <view class="wd-tip">单笔 ￥{{wallet.minText}} ~ ￥{{wallet.maxText}}；管理员审核通过并发起转账后，需在微信内点「确认收款」到账。</view>
+    </view>
+
+    <view class="card list-card">
+      <view class="list-title">提现记录</view>
+      <view wx:if="{{!withdrawals.length}}" class="list-empty">暂无提现记录</view>
+      <view class="wd-row" wx:for="{{withdrawals}}" wx:key="withdrawalNo">
+        <view class="wd-row-main">
+          <view class="wd-row-top">
+            <text class="wd-row-amt">￥{{item.amountText}}</text>
+            <text class="wd-row-status ws-{{item.status}}">{{item.statusText}}</text>
+          </view>
+          <view class="wd-row-sub">{{item.timeText}} · {{item.withdrawalNo}}</view>
+          <view class="wd-row-reason" wx:if="{{item.failReason}}">{{item.failReason}}</view>
+          <view class="wd-row-ops">
+            <text class="wd-op primary" wx:if="{{item.canConfirm}}" bindtap="doConfirmReceive" data-no="{{item.withdrawalNo}}">确认收款</text>
+            <text class="wd-op" wx:if="{{item.canSync}}" bindtap="doSyncWithdraw" data-no="{{item.withdrawalNo}}">刷新状态</text>
+            <text class="wd-op" wx:if="{{item.canCancel}}" bindtap="doCancelWithdraw" data-no="{{item.withdrawalNo}}">取消申请</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <view class="card share-card">
       <button class="share-btn" open-type="share">分享商城赚佣金</button>
       <view class="share-tip">点右上角「···」也可转发给好友或分享到朋友圈</view>

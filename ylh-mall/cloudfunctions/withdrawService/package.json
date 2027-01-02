@@ -1,0 +1,9 @@
+{
+  "name": "withdrawService",
+  "version": "1.0.0",
+  "description": "钰洛禾商城达人/驿站佣金提现与微信商家转账服务",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
