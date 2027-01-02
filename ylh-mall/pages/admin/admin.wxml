@@ -33,13 +33,7 @@
     <view class="toolbar">
       <button class="tb-btn primary" bindtap="addProduct">+ 新增商品</button>
       <button class="tb-btn virtual" bindtap="addVirtualProduct">1分钱测试</button>
-      <button class="tb-btn" bindtap="goCouponAdmin">优惠券</button>
-      <button class="tb-btn" bindtap="goActivityAdmin">秒杀活动</button>
-      <button class="tb-btn" bindtap="goPromoterAdmin">推广管理</button>
-      <button class="tb-btn" bindtap="goStationAdmin">驿站管理</button>
-      <button class="tb-btn" bindtap="goCustomerAdmin">客户管理</button>
       <button class="tb-btn" bindtap="goOrderAdmin">订单发货</button>
-      <button class="tb-btn" bindtap="goMaterialAdmin">素材管理</button>
       <button class="tb-btn" bindtap="exportOrders">导出订单</button>
       <button class="tb-btn" bindtap="seedProducts">一键上架4款</button>
       <button class="tb-btn" bindtap="loadProducts">刷新</button>

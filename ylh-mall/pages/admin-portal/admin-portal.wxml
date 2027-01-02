@@ -39,9 +39,6 @@
       <view class="hub-item" data-url="/pages/admin-customer/admin-customer" bindtap="go">
         <view class="hi-icon a5">客</view><text>客户管理</text>
       </view>
-      <view class="hub-item" data-url="/pages/rankings/rankings" bindtap="go">
-        <view class="hi-icon a6">榜</view><text>排行榜</text>
-      </view>
     </view>
 
     <view class="hub-foot">

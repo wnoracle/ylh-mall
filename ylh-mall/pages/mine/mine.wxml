@@ -27,6 +27,15 @@
     </view>
   </view>
 
+  <view class="card admin-entry-card" bindtap="goAdmin">
+    <view class="ae-icon">管</view>
+    <view class="ae-body">
+      <view class="ae-title">管理后台</view>
+      <view class="ae-sub">商品上架/订单发货/数据导出 一站管理</view>
+    </view>
+    <view class="li-arrow">›</view>
+  </view>
+
   <view class="card list-card">
     <view class="list-item" bindtap="goAddress">
       <view class="li-icon a1">◎</view><text>收货地址</text><view class="li-arrow">›</view>
