@@ -1,4 +1,4 @@
-// Node 16 compat
+﻿// Node 16 compat
 require('./polyfill');
 
 /**
@@ -10,6 +10,13 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 const ADMIN_TOKEN = 'ylh-admin-2026';
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection('ylh_admin_sessions').where({ token: String(token), expiresAt: db.command.gt(new Date()) }).limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
 const COLL = { activity: 'ylh_activities', record: 'ylh_activity_records' };
 
 function ok(d) { return { success: true, data: d }; }
@@ -91,7 +98,7 @@ exports.main = async (event) => {
   }
 
   // 管理员
-  if (event.token !== ADMIN_TOKEN) return fail('管理员口令不正确');
+  if (!(await verifyAdminSession(event.token))) return fail('管理员未登录或登录已过期');
 
   if (action === 'save') {
     const a = event.activity || {};
@@ -133,3 +140,4 @@ exports.main = async (event) => {
 
   return fail('未知操作：' + action);
 };
+

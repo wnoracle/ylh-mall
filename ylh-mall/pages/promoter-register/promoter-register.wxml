@@ -1,0 +1,44 @@
+<view class="page reg-page">
+  <view class="reg-hero">
+    <view class="rh-title">加入钰洛禾推广联盟</view>
+    <view class="rh-sub">达人分享赚佣金 · 联盟店面自提引流</view>
+  </view>
+
+  <view class="reg-card">
+    <view class="reg-type-row">
+      <view class="rt-btn {{type === 'daren' ? 'on' : ''}}" data-type="daren" bindtap="onTypeChange">
+        <view class="rt-name">达人推广</view>
+        <view class="rt-desc">分享商品链接，好友下单赚佣金</view>
+      </view>
+      <view class="rt-btn {{type === 'station' ? 'on' : ''}}" data-type="station" bindtap="onTypeChange">
+        <view class="rt-name">联盟店面</view>
+        <view class="rt-desc">驿站自提点 + 引流商品 + 佣金</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="reg-card">
+    <view class="fld">
+      <text class="fld-label">{{type === 'station' ? '店面名称' : '达人名称'}}</text>
+      <input class="fld-input" placeholder="如 张三 / XX快递驿站" value="{{name}}" data-field="name" bindinput="onInput" maxlength="30" />
+    </view>
+    <view class="fld">
+      <text class="fld-label">联系手机号</text>
+      <input class="fld-input" type="number" placeholder="用于审核联系" value="{{phone}}" data-field="phone" bindinput="onInput" maxlength="11" />
+    </view>
+    <view class="fld" wx:if="{{type === 'station'}}">
+      <text class="fld-label">站点地址 *</text>
+      <input class="fld-input" placeholder="顾客自提的完整地址" value="{{stationAddress}}" data-field="stationAddress" bindinput="onInput" maxlength="100" />
+    </view>
+    <view class="fld" wx:if="{{type === 'station'}}">
+      <text class="fld-label">营业时间</text>
+      <input class="fld-input" placeholder="如 周一至周日 8:00-20:00" value="{{hours}}" data-field="hours" bindinput="onInput" maxlength="50" />
+    </view>
+  </view>
+
+  <view class="reg-tip">
+    提交后进入待审核状态，管理员审核通过后分配推广码并生效。审核通过前不影响其他功能。
+  </view>
+
+  <button class="reg-btn" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">提交申请</button>
+</view>

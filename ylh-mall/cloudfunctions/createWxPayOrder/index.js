@@ -26,7 +26,7 @@ const api = require('./apiv3.js');
 const APPID = 'wx129ac07bfa5665a6'; // 与商户号绑定的认证小程序
 const ORDER_PATH = '/v3/pay/transactions/jsapi';
 const FREE_SHIPPING = 9900; // 满99元包邮（分），与结算页规则一致
-const SHIPPING_FEE = 800;   // 不满包邮线收8元运费（分）
+const SHIPPING_FEE = 800;    // 不满包邮线收8元运费（分）
 
 /** 服务端验价：按 ylh_products 云端商品库重算订单金额，与客户端传入 totalFee 比对 */
 async function recomputeOrder(event) {
@@ -86,7 +86,7 @@ exports.main = async (event) => {
   if (recomputed.error) return { success: false, error: recomputed.error };
   const serverTotal = recomputed.total;
   if (Math.round(serverTotal) !== Math.round(Number(totalFee))) {
-    return { success: false, error: '订单金额校验失败（服务端 ¥' + (serverTotal / 100).toFixed(2) + ' ≠ 客户端 ¥' + (Number(totalFee) / 100).toFixed(2) + '），已拒绝下单' };
+    return { success: false, error: '订单金额校验失败（服务端 ￥' + (serverTotal / 100).toFixed(2) + ' ≠ 客户端 ￥' + (Number(totalFee) / 100).toFixed(2) + '），已拒绝下单' };
   }
   totalFee = serverTotal; // 以服务端重算值为准
 

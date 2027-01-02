@@ -233,6 +233,7 @@ Page({
     if (useWxPay) payload.status = 'unpaid';
 
     const order = store.orders.create(payload);
+    order.deliveryMode = payload.deliveryMode || 'express'; // 传给支付云函数做服务端验价
     store.cart.clearSelected();
     getApp().refreshCartBadge();
 

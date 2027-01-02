@@ -1,4 +1,4 @@
-// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+﻿// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
 require('./polyfill');
 
 /**
@@ -29,6 +29,13 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const APPID = 'wx129ac07bfa5665a6';
 const FALLBACK_MCH_ID = '1009867114';
 const ADMIN_TOKEN = 'ylh-admin-2026';
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection('ylh_admin_sessions').where({ token: String(token), expiresAt: db.command.gt(new Date()) }).limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
 
 function rfc3339Now() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace('Z', '+08:00');
@@ -73,8 +80,8 @@ async function getAccessToken() {
 exports.main = async (event) => {
   const e = event || {};
   // 发货信息录入属敏感运营操作，仅管理员可调用
-  if (String(e.token || '') !== ADMIN_TOKEN) {
-    return { success: false, error: '管理员口令不正确' };
+  if (!(await verifyAdminSession(e.token))) {
+    return { success: false, error: '管理员未登录或登录已过期' };
   }
   if (e.action === 'diagnose') {
     const out = { appid: APPID, mchid: process.env.WXPAY_MCH_ID || FALLBACK_MCH_ID };
@@ -226,3 +233,5 @@ exports.main = async (event) => {
 
   return { success: true, mode: mode, errcode: 0, orderNo: orderNo || '', transactionId: transactionId || '' };
 };
+
+

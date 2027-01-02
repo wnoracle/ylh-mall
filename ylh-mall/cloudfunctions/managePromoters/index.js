@@ -1,4 +1,4 @@
-// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+﻿// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
 require('./polyfill');
 
 /**
@@ -28,6 +28,13 @@ const COLL_COMMISSIONS = 'ylh_commissions';
 
 // 管理员口令：与 manageProducts 保持一致，改口令需两处同步并重新上传
 const ADMIN_TOKEN = 'ylh-admin-2026';
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection('ylh_admin_sessions').where({ token: String(token), expiresAt: db.command.gt(new Date()) }).limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
 
 const DEFAULT_RATE = 500;  // 万分比 5%
 const MAX_RATE = 2000;      // 单笔上限 20%
@@ -50,11 +57,43 @@ exports.main = async (event) => {
   const action = (event && event.action) || '';
 
   if (action === 'auth') {
-    return ok({ authed: event.token === ADMIN_TOKEN });
+    return ok({ authed: await verifyAdminSession(event.token) });
   }
 
-  if (event.token !== ADMIN_TOKEN) {
-    return fail('管理员口令不正确');
+  /* ---------- 公开：达人/联盟店面注册申请（无需口令，提交后待审核） ---------- */
+  if (action === 'registerPromoter') {
+    const p = event.promoter || {};
+    const type = p.type === 'station' ? 'station' : 'daren';
+    const name = String(p.name || '').trim();
+    if (!name) return fail('请填写名称');
+    if (name.length > 30) return fail('名称不超过30字');
+    const phone = String(p.phone || '').trim();
+    if (type === 'station') {
+      const addr = String(p.stationAddress || '').trim();
+      if (!addr) return fail('请填写站点地址');
+    }
+    // 防重复：同手机号+同类型只允许一份待审申请
+    const dup = await db.collection(COLL_PROMOTERS)
+      .where({ type: type, phone: phone || '', status: 'pending' }).get();
+    if ((dup.data || []).length > 0) return fail('该手机号已有待审核的同类申请，请等待审核结果');
+    const code = await genCode();
+    await db.collection(COLL_PROMOTERS).add({
+      data: {
+        code: code, type: type, name: name, phone: phone,
+        stationName: type === 'station' ? name : '',
+        stationAddress: type === 'station' ? String(p.stationAddress || '').trim() : '',
+        hours: String(p.hours || '').trim(),
+        commissionRate: DEFAULT_RATE,
+        status: 'pending',      // pending 待审核 → active 审核通过 → off 停用
+        createdAt: db.serverDate(),
+        updatedAt: db.serverDate()
+      }
+    });
+    return ok({ code: code, status: 'pending' });
+  }
+
+  if (!(await verifyAdminSession(event.token))) {
+    return fail('管理员未登录或登录已过期');
   }
 
   try {
@@ -183,6 +222,27 @@ exports.main = async (event) => {
       return ok(res.data || []);
     }
 
+    if (action === 'listPendingPromoters') {
+      const res = await db.collection(COLL_PROMOTERS)
+        .where({ status: 'pending' })
+        .orderBy('createdAt', 'desc').limit(50).get();
+      return ok(res.data || []);
+    }
+
+    if (action === 'approvePromoter') {
+      const code = String(event.code || '').trim().toUpperCase();
+      const status = event.status === 'off' ? 'off' : 'active';
+      if (!code) return fail('缺少推广码');
+      const res = await db.collection(COLL_PROMOTERS).where({ code: code }).get();
+      const old = (res.data || [])[0];
+      if (!old) return fail('推广码不存在');
+      if (old.status !== 'pending') return fail('该申请已处理（当前状态：' + old.status + '）');
+      await db.collection(COLL_PROMOTERS).doc(old._id).update({
+        data: { status: status, updatedAt: db.serverDate() }
+      });
+      return ok({ code: code, status: status });
+    }
+
     if (action === 'saveStationDrain') {
       // 驿站引流商品：为指定驿站保存引流商品 id 列表（后台配置）
       const code = String(event.code || '').trim().toUpperCase();
@@ -204,3 +264,5 @@ exports.main = async (event) => {
     return fail('处理失败：' + ((e && (e.errMsg || e.message)) || e));
   }
 };
+
+

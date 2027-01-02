@@ -44,66 +44,45 @@ Page({
   onLoad() {
     const token = wx.getStorageSync(TOKEN_KEY);
     if (token) {
-      this.setData({ authed: true });
-      this.loadProducts();
-      this.loadTodos();
-      // 首次进入显示新手引导
-      const guideKey = 'ylh_admin_guide_shown';
-      if (!wx.getStorageSync(guideKey)) {
-        this.setData({ showGuide: true });
-        wx.setStorageSync(guideKey, true);
-      }
+      // 校验会话 token 有效性；无效则跳回管理门户
+      const self = this;
+      wx.cloud.callFunction({
+        name: 'manageProducts',
+        data: { action: 'auth', token: token },
+        success(res) {
+          const r = res && res.result;
+          if (r && r.success && r.data && r.data.authed) {
+            self.setData({ authed: true });
+            self.loadProducts();
+            self.loadTodos();
+            const guideKey = 'ylh_admin_guide_shown';
+            if (!wx.getStorageSync(guideKey)) {
+              self.setData({ showGuide: true });
+              wx.setStorageSync(guideKey, true);
+            }
+          } else {
+            wx.removeStorageSync(TOKEN_KEY);
+            wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
+          }
+        },
+        fail() { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); }
+      });
+    } else {
+      wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
     }
   },
 
-  // ---------- 口令验证 ----------
-  onTokenInput(e) {
-    this.setData({ tokenInput: e.detail.value });
-  },
-
+  // 口令登录已废弃：统一从管理门户进入（手机号/微信登录）
   doAuth() {
-    const token = (this.data.tokenInput || '').trim();
-    if (!token) {
-      wx.showToast({ title: '请输入管理口令', icon: 'none' });
-      return;
-    }
-    const self = this;
-    wx.showLoading({ title: '验证中' });
-    wx.cloud.callFunction({
-      name: 'manageProducts',
-      data: { action: 'auth', token: token },
-      success: function (res) {
-        wx.hideLoading();
-        const r = res && res.result;
-        if (r && r.success && r.data && r.data.authed) {
-          try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
-          self.setData({ authed: true, tokenInput: '' });
-          self.loadProducts();
-          self.loadTodos();
-        } else {
-          wx.showToast({ title: '口令不正确', icon: 'none' });
-        }
-      },
-      fail: function () {
-        wx.hideLoading();
-        wx.showToast({ title: '云函数未部署或网络异常', icon: 'none' });
-      }
-    });
+    wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
   },
 
   changeToken() {
-    const self = this;
     wx.showModal({
-      title: '管理口令',
-      content: '当前口令已保存，输入新口令可替换（需与云函数一致）',
-      editable: true,
-      placeholderText: '输入新的管理口令',
-      success(res) {
-        if (res.confirm && res.content && res.content.trim()) {
-          try { wx.setStorageSync(TOKEN_KEY, res.content.trim()); } catch (e) {}
-          wx.showToast({ title: '已更新本地口令', icon: 'success' });
-        }
-      }
+      title: '管理入口',
+      content: '管理登录已改为「管理门户」页的手机号/微信登录。本页请从管理门户进入。',
+      showCancel: false,
+      confirmText: '知道了'
     });
   },
 

@@ -39,14 +39,37 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 const ADMIN_TOKEN = 'ylh-admin-2026';
+const ADMIN_PHONE = '15573277327'; // 管理员手机号（手机号登录用，可改）
+const SESSION_DAYS = 7;             // 登录态有效期
 
 const COLL = {
   customer: 'ylh_customers',
   task: 'ylh_tasks',
   order: 'ylh_orders',
   product: 'ylh_products',
-  commission: 'ylh_commissions'
+  commission: 'ylh_commissions',
+  session: 'ylh_admin_sessions',
+  openid: 'ylh_admin_openids'
 };
+
+/** 校验管理员会话 token（登录后下发，存在 ylh_admin_sessions） */
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection(COLL.session)
+      .where({ token: String(token), expiresAt: db.command.gt(new Date()) })
+      .limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
+
+/** 生成随机会话 token */
+function genSessionToken() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  for (let i = 0; i < 24; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+  return s;
+}
 
 const RULES = {
   lowStock: Number(process.env.LOW_STOCK_THRESHOLD || 10),
@@ -424,13 +447,46 @@ async function generatePlan() {
 exports.main = async (event) => {
   const action = (event && event.action) || 'stats';
 
-  if (action === 'auth') {
-    return ok({ authed: event.token === ADMIN_TOKEN });
+  /* ---------- 管理员登录（手机号 或 微信 openid） ---------- */
+  if (action === 'adminLogin') {
+    const wxContext = cloud.getWXContext();
+    const openid = wxContext.OPENID || '';
+    const phone = String(event.phone || '').trim();
+    let authed = false;
+    let via = '';
+    if (phone) {
+      if (phone === ADMIN_PHONE) { authed = true; via = 'phone'; }
+    } else if (openid) {
+      // 微信登录：openid 需已在 ylh_admin_openids 白名单（首次用手机号登录会自动登记）
+      try {
+        const o = await db.collection(COLL.openid).where({ openid: openid }).limit(1).get();
+        if ((o.data || []).length > 0) { authed = true; via = 'wechat'; }
+      } catch (e) { authed = false; }
+    }
+    if (!authed) return fail('登录失败：手机号不正确，或微信未登记为管理员');
+    // 手机号登录时自动登记 openid，便于之后用微信直接登录
+    if (via === 'phone' && openid) {
+      try {
+        const exist = await db.collection(COLL.openid).where({ openid: openid }).limit(1).get();
+        if (!(exist.data || []).length) {
+          await db.collection(COLL.openid).add({ data: { openid: openid, phone: phone, createdAt: db.serverDate() } });
+        }
+      } catch (e) {}
+    }
+    const token = genSessionToken();
+    await db.collection(COLL.session).add({
+      data: { token: token, openid: openid, phone: phone, via: via, expiresAt: new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000), createdAt: db.serverDate() }
+    });
+    return ok({ token: token, via: via });
   }
 
-  // 客户与经营数据敏感，全部要求口令
-  if (event.token !== ADMIN_TOKEN) {
-    return fail('管理员口令不正确');
+  if (action === 'auth') {
+    return ok({ authed: await verifyAdminSession(event.token) });
+  }
+
+  // 客户与经营数据敏感，全部要求有效会话
+  if (!(await verifyAdminSession(event.token))) {
+    return fail('管理员未登录或登录已过期');
   }
 
   try {

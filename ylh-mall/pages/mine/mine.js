@@ -125,39 +125,6 @@ Page({
     wx.navigateTo({ url: '/pages/about/about' });
   },
 
-  goAdmin() {
-    wx.navigateTo({ url: '/pages/admin/admin' });
-  },
-
-  // 隐蔽入口：长按「品牌故事」5 秒进入商品管理后台（需口令）
-  // 用定时器自定义时长，短按仍正常进入品牌故事页。
-  onSecretTouchStart() {
-    this._secretFired = false;
-    if (this._secretTimer) clearTimeout(this._secretTimer);
-    const self = this;
-    this._secretTimer = setTimeout(function () {
-      self._secretTimer = null;
-      self._secretFired = true;
-      wx.vibrateShort && wx.vibrateShort({ type: 'medium' });
-      wx.navigateTo({ url: '/pages/admin/admin' });
-    }, SECRET_HOLD_MS);
-  },
-
-  onSecretTouchEnd() {
-    if (this._secretTimer) {
-      clearTimeout(this._secretTimer);
-      this._secretTimer = null;
-    }
-  },
-
-  onSecretTouchMove() {
-    // 手指明显滑动则取消长按，避免滚动列表时误入后台
-    if (this._secretTimer) {
-      clearTimeout(this._secretTimer);
-      this._secretTimer = null;
-    }
-  },
-
   callPhone() {
     wx.makePhoneCall({ phoneNumber: '15573277327' });
   }

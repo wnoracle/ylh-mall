@@ -15,9 +15,7 @@ const crypto = require('crypto');
 
 // 商户 API 证书序列号（非机密，随请求签名公开；环境变量未配置时的兑底值，2026-12-19 从证书核验）
 const FALLBACK_SERIAL_NO = '2DC49E047E796AA2EDF0C387E772D8F9B3279CFF';
-// 商户号非机密（前端配置亦有记录），作为环境变量缺失时的兜底，避免漏配导致下单失败
-const FALLBACK_MCH_ID = '1009867114';
-// 支付回调地址兜底：HTTP 网关路由已开通（2026-12-25 实测可达）
+// 支付回调地址兑底：HTTP 网关路由已开通（2026-12-25 实测可达）
 const FALLBACK_NOTIFY_URL = 'https://wnoracle-d4gpnz6jw73489cae-1549356956.ap-shanghai.app.tcloudbase.com/payCallback';
 
 

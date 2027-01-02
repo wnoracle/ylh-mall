@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    钰洛禾商城 H5 · 应用主逻辑
    路由 / UI 浮层 / 页面渲染 / 事件委托
    ============================================================ */
@@ -710,7 +710,7 @@
       var items = raw.map(function (i) {
         return '<div class="cart-item"><span class="ci-check ' + (i.selected ? 'checked' : '') + '" data-action="cartToggle" data-key="' + i.key + '">✓</span>' +
           '<div class="ci-thumb tone-' + i.tone + '"><div class="ci-line"></div><div class="ci-line"></div><div class="ci-line"></div></div>' +
-          '<div class="ci-body"><div class="ci-name">' + esc(i.name) + '</div><div class="ci-spec">' + i.spec + '</div>' +
+          '<div class="ci-body"><div class="ci-name">' + esc(i.name) + '</div><div class="ci-spec">' + esc(i.spec) + '</div>' +
           '<div class="ci-bottom"><span class="ci-price">￥' + fp(i.price) + '</span><div class="qty-ctrl">' +
           '<div class="qty-btn" data-action="cartQty" data-key="' + i.key + '" data-value="dec">−</div>' +
           '<span class="qty-num">' + i.qty + '</span>' +
@@ -754,7 +754,7 @@
       var freight = pickup ? 0 : (goods >= 9900 ? 0 : (items.length ? 800 : 0));
       var addrHtml = pickup ? '' : (addr
         ? '<div class="addr-card" data-action="chooseAddress"><span class="addr-icon">◎</span><div class="addr-body">' +
-          '<div class="addr-top"><span class="addr-name">' + esc(addr.name) + '</span><span class="addr-phone">' + addr.phone + '</span>' +
+          '<div class="addr-top"><span class="addr-name">' + esc(addr.name) + '</span><span class="addr-phone">' + esc(addr.phone) + '</span>' +
           (addr.isDefault ? '<span class="addr-default">默认</span>' : '') + '</div>' +
           '<div class="addr-detail">' + esc(addr.region) + ' ' + esc(addr.detail) + '</div></div><span class="addr-arrow">›</span></div>'
         : '<div class="addr-card addr-empty" data-action="chooseAddress"><span class="addr-icon">◎</span>' +
@@ -771,7 +771,7 @@
       }
       var rows = items.map(function (i) {
         return '<div class="oc-item"><div class="oc-thumb tone-' + i.tone + '"><div class="oc-line"></div><div class="oc-line"></div><div class="oc-line"></div></div>' +
-          '<div class="oc-info"><div class="oc-name">' + esc(i.name) + '</div><div class="oc-spec">' + i.spec + '</div></div>' +
+          '<div class="oc-info"><div class="oc-name">' + esc(i.name) + '</div><div class="oc-spec">' + esc(i.spec) + '</div></div>' +
           '<div class="oc-right"><div class="oc-price">￥' + fp(i.price) + '</div><div class="oc-qty">×' + i.qty + '</div></div></div>';
       }).join('');
       var payNote = PAY.isConfigured()
@@ -813,7 +813,7 @@
       var rows = list.map(function (a) {
         return '<div class="addr-item" data-action="' + (params.from === 'checkout' ? 'selectAddr' : 'editAddr') + '" data-id="' + a.id + '">' +
           '<div class="ai-body"><div class="ai-top"><span class="ai-name">' + esc(a.name) + '</span>' +
-          '<span class="ai-phone">' + a.phone + '</span>' + (a.isDefault ? '<span class="ai-default">默认</span>' : '') + '</div>' +
+          '<span class="ai-phone">' + esc(a.phone) + '</span>' + (a.isDefault ? '<span class="ai-default">默认</span>' : '') + '</div>' +
           '<div class="ai-detail">' + esc(a.region) + ' ' + esc(a.detail) + '</div></div>' +
           '<span class="ai-edit" data-action="editAddr" data-id="' + a.id + '">编辑</span></div>';
       }).join('');
@@ -859,7 +859,7 @@
       var cards = list.map(function (o) {
         var goods = o.items.map(function (g) {
           return '<div class="oc-item"><div class="oc-thumb tone-' + g.tone + '"><div class="oc-line"></div><div class="oc-line"></div><div class="oc-line"></div></div>' +
-            '<div class="oc-info"><div class="oc-name">' + esc(g.name) + '</div><div class="oc-spec">' + g.spec + '</div></div>' +
+            '<div class="oc-info"><div class="oc-name">' + esc(g.name) + '</div><div class="oc-spec">' + esc(g.spec) + '</div></div>' +
             '<div class="oc-right"><div class="oc-price">￥' + fp(g.price) + '</div><div class="oc-qty">×' + g.qty + '</div></div></div>';
         }).join('');
         return '<div class="order-card"><div class="oc-hd"><span class="oc-no">订单号 ' + o.orderNo + '</span>' +
@@ -885,7 +885,7 @@
       var goodsTotal = o.items.reduce(function (s, g) { return s + g.price * g.qty; }, 0);
       var goods = o.items.map(function (g) {
         return '<div class="odg-item"><div class="odg-thumb tone-' + g.tone + '"><div class="odg-line"></div><div class="odg-line"></div><div class="odg-line"></div></div>' +
-          '<div class="odg-info"><div class="odg-name">' + esc(g.name) + '</div><div class="odg-spec">' + g.spec + '</div></div>' +
+          '<div class="odg-info"><div class="odg-name">' + esc(g.name) + '</div><div class="odg-spec">' + esc(g.spec) + '</div></div>' +
           '<div class="odg-right"><div class="odg-price">￥' + fp(g.price) + '</div><div class="odg-qty">×' + g.qty + '</div></div></div>';
       }).join('');
       var a = o.address || {};
@@ -909,7 +909,7 @@
         '<div class="ods-icon">' + st.ico + '</div><div class="ods-title">' + st.text + '</div><div class="ods-sub">' + st.sub + '</div></div>' +
         qrBlock +
         (o.address ? '<div class="card od-addr"><span class="oda-icon">◎</span><div class="oda-body">' +
-          '<div class="oda-top"><span>' + esc(a.name) + '</span><span>' + a.phone + '</span></div>' +
+          '<div class="oda-top"><span>' + esc(a.name) + '</span><span>' + esc(a.phone) + '</span></div>' +
           '<div class="oda-detail">' + esc(a.region) + ' ' + esc(a.detail) + '</div></div></div>' : '') +
         '<div class="card od-goods"><div class="odg-shop"><span class="odg-mark">禾</span><span>钰洛禾农业园</span></div>' + goods +
         '<div class="divider"></div><div class="odg-row"><span>商品金额</span><span>￥' + fp(goodsTotal) + '</span></div>' +
@@ -1290,3 +1290,4 @@
   init();
 
 })(window);
+

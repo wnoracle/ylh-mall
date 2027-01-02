@@ -33,6 +33,7 @@ Page({
     filter: '',
     promoterType: '',     // 佣金筛选类型：daren / station / ''
     promoters: [],
+    pending: [],
     commissions: [],
     editing: false,
     saving: false,
@@ -43,32 +44,24 @@ Page({
 
   onLoad() {
     const token = wx.getStorageSync(TOKEN_KEY);
-    if (token) {
-      this.setData({ authed: true });
-      this.loadAll();
-    }
-  },
-
-  onTokenInput(e) { this.setData({ tokenInput: e.detail.value }); },
-
-  doAuth() {
-    const token = (this.data.tokenInput || '').trim();
-    if (!token) { wx.showToast({ title: '请输入管理口令', icon: 'none' }); return; }
+    if (!token) { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); return; }
     const self = this;
-    wx.showLoading({ title: '验证中' });
     call(this, { action: 'auth', token: token }, function (data) {
-      wx.hideLoading();
       if (data && data.authed) {
-        try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
-        self.setData({ authed: true, tokenInput: '' });
+        self.setData({ authed: true });
         self.loadAll();
       } else {
-        wx.showToast({ title: '口令不正确', icon: 'none' });
+        wx.removeStorageSync(TOKEN_KEY);
+        wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
       }
     }, function () {
-      wx.hideLoading();
-      wx.showToast({ title: '云函数未部署或网络异常', icon: 'none' });
+      wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
     });
+  },
+
+  // 口令登录已废弃：统一从管理门户进入
+  doAuth() {
+    wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
   },
 
   logout() {
@@ -100,6 +93,7 @@ Page({
 
   loadAll() {
     if (this.data.tab === 'promoters') this.loadPromoters();
+    else if (this.data.tab === 'pending') this.loadPending();
     else this.loadCommissions();
   },
 
@@ -107,6 +101,51 @@ Page({
     const self = this;
     call(this, { action: 'listPromoters' }, function (data) {
       self.setData({ promoters: data || [] });
+    });
+  },
+
+  loadPending() {
+    const self = this;
+    call(this, { action: 'listPendingPromoters' }, function (data) {
+      const list = (data || []).map(function (p) {
+        return Object.assign({}, p, {
+          typeText: p.type === 'station' ? '联盟店面' : '达人',
+          statusText: '待审核'
+        });
+      });
+      self.setData({ pending: list });
+    });
+  },
+
+  approvePromoter(e) {
+    const code = e.currentTarget.dataset.code;
+    const self = this;
+    wx.showModal({
+      title: '审核通过',
+      content: '确认通过该申请？通过后推广码 ' + code + ' 生效，对方即可绑定赚佣金。',
+      success(res) {
+        if (!res.confirm) return;
+        call(self, { action: 'approvePromoter', code: code, status: 'active' }, function () {
+          wx.showToast({ title: '已通过', icon: 'success' });
+          self.loadPending();
+        });
+      }
+    });
+  },
+
+  rejectPromoter(e) {
+    const code = e.currentTarget.dataset.code;
+    const self = this;
+    wx.showModal({
+      title: '拒绝申请',
+      content: '确认拒绝该申请？拒绝后推广码 ' + code + ' 不会生效。',
+      success(res) {
+        if (!res.confirm) return;
+        call(self, { action: 'approvePromoter', code: code, status: 'off' }, function () {
+          wx.showToast({ title: '已拒绝', icon: 'success' });
+          self.loadPending();
+        });
+      }
     });
   },
 

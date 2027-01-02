@@ -1,4 +1,4 @@
-// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
+﻿// Node 16 compat: expose Web Streams globals before loading the cloudbase SDK
 require('./polyfill');
 
 /**
@@ -25,6 +25,13 @@ const COLL = 'ylh_products';
 
 // 管理员口令：在小程序管理页输入。要改口令，改这一行后重新上传云函数。
 const ADMIN_TOKEN = 'ylh-admin-2026';
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection('ylh_admin_sessions').where({ token: String(token), expiresAt: db.command.gt(new Date()) }).limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
 
 // 初始商品种子（与 utils/data.js 的 PRODUCTS 一致，仅保留后台可编辑字段）
 const SEED_PRODUCTS = [
@@ -103,12 +110,12 @@ exports.main = async (event) => {
   }
 
   if (action === 'auth') {
-    return ok({ authed: event.token === ADMIN_TOKEN });
+    return ok({ authed: await verifyAdminSession(event.token) });
   }
 
   // 写操作需要口令
-  if (event.token !== ADMIN_TOKEN) {
-    return fail('管理员口令不正确');
+  if (!(await verifyAdminSession(event.token))) {
+    return fail('管理员未登录或登录已过期');
   }
 
   try {
@@ -184,3 +191,5 @@ exports.main = async (event) => {
     return fail('操作失败：' + ((e && e.errMsg) || (e && e.message) || String(e)));
   }
 };
+
+

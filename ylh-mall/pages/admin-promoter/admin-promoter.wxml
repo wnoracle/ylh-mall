@@ -13,6 +13,7 @@
   <block wx:else>
     <view class="ap-tabs">
       <view class="ap-tab {{tab === 'promoters' ? 'active' : ''}}" bindtap="setTab" data-tab="promoters">推广码档案</view>
+      <view class="ap-tab {{tab === 'pending' ? 'active' : ''}}" bindtap="setTab" data-tab="pending">待审核</view>
       <view class="ap-tab {{tab === 'commissions' ? 'active' : ''}}" bindtap="setTab" data-tab="commissions">佣金对账</view>
       <view class="ap-refresh" bindtap="logout">退出</view>
     </view>
@@ -40,6 +41,27 @@
         </view>
       </view>
       <view wx:if="{{!promoters.length}}" class="ap-empty">暂无推广码，点上方「新增推广码」录入达人或驿站</view>
+    </block>
+
+    <!-- 待审核申请 -->
+    <block wx:if="{{tab === 'pending'}}">
+      <view wx:if="{{pending.length === 0}}" class="ap-empty">暂无待审核申请</view>
+      <view class="ap-card" wx:for="{{pending}}" wx:key="code">
+        <view class="apc-main">
+          <view class="apc-line1">
+            <text class="apc-code">{{item.code}}</text>
+            <text class="apc-type">{{item.typeText}}</text>
+            <text class="apc-status pending">待审核</text>
+          </view>
+          <view class="apc-name">{{item.name}}</view>
+          <view class="apc-meta">{{item.phone}} · {{item.type === 'station' ? (item.stationAddress || '无地址') : '达人'}}</view>
+          <view class="apc-meta" wx:if="{{item.hours}}">营业时间：{{item.hours}}</view>
+        </view>
+        <view class="apc-actions">
+          <view class="apc-btn primary" data-code="{{item.code}}" bindtap="approvePromoter">通过</view>
+          <view class="apc-btn warn" data-code="{{item.code}}" bindtap="rejectPromoter">拒绝</view>
+        </view>
+      </view>
     </block>
 
     <!-- 佣金对账 -->

@@ -74,8 +74,14 @@ Page({
     const goods = o.items.reduce(function (s, g) { return s + g.price * g.qty; }, 0);
     // 虚拟补差订单：支付完成后显示「已支付 / 无需发货」，其余沿用通用文案
     const isVirtualDone = o.virtual === true && (o.status === 'done' || o.status === 'pending');
-    const statusText = isVirtualDone ? '已支付' : st.text;
-    const statusSub = isVirtualDone ? '虚拟商品已到账，无需发货' : st.sub;
+    // 实物订单已上传发货信息：显示「已发货 + 物流单号」
+    const isShipped = !o.virtual && o.shippingUploaded && (o.status === 'pending' || o.status === 'paid');
+    let statusText = isVirtualDone ? '已支付' : st.text;
+    let statusSub = isVirtualDone ? '虚拟商品已到账，无需发货' : st.sub;
+    if (isShipped) {
+      statusText = '已发货';
+      statusSub = (o.expressCompanyName ? '物流：' + o.expressCompanyName + ' ' : '物流单号：') + (o.trackingNo || '待更新，请耐心等待');
+    }
     this.setData({
       order: Object.assign({}, o, {
         statusText: statusText,

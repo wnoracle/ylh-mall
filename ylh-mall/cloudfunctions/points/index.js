@@ -1,4 +1,4 @@
-// Node 16 compat
+﻿// Node 16 compat
 require('./polyfill');
 
 /**
@@ -11,6 +11,13 @@ const db = cloud.database();
 
 const COLL = { points: 'ylh_points', order: 'ylh_orders', coupon: 'ylh_user_coupons' };
 const ADMIN_TOKEN = 'ylh-admin-2026';
+async function verifyAdminSession(token) {
+  if (!token) return false;
+  try {
+    const s = await db.collection('ylh_admin_sessions').where({ token: String(token), expiresAt: db.command.gt(new Date()) }).limit(1).get();
+    return (s.data || []).length > 0;
+  } catch (e) { return false; }
+}
 
 function ok(d) { return { success: true, data: d }; }
 function fail(m) { return { success: false, error: m }; }
@@ -97,7 +104,7 @@ exports.main = async (event) => {
 
   // 管理员：积分总览
   if (action === 'adminStats') {
-    if (event.token !== ADMIN_TOKEN) return fail('口令不正确');
+    if (!(await verifyAdminSession(event.token))) return fail('管理员未登录或登录已过期');
     const list = await fetchAll(COLL.points, 1000);
     const userMap = {};
     for (let i = 0; i < list.length; i++) {
@@ -113,3 +120,4 @@ exports.main = async (event) => {
 
   return fail('未知操作：' + action);
 };
+

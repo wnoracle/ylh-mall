@@ -41,12 +41,8 @@ function pay(order) {
         totalFee: order.total,
         body: CONFIG.bodyPrefix,
         attach: order.id || '',
-        // 云端验价需要商品明细（id/qty）、配送方式与优惠券抵扣，缺一会被拒单
-        items: (order.items || []).map(function (i) {
-          return { id: i.id || i.productId || '', qty: i.qty || 1 };
-        }),
-        deliveryMode: order.deliveryMode || 'express',
-        couponDiscount: order.couponDiscount || 0
+        items: order.items || [],
+        deliveryMode: order.deliveryMode || 'express'
       },
       success: function (res) {
         const r = res && res.result ? res.result : {};

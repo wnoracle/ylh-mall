@@ -1,0 +1,52 @@
+<view class="portal-page">
+
+  <!-- 登录 -->
+  <view wx:if="{{!logged}}" class="login-box">
+    <view class="login-hero">
+      <view class="lh-title">钰洛禾 · 管理门户</view>
+      <view class="lh-sub">管理员手机号 或 微信登录</view>
+    </view>
+    <view class="login-card">
+      <view class="lc-label">管理员手机号</view>
+      <input class="lc-input" type="number" placeholder="请输入管理员手机号" value="{{phoneInput}}" bindinput="onPhoneInput" maxlength="11" />
+      <button class="lc-btn" bindtap="loginByPhone" loading="{{logging}}" disabled="{{logging}}">手机号登录</button>
+      <view class="lc-divider">或</view>
+      <button class="lc-btn wechat" bindtap="loginByWechat" loading="{{logging}}" disabled="{{logging}}">微信一键登录</button>
+      <view class="lc-tip">首次登录请用管理员手机号，之后可用微信直接登录。</view>
+    </view>
+  </view>
+
+  <!-- 管理入口 -->
+  <view wx:else class="hub">
+    <view class="hub-head">
+      <view class="hh-title">管理门户</view>
+      <view class="hh-via">登录方式：{{via}}</view>
+    </view>
+
+    <view class="hub-grid">
+      <view class="hub-item" data-url="/pages/admin/admin" bindtap="go">
+        <view class="hi-icon a1">商</view><text>商品管理</text>
+      </view>
+      <view class="hub-item" data-url="/pages/admin-promoter/admin-promoter" bindtap="go">
+        <view class="hi-icon a2">推</view><text>达人 / 联盟店面</text>
+      </view>
+      <view class="hub-item" data-url="/pages/admin-station/admin-station" bindtap="go">
+        <view class="hi-icon a3">驿</view><text>驿站管理</text>
+      </view>
+      <view class="hub-item" data-url="/pages/admin-orders/admin-orders" bindtap="go">
+        <view class="hi-icon a4">单</view><text>订单发货</text>
+      </view>
+      <view class="hub-item" data-url="/pages/admin-customer/admin-customer" bindtap="go">
+        <view class="hi-icon a5">客</view><text>客户管理</text>
+      </view>
+      <view class="hub-item" data-url="/pages/rankings/rankings" bindtap="go">
+        <view class="hi-icon a6">榜</view><text>排行榜</text>
+      </view>
+    </view>
+
+    <view class="hub-foot">
+      <view class="hf-btn" bindtap="logout">退出登录</view>
+    </view>
+  </view>
+
+</view>

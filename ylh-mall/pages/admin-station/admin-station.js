@@ -24,27 +24,27 @@ Page({
 
   onLoad() {
     const token = wx.getStorageSync(TOKEN_KEY);
-    if (token) { this.setData({ authed: true }); this.loadStations(); }
-  },
-
-  onTokenInput(e) { this.setData({ tokenInput: e.detail.value }); },
-
-  doAuth() {
-    const token = (this.data.tokenInput || '').trim();
-    if (!token) { wx.showToast({ title: '请输入口令', icon: 'none' }); return; }
+    if (!token) { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); return; }
     const self = this;
     wx.cloud.callFunction({
       name: 'managePromoters', data: { action: 'auth', token: token },
       success(res) {
         const r = res && res.result;
         if (r && r.success && r.data && r.data.authed) {
-          try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
-          self.setData({ authed: true, tokenInput: '' });
+          self.setData({ authed: true });
           self.loadStations();
-        } else { wx.showToast({ title: '口令不正确', icon: 'none' }); }
+        } else {
+          wx.removeStorageSync(TOKEN_KEY);
+          wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
+        }
       },
-      fail() { wx.showToast({ title: '网络异常', icon: 'none' }); }
+      fail() { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); }
     });
+  },
+
+  // 口令登录已废弃：统一从管理门户进入
+  doAuth() {
+    wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
   },
 
   loadStations() {

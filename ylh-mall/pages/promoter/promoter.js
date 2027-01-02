@@ -141,6 +141,10 @@ Page({
     wx.navigateTo({ url: '/pages/promoter-screen/promoter-screen?code=' + code });
   },
 
+  goRegister() {
+    wx.navigateTo({ url: '/pages/promoter-register/promoter-register' });
+  },
+
   /** 带码分享商城首页 */
   onShareAppMessage() {
     return {

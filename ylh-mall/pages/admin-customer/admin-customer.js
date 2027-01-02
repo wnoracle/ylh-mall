@@ -45,10 +45,23 @@ Page({
 
   onLoad() {
     const token = wx.getStorageSync(TOKEN_KEY) || '';
-    if (token) {
-      this.setData({ authed: true, token: token });
-      this.bootstrap();
-    }
+    if (!token) { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); return; }
+    const self = this;
+    wx.cloud.callFunction({
+      name: 'workbench',
+      data: { action: 'auth', token: token },
+      success(res) {
+        const r = res && res.result;
+        if (r && r.success && r.data && r.data.authed) {
+          self.setData({ authed: true, token: token });
+          self.bootstrap();
+        } else {
+          wx.removeStorageSync(TOKEN_KEY);
+          wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
+        }
+      },
+      fail() { wx.redirectTo({ url: '/pages/admin-portal/admin-portal' }); }
+    });
   },
 
   onPullDownRefresh() {
@@ -57,38 +70,9 @@ Page({
     this.load(1, function () { wx.stopPullDownRefresh(); });
   },
 
-  // ---------- 口令 ----------
-  onTokenInput(e) {
-    this.setData({ tokenInput: e.detail.value });
-  },
-
+  // 口令登录已废弃：统一从管理门户进入
   doAuth() {
-    const token = (this.data.tokenInput || '').trim();
-    if (!token) {
-      wx.showToast({ title: '请输入管理口令', icon: 'none' });
-      return;
-    }
-    const self = this;
-    wx.showLoading({ title: '验证中' });
-    wx.cloud.callFunction({
-      name: 'workbench',
-      data: { action: 'auth', token: token },
-      success(res) {
-        wx.hideLoading();
-        const r = res && res.result;
-        if (r && r.success && r.data && r.data.authed) {
-          try { wx.setStorageSync(TOKEN_KEY, token); } catch (e) {}
-          self.setData({ authed: true, token: token, tokenInput: '' });
-          self.bootstrap();
-        } else {
-          wx.showToast({ title: '口令不正确', icon: 'none' });
-        }
-      },
-      fail() {
-        wx.hideLoading();
-        wx.showToast({ title: '云函数未部署或网络异常', icon: 'none' });
-      }
-    });
+    wx.redirectTo({ url: '/pages/admin-portal/admin-portal' });
   },
 
   // ---------- 数据 ----------

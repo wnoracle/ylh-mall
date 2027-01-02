@@ -1,0 +1,33 @@
+.portal-page { min-height: 100vh; background: #F7F3EA; }
+
+.login-box { padding: 80rpx 48rpx 0; }
+.login-hero { text-align: center; margin-bottom: 48rpx; }
+.lh-title { font-size: 42rpx; font-weight: 700; color: #2E2A26; }
+.lh-sub { font-size: 26rpx; color: #9A948A; margin-top: 12rpx; }
+
+.login-card { background: #fff; border-radius: 20rpx; padding: 40rpx 36rpx; border: 1rpx solid #EFE9DD; }
+.lc-label { font-size: 28rpx; color: #5C564C; margin-bottom: 14rpx; }
+.lc-input { width: 100%; height: 92rpx; border: 1rpx solid #E8E2D6; border-radius: 12rpx; padding: 0 28rpx; font-size: 30rpx; box-sizing: border-box; margin-bottom: 28rpx; }
+.lc-btn { width: 100%; height: 92rpx; line-height: 92rpx; background: #8C2F22; color: #fff; font-size: 32rpx; border-radius: 12rpx; margin-bottom: 20rpx; }
+.lc-btn.wechat { background: #07C160; }
+.lc-divider { text-align: center; font-size: 24rpx; color: #B7B1A7; margin: 8rpx 0 20rpx; }
+.lc-tip { font-size: 22rpx; color: #9A948A; line-height: 1.6; margin-top: 8rpx; }
+
+.hub { padding: 40rpx 32rpx; }
+.hub-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 32rpx; }
+.hh-title { font-size: 36rpx; font-weight: 700; color: #2E2A26; }
+.hh-via { font-size: 22rpx; color: #9A948A; }
+
+.hub-grid { display: flex; flex-wrap: wrap; gap: 20rpx; }
+.hub-item { width: calc(50% - 10rpx); background: #fff; border-radius: 16rpx; padding: 36rpx 0; text-align: center; border: 1rpx solid #EFE9DD; box-sizing: border-box; }
+.hi-icon { width: 80rpx; height: 80rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 34rpx; font-weight: 700; margin: 0 auto 16rpx; }
+.hi-icon.a1 { background: #F7E9E6; color: #8C2F22; }
+.hi-icon.a2 { background: #EAF3E6; color: #4A7A45; }
+.hi-icon.a3 { background: #F3EAD3; color: #B68A3E; }
+.hi-icon.a4 { background: #E8F0FB; color: #3A6EA5; }
+.hi-icon.a5 { background: #FBE9EE; color: #B54A6A; }
+.hi-icon.a6 { background: #EFEAF6; color: #7A5AA5; }
+.hub-item text { font-size: 28rpx; color: #3A322A; }
+
+.hub-foot { margin-top: 48rpx; text-align: center; }
+.hf-btn { display: inline-block; font-size: 26rpx; color: #9A948A; padding: 16rpx 48rpx; border: 1rpx solid #E0D9CB; border-radius: 40rpx; }

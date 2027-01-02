@@ -396,6 +396,27 @@ exports.main = async (event) => {
       });
     }
 
+    /* ---------- 驿站引流商品（推广屏用） ---------- */
+    if (action === 'getStationDrain') {
+      const code = String(payload.code || '').trim().toUpperCase();
+      if (!code) return fail('缺少推广码');
+      const pres = await db.collection('ylh_promoters').where({ code: code, status: 'active' }).get();
+      const station = (pres.data || [])[0];
+      if (!station) return ok({ station: null, products: [] });
+      const ids = Array.isArray(station.drainProductIds) ? station.drainProductIds : [];
+      let products = [];
+      if (ids.length) {
+        try {
+          const res = await db.collection('ylh_products').where({ id: db.command.in(ids) }).get();
+          products = (res.data || []).filter(function (p) { return p && p.onSale !== false; });
+        } catch (e) { products = []; }
+      }
+      return ok({
+        station: { code: station.code, name: station.stationName || station.name || '', address: station.stationAddress || '', phone: station.phone || '' },
+        products: products
+      });
+    }
+
     /* ---------- 推广中心：校验推广码 ---------- */
     if (action === 'checkPromoter') {
       const code = String(payload.code || '').trim().toUpperCase();
