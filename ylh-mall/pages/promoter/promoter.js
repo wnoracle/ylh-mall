@@ -1,4 +1,4 @@
-/** 推广中心：绑定推广码 + 佣金统计/明细 + 带码分享 */
+/** 达人/驿站推广中心：微信身份绑定 + 销售与佣金统计 + 明细 + 带码分享 */
 const promoter = require('../../utils/promoter');
 
 const STATUS_TEXT = { pending: '待确认', confirmed: '已确认', settled: '已结算', cancelled: '已取消' };
@@ -14,59 +14,82 @@ Page({
     codeInput: '',
     checking: false,
     rateText: '5%',
-    summary: { pendingText: '0', confirmedText: '0', settledText: '0' },
+    summary: { salesText: '0', orderCount: 0, pendingText: '0', confirmedText: '0', settledText: '0' },
     records: []
   },
 
   onShow() {
     this.refreshSelf();
-    if (this.data.bound) this.loadRecords();
   },
 
+  /** 以云端绑定的微信身份为准，不信任本地缓存 */
   refreshSelf() {
-    const self = promoter.getSelf();
-    this.setData({
-      bound: !!(self && self.code),
-      self: self,
-      rateText: Math.round((promoter.DEFAULT_RATE || 500) / 100) + '%'
+    const self = this;
+    if (!wx.cloud || !wx.cloud.callFunction) {
+      wx.showToast({ title: '云开发暂不可用，稍后再试', icon: 'none' });
+      return;
+    }
+    wx.cloud.callFunction({
+      name: 'distribute',
+      data: { action: 'getPromoterSelf' },
+      success(res) {
+        const r = res && res.result;
+        if (!(r && r.success && r.data)) {
+          wx.showToast({ title: (r && r.error) || '身份校验失败', icon: 'none' });
+          return;
+        }
+        const d = r.data;
+        if (!d.bound) {
+          promoter.unbindSelf();
+          self.setData({
+            bound: false, self: null, records: [],
+            summary: { salesText: '0', orderCount: 0, pendingText: '0', confirmedText: '0', settledText: '0' }
+          });
+          return;
+        }
+        const profile = { code: d.code, type: d.type, name: d.name };
+        promoter.bindSelf(d.code); // 本地仅用于带码分享路径
+        self.setData({
+          bound: true,
+          self: profile,
+          rateText: Math.round((Number(d.rate) || 500) / 100) + '%'
+        });
+        self.loadRecords();
+      },
+      fail() {
+        wx.showToast({ title: '网络异常，请稍后再试', icon: 'none' });
+      }
     });
-    if (self && self.code) this.loadRecords();
   },
 
   onCodeInput(e) {
     this.setData({ codeInput: e.detail.value });
   },
 
-  /** 绑定推广码：云端校验通过才绑定（无效码/未签约码会被拒） */
+  /** 将当前微信绑定到管理员分配的推广码（一码一微信，云端校验） */
   doBind() {
     const code = (this.data.codeInput || '').trim().toUpperCase();
     if (!/^Y[0-9A-Z]{3,7}$/.test(code)) {
       wx.showToast({ title: '推广码格式不正确', icon: 'none' });
       return;
     }
-    if (this.data.checking) return;
+    if (this.data.checking || !wx.cloud || !wx.cloud.callFunction) return;
     this.setData({ checking: true });
+    wx.showLoading({ title: '绑定中', mask: true });
     const self = this;
-    if (!wx.cloud || !wx.cloud.callFunction) {
-      this.setData({ checking: false });
-      wx.showToast({ title: '云开发不可用，稍后再试', icon: 'none' });
-      return;
-    }
-    wx.showLoading({ title: '校验中' });
     wx.cloud.callFunction({
       name: 'distribute',
-      data: { action: 'checkPromoter', code: code },
+      data: { action: 'bindSelf', code: code },
       success(res) {
         wx.hideLoading();
         self.setData({ checking: false });
         const r = res && res.result;
-        if (r && r.success && r.data && r.data.exists) {
-          promoter.bindSelf(code);
+        if (r && r.success && r.data && r.data.bound) {
           self.setData({ codeInput: '' });
-          self.refreshSelf();
           wx.showToast({ title: '绑定成功', icon: 'success' });
+          self.refreshSelf();
         } else {
-          wx.showToast({ title: (r && r.error) || '推广码无效或未启用', icon: 'none' });
+          wx.showModal({ title: '绑定失败', content: (r && r.error) || '推广码无效或未启用', showCancel: false });
         }
       },
       fail() {
@@ -77,21 +100,25 @@ Page({
     });
   },
 
-  /** 拉取佣金统计与明细（云函数按码查询） */
+  /** 拉取销售与佣金统计（云端按 openid 定位，不接受任意推广码） */
   loadRecords() {
-    const self = promoter.getSelf();
-    if (!self || !wx.cloud || !wx.cloud.callFunction) return;
+    if (!wx.cloud || !wx.cloud.callFunction) return;
     const page = this;
     wx.cloud.callFunction({
       name: 'distribute',
-      data: { action: 'queryCommissions', code: self.code },
+      data: { action: 'queryCommissions' },
       success(res) {
         const r = res && res.result;
-        if (!(r && r.success && r.data)) return;
+        if (!(r && r.success && r.data)) {
+          if (r && r.error) wx.showToast({ title: r.error, icon: 'none' });
+          return;
+        }
         const d = r.data;
         const s = d.summary || {};
         page.setData({
           summary: {
+            salesText: fenToYuan(d.salesTotal),
+            orderCount: Number(d.orderCount) || 0,
             pendingText: fenToYuan(s.pending),
             confirmedText: fenToYuan(s.confirmed),
             settledText: fenToYuan(s.settled)
@@ -100,8 +127,8 @@ Page({
             const t = new Date(x.createdAt || Date.now());
             const p = function (n) { return n < 10 ? '0' + n : String(n); };
             return {
-              orderNo: x.orderNo,
               orderNoTail: String(x.orderNo || '').slice(-6),
+              orderTotalText: fenToYuan(x.orderTotal),
               commissionText: fenToYuan(x.commission),
               status: x.status || 'pending',
               statusText: STATUS_TEXT[x.status || 'pending'] || '待确认',
@@ -118,27 +145,25 @@ Page({
     const page = this;
     wx.showModal({
       title: '解除绑定',
-      content: '解除后需要重新输入推广码才能查看佣金明细。',
+      content: '解绑后本微信将无法查看推广码的销售与佣金数据，需重新绑定。',
       success(res) {
         if (!res.confirm) return;
-        promoter.unbindSelf();
-        page.setData({ bound: false, self: null, records: [], summary: { pendingText: '0', confirmedText: '0', settledText: '0' } });
+        if (!wx.cloud || !wx.cloud.callFunction) return;
+        wx.cloud.callFunction({
+          name: 'distribute',
+          data: { action: 'unbindSelf' },
+          success() {
+            promoter.unbindSelf();
+            page.setData({
+              bound: false, self: null, records: [],
+              summary: { salesText: '0', orderCount: 0, pendingText: '0', confirmedText: '0', settledText: '0' }
+            });
+            wx.showToast({ title: '已解绑', icon: 'success' });
+          },
+          fail() { wx.showToast({ title: '解绑失败，请重试', icon: 'none' }); }
+        });
       }
     });
-  },
-
-  goMaterial() {
-    wx.navigateTo({ url: '/pages/material/material' });
-  },
-
-  goRankings() {
-    wx.navigateTo({ url: '/pages/rankings/rankings' });
-  },
-
-  /** 打开驿站联盟推广屏（全屏轮动引流商品） */
-  goScreen() {
-    const code = this.data.self ? this.data.self.code : '';
-    wx.navigateTo({ url: '/pages/promoter-screen/promoter-screen?code=' + code });
   },
 
   goRegister() {

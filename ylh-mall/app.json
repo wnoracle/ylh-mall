@@ -19,6 +19,7 @@
     "pages/admin-station/admin-station",
     "pages/admin-orders/admin-orders",
     "pages/promoter-register/promoter-register",
+    "pages/promoter/promoter",
     "pages/admin-portal/admin-portal"
   ],
   "window": {

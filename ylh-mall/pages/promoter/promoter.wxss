@@ -31,7 +31,10 @@
 }
 
 .stat-card { margin: 0 24rpx; padding: 28rpx; }
+.stat-title { font-size: 26rpx; font-weight: 600; color: #2B2622; margin-bottom: 16rpx; }
 .stat-row { display: flex; margin-bottom: 14rpx; }
+.stat-row-two .stat-num { font-size: 36rpx; }
+.stat-divider { height: 1rpx; background: #F2EDE3; margin: 8rpx 0 24rpx; }
 .stat-item { flex: 1; text-align: center; }
 .stat-num { font-size: 34rpx; font-weight: 700; color: #8C2F22; }
 .stat-label { font-size: 22rpx; color: #9A948A; margin-top: 6rpx; }

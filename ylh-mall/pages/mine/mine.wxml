@@ -36,6 +36,15 @@
     <view class="li-arrow">›</view>
   </view>
 
+  <view class="card admin-entry-card" bindtap="goPromoter">
+    <view class="ae-icon">推</view>
+    <view class="ae-body">
+      <view class="ae-title">达人 / 驿站中心</view>
+      <view class="ae-sub">绑定推广码 · 查看销售与佣金明细</view>
+    </view>
+    <view class="li-arrow">›</view>
+  </view>
+
   <view class="card list-card">
     <view class="list-item" bindtap="goAddress">
       <view class="li-icon a1">◎</view><text>收货地址</text><view class="li-arrow">›</view>

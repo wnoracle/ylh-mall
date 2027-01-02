@@ -15,6 +15,9 @@ require('./polyfill');
  *   - addCommission    : 带码订单记佣金（幂等，按 orderNo 去重；虚拟商品跳过）
  *   - queryCommissions : 按推广码查询佣金统计与明细（推广中心用）
  *   - getStations      : 读取启用中的驿站自提点（结算页用）
+ *   - getPromoterSelf  : 读取当前微信 openid 绑定的推广码身份（达人/驿站面板用）
+ *   - bindSelf         : 将当前微信 openid 绑定到推广码（一人一码、一码一绑定）
+ *   - unbindSelf       : 解除当前微信 openid 的推广码绑定
  *
  * 集合（首次调用自动创建，重复创建安全）：
  *   ylh_promoters   推广码档案（code 唯一）
@@ -54,6 +57,29 @@ function normalizeCode(code) {
   return String(code || '').trim().toUpperCase();
 }
 
+function currentOpenid() {
+  try {
+    return (cloud.getWXContext() && cloud.getWXContext().OPENID) || '';
+  } catch (e) { return ''; }
+}
+
+/** 按当前调用者 openid 查找已绑定的推广码档案 */
+async function findBoundPromoter(openid) {
+  if (!openid) return null;
+  const res = await db.collection(COLL_PROMOTERS).where({ openid: openid }).limit(1).get();
+  return (res.data || [])[0] || null;
+}
+
+function promoterProfile(p) {
+  return {
+    code: p.code,
+    type: p.type || 'daren',
+    name: p.type === 'station' ? (p.stationName || p.name) : p.name,
+    rate: Math.min(Math.max(Number(p.commissionRate) || DEFAULT_RATE, 0), MAX_RATE),
+    status: p.status || 'active'
+  };
+}
+
 exports.main = async (event) => {
   const action = (event && event.action) || '';
 
@@ -76,6 +102,50 @@ exports.main = async (event) => {
         type: p.type || 'daren',
         name: p.type === 'station' ? (p.stationName || p.name) : p.name
       });
+    }
+
+    /* ---------- 达人/驿站身份：读取当前微信已绑定的推广码 ---------- */
+    if (action === 'getPromoterSelf') {
+      const openid = currentOpenid();
+      if (!openid) return fail('无法获取微信身份，请在微信中打开小程序');
+      const bound = await findBoundPromoter(openid);
+      if (!bound) return ok({ bound: false });
+      return ok(Object.assign({ bound: true }, promoterProfile(bound)));
+    }
+
+    /* ---------- 达人/驿站身份：绑定当前微信到推广码（开放码校验 + 归属互斥） ---------- */
+    if (action === 'bindSelf') {
+      const openid = currentOpenid();
+      if (!openid) return fail('无法获取微信身份，请在微信中打开小程序');
+      const code = normalizeCode(event.code);
+      if (!/^Y[0-9A-Z]{3,7}$/.test(code)) return fail('推广码格式不正确');
+
+      const already = await findBoundPromoter(openid);
+      if (already && already.code !== code) {
+        return fail('当前微信已绑定推广码 ' + already.code + '，请先解除绑定');
+      }
+      const pres = await db.collection(COLL_PROMOTERS).where({ code: code }).limit(1).get();
+      const p = (pres.data || [])[0];
+      if (!p || p.status !== 'active') return fail('推广码无效或未启用，请联系管理员');
+      if (p.openid && p.openid !== openid) {
+        return fail('该推广码已绑定其他微信账号，请联系管理员解绑后再试');
+      }
+      await db.collection(COLL_PROMOTERS).doc(p._id).update({
+        data: { openid: openid, boundAt: db.serverDate(), updatedAt: db.serverDate() }
+      });
+      return ok(Object.assign({ bound: true }, promoterProfile(p)));
+    }
+
+    /* ---------- 达人/驿站身份：解除当前微信的推广码绑定 ---------- */
+    if (action === 'unbindSelf') {
+      const openid = currentOpenid();
+      if (!openid) return fail('无法获取微信身份，请在微信中打开小程序');
+      const bound = await findBoundPromoter(openid);
+      if (!bound) return ok({ unbound: false });
+      await db.collection(COLL_PROMOTERS).doc(bound._id).update({
+        data: { openid: '', boundAt: null, updatedAt: db.serverDate() }
+      });
+      return ok({ unbound: true, code: bound.code });
     }
 
     /* ---------- 带码订单记佣金（幂等） ---------- */
@@ -125,30 +195,45 @@ exports.main = async (event) => {
       return ok({ id: rec && rec._id, commission: commission, rate: rate });
     }
 
-    /* ---------- 推广中心：佣金统计与明细 ---------- */
+    /* ---------- 推广中心：佣金与销售统计（按当前微信 openid 鉴权，不接受任意推广码） ---------- */
     if (action === 'queryCommissions') {
-      const code = normalizeCode(event.code);
-      if (!code) return fail('缺少推广码');
+      const openid = currentOpenid();
+      if (!openid) return fail('无法获取微信身份，请在微信中打开小程序');
+      const bound = await findBoundPromoter(openid);
+      if (!bound) return fail('尚未绑定推广码，请先绑定后再查看');
+      const reqCode = normalizeCode(event.code);
+      if (reqCode && reqCode !== bound.code) return fail('无权查看其他推广码的佣金数据');
+
       const res = await db.collection(COLL_COMMISSIONS)
-        .where({ promoterCode: code })
+        .where({ promoterCode: bound.code })
         .orderBy('createdAt', 'desc')
         .limit(100)
         .get();
       const list = res.data || [];
-      const summary = { pending: 0, confirmed: 0, settled: 0 };
+      const summary = { pending: 0, confirmed: 0, settled: 0, cancelled: 0 };
+      let salesTotal = 0;
+      const orderSet = {};
       for (const x of list) {
         const s = x.status || 'pending';
         if (summary[s] !== undefined) summary[s] += Number(x.commission) || 0;
+        if (s !== 'cancelled') {
+          salesTotal += Number(x.orderTotal) || 0;
+          if (x.orderNo) orderSet[x.orderNo] = true;
+        }
       }
       return ok({
+        profile: promoterProfile(bound),
+        salesTotal: salesTotal,
+        orderCount: Object.keys(orderSet).length,
+        summary: summary,
         list: list.map(function (d) {
           const copy = Object.assign({}, d);
           delete copy._id;
-          // 隐藏完整订单号，只留尾号，避免泄露顾客订单信息
-          copy.orderNo = String(copy.orderNo || '');
+          delete copy.openid;
+          // 只返回订单号尾号，避免泄露顾客完整订单号
+          copy.orderNo = String(copy.orderNo || '').slice(-6);
           return copy;
-        }),
-        summary: summary
+        })
       });
     }
 

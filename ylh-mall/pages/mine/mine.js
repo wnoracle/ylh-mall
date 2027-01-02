@@ -129,6 +129,10 @@ Page({
     wx.navigateTo({ url: '/pages/admin/admin' });
   },
 
+  goPromoter() {
+    wx.navigateTo({ url: '/pages/promoter/promoter' });
+  },
+
   // 隐蔽入口：长按「品牌故事」5 秒进入商品管理后台（需口令）
   // 用定时器自定义时长，短按仍正常进入品牌故事页。
   onSecretTouchStart() {

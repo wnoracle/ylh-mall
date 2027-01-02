@@ -8,9 +8,10 @@ function fenToYuan(fen) {
 }
 
 function call(self, data, onOk, onFail) {
+  const token = wx.getStorageSync(TOKEN_KEY) || '';
   wx.cloud.callFunction({
     name: 'managePromoters',
-    data: data,
+    data: Object.assign({ token: token }, data),
     success(res) {
       const r = res && res.result;
       if (r && r.success) { if (onOk) onOk(r.data, r); }
@@ -276,6 +277,23 @@ Page({
     wx.setClipboardData({
       data: code,
       success() { wx.showToast({ title: '已复制 ' + code, icon: 'success' }); }
+    });
+  },
+
+  /** 管理员重置推广码与微信账号的绑定（换人/换设备时使用） */
+  unbindPromoter(e) {
+    const code = e.currentTarget.dataset.code;
+    const self = this;
+    wx.showModal({
+      title: '解除微信绑定',
+      content: '解绑后，' + code + ' 原绑定的微信将无法再查看该码佣金，需重新绑定。确认解绑？',
+      success(res) {
+        if (!res.confirm) return;
+        call(self, { action: 'unbindPromoter', code: code }, function () {
+          wx.showToast({ title: '已解绑', icon: 'success' });
+          self.loadPromoters();
+        });
+      }
     });
   },
 

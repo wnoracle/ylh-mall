@@ -4,12 +4,13 @@ require('./polyfill');
 /**
  * 云函数：达人/驿站推广管理（后台）
  *
- * 与 manageProducts 同款口令校验（ADMIN_TOKEN / ylh-admin-2026）。
+ * 管理端统一校验管理员会话 token（ylh_admin_sessions），不保留明文共享口令。
  * 管理端功能：
- *   - auth              校验口令
+ *   - auth              校验会话
  *   - listPromoters     推广码档案列表
  *   - savePromoter      新增/更新推广码（达人或驿站；自动生成推广码）
  *   - setPromoterStatus 启用/停用推广码
+ *   - unbindPromoter    重置该推广码与微信 openid 的绑定（换人/换设备时使用）
  *   - listCommissions   佣金明细列表（可按状态筛选）
  *   - setCommissionStatus 佣金对账：置为 confirmed / settled / cancelled
  *
@@ -26,8 +27,7 @@ const db = cloud.database();
 const COLL_PROMOTERS = 'ylh_promoters';
 const COLL_COMMISSIONS = 'ylh_commissions';
 
-// 管理员口令：与 manageProducts 保持一致，改口令需两处同步并重新上传
-const ADMIN_TOKEN = 'ylh-admin-2026';
+// 管理员身份仅通过 workbench 登录后签发的会话 token 校验
 async function verifyAdminSession(token) {
   if (!token) return false;
   try {
@@ -163,6 +163,18 @@ exports.main = async (event) => {
         data: { status: status, updatedAt: db.serverDate() }
       });
       return ok({ code: code, status: status });
+    }
+
+    if (action === 'unbindPromoter') {
+      const code = String(event.code || '').trim().toUpperCase();
+      if (!code) return fail('缺少推广码');
+      const res = await db.collection(COLL_PROMOTERS).where({ code: code }).get();
+      const old = (res.data || [])[0];
+      if (!old) return fail('推广码不存在');
+      await db.collection(COLL_PROMOTERS).doc(old._id).update({
+        data: { openid: '', boundAt: null, updatedAt: db.serverDate() }
+      });
+      return ok({ code: code, unbound: true });
     }
 
     /* ---------- 佣金明细对账 ---------- */
