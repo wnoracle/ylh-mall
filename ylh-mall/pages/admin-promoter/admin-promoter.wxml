@@ -34,11 +34,13 @@
           <view class="apc-line3" wx:if="{{item.type === 'station'}}">{{item.stationAddress}}</view>
           <view class="apc-line3">{{item.phone}}</view>
           <view class="apc-line3" wx:if="{{item.openid}}">已绑定微信 · 可解绑重置</view>
+          <view class="apc-line3">H5 访问：{{item.h5PasscodeSet ? '已开通' : '未开通'}}</view>
         </view>
         <view class="apc-actions">
           <view class="apc-btn" bindtap="togglePromoter" data-code="{{item.code}}" data-status="{{item.status}}">{{item.status === 'active' ? '停用' : '启用'}}</view>
           <view class="apc-btn" bindtap="editPromoter" data-index="{{index}}">编辑</view>
           <view class="apc-btn" bindtap="copyCode" data-code="{{item.code}}" wx:if="{{item.type === 'station'}}">复制码</view>
+          <view class="apc-btn" bindtap="setH5Passcode" data-code="{{item.code}}">H5口令</view>
           <view class="apc-btn" bindtap="unbindPromoter" data-code="{{item.code}}" wx:if="{{item.openid}}">解绑</view>
         </view>
       </view>

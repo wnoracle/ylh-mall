@@ -303,24 +303,37 @@
         navigate('screen', { code: sc });
         break;
       }
-      case 'promoBind': {
-        var cur = S.promoter.getSelf();
-        prompt('绑定推广码', '输入协议约定的专属推广码', cur && cur.code || '', '如 Y8234').then(function (v) {
-          if (!v || !v.trim()) return;
-          var c = v.trim().toUpperCase();
-          if (!/^Y[0-9A-Z]{3,7}$/.test(c)) { toast('推广码格式不正确'); return; }
-          loading(true);
-          PAY.checkPromoter(c).then(function (r) {
-            loading(false);
-            if (r.exists) { S.promoter.bindSelf(c); toast('绑定成功'); render(); }
-            else toast('推广码无效或未启用');
-          }).catch(function () { loading(false); toast('校验服务未配置，暂无法绑定'); });
+      case 'promoLogin': {
+        var codeEl = $('promoCodeInput');
+        var passEl = $('promoPassInput');
+        var c = (codeEl ? codeEl.value : '').trim().toUpperCase();
+        var p = (passEl ? passEl.value : '').trim();
+        if (!/^Y[0-9A-Z]{3,7}$/.test(c)) { toast('推广码格式不正确'); return; }
+        if (!p) { toast('请输入 H5 访问口令'); return; }
+        loading(true);
+        PAY.promoterLogin(c, p).then(function (r) {
+          loading(false);
+          S.promoter.bindSelf({
+            code: r.profile ? r.profile.code : c,
+            token: r.token, profile: r.profile, expiresAt: r.expiresAt
+          });
+          toast('登录成功');
+          render();
+        }).catch(function (err) {
+          loading(false);
+          toast((err && err.message) || '登录失败，请检查推广码与口令');
         });
         break;
       }
       case 'promoUnbind': {
-        confirm('解除绑定', '解除后需重新输入推广码才能查看佣金。').then(function (ok) {
-          if (ok) { S.promoter.unbindSelf(); render(); }
+        confirm('退出登录', '退出后需重新输入推广码和访问口令才能查看佣金。').then(function (ok) {
+          if (!ok) return;
+          var cur = S.promoter.getSelf();
+          S.promoter.unbindSelf();
+          if (cur && cur.token && PAY.isConfigured()) {
+            PAY.promoterLogout(cur.token).catch(function () {});
+          }
+          render();
         });
         break;
       }
@@ -1000,36 +1013,87 @@
     }
   };
 
+  var PROMO_STATUS_TEXT = { pending: '待确认', confirmed: '已确认', settled: '已结算', cancelled: '已取消' };
+
   PAGES.promo = {
     title: '我的推广',
     after: function () {
-      if (this._statsLoaded) return;
-      this._statsLoaded = true;
       var self = S.promoter.getSelf();
-      if (!self || !PAY.isConfigured()) return;
-      PAY.queryCommissions(self.code).then(function (r) {
-        var s = r.summary || {};
-        var el = $('promoStats');
-        if (!el) return;
-        el.innerHTML =
-          '<div class="ps-item"><div class="ps-num">￥' + fp(s.pending || 0) + '</div><div class="ps-label">待确认</div></div>' +
-          '<div class="ps-item"><div class="ps-num">￥' + fp(s.confirmed || 0) + '</div><div class="ps-label">已确认</div></div>' +
-          '<div class="ps-item"><div class="ps-num">￥' + fp(s.settled || 0) + '</div><div class="ps-label">已结算</div></div>';
-      }).catch(function () {});
+      if (!self) return;
+      if (!PAY.isConfigured()) {
+        toast('订单服务未配置，暂无法查看佣金');
+        return;
+      }
+      // 每次进入都以云端会话为准，本地缓存不作为身份依据
+      PAY.promoterSelf(self.token).catch(function (err) {
+        S.promoter.unbindSelf();
+        render();
+        toast((err && err.message) || '登录已失效，请重新登录');
+        return null;
+      }).then(function (r) {
+        if (!r) return;
+        if (r.profile) {
+          S.promoter.bindSelf({
+            code: r.profile.code, token: self.token,
+            profile: r.profile, expiresAt: r.expiresAt
+          });
+        }
+        return PAY.queryCommissions(self.token).then(function (d) {
+          var s = d.summary || {};
+          var el = $('promoStats');
+          if (el) {
+            el.innerHTML =
+              '<div class="ps-item"><div class="ps-num">￥' + fp(s.pending || 0) + '</div><div class="ps-label">待确认</div></div>' +
+              '<div class="ps-item"><div class="ps-num">￥' + fp(s.confirmed || 0) + '</div><div class="ps-label">已确认</div></div>' +
+              '<div class="ps-item"><div class="ps-num">￥' + fp(s.settled || 0) + '</div><div class="ps-label">已结算</div></div>';
+          }
+          var ov = $('promoOverview');
+          if (ov) {
+            ov.innerHTML =
+              '<div class="po-item"><div class="po-num">￥' + fp(d.salesTotal || 0) + '</div><div class="po-label">累计销售额</div></div>' +
+              '<div class="po-item"><div class="po-num">' + (d.orderCount || 0) + '</div><div class="po-label">成交订单数</div></div>';
+          }
+          var box = $('promoRecords');
+          if (box) {
+            var list = d.list || [];
+            if (!list.length) {
+              box.innerHTML = '<div class="pr-empty">暂无推广订单明细</div>';
+            } else {
+              box.innerHTML = list.map(function (x) {
+                var st = x.status || 'pending';
+                return '<div class="pr-row"><div class="pr-main"><div class="pr-no">订单尾号 ' + esc(x.orderNo || '') + '</div>' +
+                  '<div class="pr-time">' + esc(String(x.createdAt || '').slice(0, 10)) + ' · 实付 ￥' + fp(x.orderTotal || 0) + '</div></div>' +
+                  '<div class="pr-right"><div class="pr-comm">+￥' + fp(x.commission || 0) + '</div>' +
+                  '<div class="pr-status st-' + esc(st) + '">' + (PROMO_STATUS_TEXT[st] || st) + '</div></div></div>';
+              }).join('');
+            }
+          }
+        });
+      }).catch(function (err) {
+        toast((err && err.message) || '数据加载失败，请稍后重试');
+      });
     },
     render: function () {
       var self = S.promoter.getSelf();
       if (!self) {
         return '<div class="page promo-page"><div class="p-hero"><div class="p-hero-mark">推</div>' +
           '<div class="p-hero-title">达人 · 驿站推广中心</div>' +
-          '<div class="p-hero-sub">签约后获得专属推广码，分享推广链接，好友下单计佣金</div></div>' +
-          '<div class="card bind-card"><button class="promo-btn" data-action="promoBind">绑定推广码</button>' +
-          '<div class="bind-tip">还没有推广码？联系客服申请：155 7327 7327。<br>佣金规则按《推广合作协议》约定，公司人工对账后线下结算。</div></div></div>';
+          '<div class="p-hero-sub">登录后查看自己的销售额、订单与佣金明细</div></div>' +
+          '<div class="card bind-card">' +
+          '<div class="login-field"><label>推广码</label><input id="promoCodeInput" type="text" maxlength="8" placeholder="如 Y8234" autocomplete="off"></div>' +
+          '<div class="login-field"><label>H5 访问口令</label><input id="promoPassInput" type="password" maxlength="32" placeholder="管理员分配的访问口令" autocomplete="off"></div>' +
+          '<button class="promo-btn" data-action="promoLogin">登录查看</button>' +
+          '<div class="bind-tip">推广码与 H5 访问口令由管理员分配，未开通 H5 访问请联系客服：155 7327 7327。<br>小程序端已绑定微信的推广码，也需设置 H5 口令后方可在此登录。<br>佣金按《推广合作协议》约定，公司人工对账后结算。</div></div></div>';
       }
-      return '<div class="page promo-page"><div class="p-hero bound"><div class="p-code-label">我的推广码</div>' +
+      var prof = self.profile || {};
+      return '<div class="page promo-page"><div class="p-hero bound"><div class="p-code-label">我的推广码' +
+        (prof.name ? ' · ' + esc(prof.name) : '') + '</div>' +
         '<div class="p-code">' + esc(self.code) + '</div>' +
         '<div class="p-hero-sub">好友通过推广链接下单，佣金按订单实付计入明细</div></div>' +
-        '<div class="card stat-card"><div class="stat-row" id="promoStats">' +
+        '<div class="card stat-card"><div class="po-row" id="promoOverview">' +
+        '<div class="po-item"><div class="po-num">—</div><div class="po-label">累计销售额</div></div>' +
+        '<div class="po-item"><div class="po-num">—</div><div class="po-label">成交订单数</div></div></div>' +
+        '<div class="stat-row" id="promoStats">' +
         '<div class="ps-item"><div class="ps-num">—</div><div class="ps-label">待确认</div></div>' +
         '<div class="ps-item"><div class="ps-num">—</div><div class="ps-label">已确认</div></div>' +
         '<div class="ps-item"><div class="ps-num">—</div><div class="ps-label">已结算</div></div></div>' +
@@ -1038,7 +1102,8 @@
         '<div class="share-tip">把链接发给好友/微信群，从链接下单的订单会计入你的佣金</div></div>' +
         '<div class="card share-card"><button class="promo-btn" data-action="goScreen">驿站联盟推广屏</button>' +
         '<div class="share-tip">全屏轮动展示本驿站引流商品，新客扫码即归因到本店</div></div>' +
-        '<div class="unbind-row" data-action="promoUnbind">解除绑定</div></div>';
+        '<div class="card list-card"><div class="list-title">推广订单明细</div><div id="promoRecords"><div class="pr-empty">加载中…</div></div></div>' +
+        '<div class="unbind-row" data-action="promoUnbind">退出登录</div></div>';
     }
   };
 

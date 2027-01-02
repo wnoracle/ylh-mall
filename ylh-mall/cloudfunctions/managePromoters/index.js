@@ -11,6 +11,7 @@ require('./polyfill');
  *   - savePromoter      新增/更新推广码（达人或驿站；自动生成推广码）
  *   - setPromoterStatus 启用/停用推广码
  *   - unbindPromoter    重置该推广码与微信 openid 的绑定（换人/换设备时使用）
+ *   - setH5Passcode     设置/重置/清空 H5 访问口令（并立即失效该码全部 H5 会话）
  *   - listCommissions   佣金明细列表（可按状态筛选）
  *   - setCommissionStatus 佣金对账：置为 confirmed / settled / cancelled
  *
@@ -26,6 +27,17 @@ const db = cloud.database();
 
 const COLL_PROMOTERS = 'ylh_promoters';
 const COLL_COMMISSIONS = 'ylh_commissions';
+const COLL_H5_SESSIONS = 'ylh_promoter_sessions';
+
+/** 清空某推广码的全部 H5 会话（口令变更/停用码时调用） */
+async function clearH5Sessions(code) {
+  try {
+    const res = await db.collection(COLL_H5_SESSIONS).where({ code: code }).limit(100).get();
+    for (const s of (res.data || [])) {
+      await db.collection(COLL_H5_SESSIONS).doc(s._id).remove();
+    }
+  } catch (e) {}
+}
 
 // 管理员身份仅通过 workbench 登录后签发的会话 token 校验
 async function verifyAdminSession(token) {
@@ -100,7 +112,12 @@ exports.main = async (event) => {
     /* ---------- 推广码档案 ---------- */
     if (action === 'listPromoters') {
       const res = await db.collection(COLL_PROMOTERS).orderBy('createdAt', 'desc').limit(100).get();
-      return ok(res.data || []);
+      // 只回传是否设置口令，绝不下发明文 H5 口令
+      return ok((res.data || []).map(function (p) {
+        const copy = Object.assign({}, p, { h5PasscodeSet: !!p.h5Passcode });
+        delete copy.h5Passcode;
+        return copy;
+      }));
     }
 
     if (action === 'savePromoter') {
@@ -162,6 +179,7 @@ exports.main = async (event) => {
       await db.collection(COLL_PROMOTERS).doc(old._id).update({
         data: { status: status, updatedAt: db.serverDate() }
       });
+      if (status === 'off') await clearH5Sessions(code);
       return ok({ code: code, status: status });
     }
 
@@ -175,6 +193,24 @@ exports.main = async (event) => {
         data: { openid: '', boundAt: null, updatedAt: db.serverDate() }
       });
       return ok({ code: code, unbound: true });
+    }
+
+    /** 管理员为推广码设置/重置/清空 H5 访问口令；变更后旧会话立即失效 */
+    if (action === 'setH5Passcode') {
+      const code = String(event.code || '').trim().toUpperCase();
+      if (!code) return fail('缺少推广码');
+      const passcode = String(event.passcode || '').trim();
+      if (passcode && (passcode.length < 6 || passcode.length > 32)) {
+        return fail('H5 访问口令需为 6~32 位');
+      }
+      const res = await db.collection(COLL_PROMOTERS).where({ code: code }).limit(1).get();
+      const old = (res.data || [])[0];
+      if (!old) return fail('推广码不存在');
+      await db.collection(COLL_PROMOTERS).doc(old._id).update({
+        data: { h5Passcode: passcode || '', h5PasscodeSetAt: db.serverDate(), updatedAt: db.serverDate() }
+      });
+      await clearH5Sessions(code);
+      return ok({ code: code, enabled: !!passcode });
     }
 
     /* ---------- 佣金明细对账 ---------- */

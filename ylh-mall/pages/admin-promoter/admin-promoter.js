@@ -280,6 +280,26 @@ Page({
     });
   },
 
+  /** 设置/重置/清空推广码的 H5 访问口令（变更后该码所有 H5 会话立即失效） */
+  setH5Passcode(e) {
+    const code = e.currentTarget.dataset.code;
+    const self = this;
+    wx.showModal({
+      title: '设置 H5 访问口令',
+      editable: true,
+      placeholderText: '6~32 位口令；留空则关闭 H5 访问',
+      content: '',
+      success(res) {
+        if (!res.confirm) return;
+        const passcode = String(res.content || '').trim();
+        call(self, { action: 'setH5Passcode', code: code, passcode: passcode }, function () {
+          wx.showToast({ title: passcode ? '已设置并清空旧会话' : '已关闭 H5 访问', icon: 'success' });
+          self.loadPromoters();
+        });
+      }
+    });
+  },
+
   /** 管理员重置推广码与微信账号的绑定（换人/换设备时使用） */
   unbindPromoter(e) {
     const code = e.currentTarget.dataset.code;

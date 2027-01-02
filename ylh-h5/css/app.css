@@ -600,6 +600,25 @@ button { border-radius: 8px; font-size: 14px; cursor: pointer; }
 .share-tip { font-size: 11px; color: var(--muted); margin-top: 10px; }
 .unbind-row { text-align: center; font-size: 12px; color: #B3A99B; padding: 14px 0 10px; cursor: pointer; }
 .promo-btn { display: block; width: 100%; background: var(--red); color: #fff; border: none; border-radius: 22px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.login-field { text-align: left; margin-bottom: 12px; }
+.login-field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.login-field input { width: 100%; box-sizing: border-box; border: 1px solid #E8DFD0; border-radius: 10px; padding: 11px 12px; font-size: 14px; color: var(--ink); background: #FFFDF9; outline: none; }
+.login-field input:focus { border-color: var(--red); }
+.po-row { display: flex; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #F2EADC; }
+.po-item { flex: 1; text-align: center; }
+.po-num { font-size: 18px; font-weight: 700; color: var(--ink); }
+.po-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.list-card { margin: 12px; padding: 16px; }
+.list-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.pr-empty { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 0; }
+.pr-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #F5EFE4; }
+.pr-no { font-size: 13px; font-weight: 600; }
+.pr-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.pr-right { text-align: right; }
+.pr-comm { font-size: 14px; font-weight: 700; color: var(--red); }
+.pr-status { font-size: 11px; margin-top: 3px; color: var(--muted); }
+.pr-status.st-settled { color: #2E8B57; }
+.pr-status.st-cancelled { color: #B3A99B; }
 
 /* 扫码支付卡片 */
 .od-pay { text-align: center; padding: 18px 16px 16px; }

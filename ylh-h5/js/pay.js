@@ -62,16 +62,34 @@
     return post({ action: 'queryOrder', orderNo: orderNo });
   }
 
-  /** 校验推广码（推广中心绑定时用） */
+  /** 校验推广码（公开，推广归因提示用） */
   function checkPromoter(code) {
     if (!isConfigured()) return Promise.resolve({ exists: true });
     return post({ action: 'checkPromoter', code: code });
   }
 
-  /** 佣金统计与明细（按推广码） */
-  function queryCommissions(code) {
-    if (!isConfigured()) return Promise.resolve({ list: [], summary: { pending: 0, confirmed: 0, settled: 0 } });
-    return post({ action: 'queryCommissions', code: code });
+  /** 推广中心登录：推广码 + 管理员分配的 H5 访问口令，换取云端会话 token */
+  function promoterLogin(code, passcode) {
+    if (!isConfigured()) return Promise.reject(new Error('not_configured'));
+    return post({ action: 'promoterLogin', code: code, passcode: passcode });
+  }
+
+  /** 校验当前云端 H5 会话 */
+  function promoterSelf(token) {
+    if (!isConfigured()) return Promise.reject(new Error('not_configured'));
+    return post({ action: 'promoterSelf', token: token });
+  }
+
+  /** 退出 H5 推广会话 */
+  function promoterLogout(token) {
+    if (!isConfigured()) return Promise.resolve({ loggedOut: true });
+    return post({ action: 'promoterLogout', token: token });
+  }
+
+  /** 销售与佣金统计（只传云端会话 token，不传推广码） */
+  function queryCommissions(token) {
+    if (!isConfigured()) return Promise.resolve({ list: [], summary: { pending: 0, confirmed: 0, settled: 0 }, salesTotal: 0, orderCount: 0 });
+    return post({ action: 'queryCommissions', token: token });
   }
 
   /** 自提点列表（云端优先，失败由调用方回退静态数据） */
@@ -87,6 +105,9 @@
     createNative: createNative,
     queryOrder: queryOrder,
     checkPromoter: checkPromoter,
+    promoterLogin: promoterLogin,
+    promoterSelf: promoterSelf,
+    promoterLogout: promoterLogout,
     queryCommissions: queryCommissions,
     getStations: getStations
   };

@@ -18,12 +18,17 @@ require('./polyfill');
  *                   调 APIv3 H5 支付（MWEB）返回 payUrl；cod 或未配置时降级
  *                   返回 degraded=true（前端如实提示客服确认收款）
  *   - queryOrder  : 按订单号查微信支付结果，同步云端订单状态与佣金
- *   - getStations : 启用中的驿站自提点
+ *   - getStations     : 启用中的驿站自提点
+ *   - promoterLogin   : 推广码 + 管理员分配的 H5 访问口令登录，签发云端会话 token
+ *   - promoterSelf    : 校验当前 H5 会话
+ *   - promoterLogout  : 退出并销毁会话
+ *   - queryCommissions: 凭云端会话 token 查询销售与佣金统计（不接受任意推广码）
  *
  * 集合：
- *   ylh_h5orders    H5 云端订单（orderNo 唯一，金额为服务端重算值）
- *   ylh_promoters   复用推广码档案（distribute 云函数同库）
- *   ylh_commissions 复用佣金明细
+ *   ylh_h5orders         H5 云端订单（orderNo 唯一，金额为服务端重算值）
+ *   ylh_promoters        复用推广码档案（distribute 云函数同库，含 h5Passcode）
+ *   ylh_commissions      复用佣金明细
+ *   ylh_promoter_sessions H5 推广会话（token 仅存 sha256 哈希，7 天有效）
  *
  * 环境变量（与 createWxPayOrder 相同）：
  *   WXPAY_MCH_ID / WXPAY_SERIAL_NO / WXPAY_PRIVATE_KEY /（可选 WXPAY_NOTIFY_URL）
@@ -32,9 +37,13 @@ require('./polyfill');
  *       然后在云开发控制台为它开通「HTTP 访问服务」，把地址填到 H5 端配置。
  */
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const api = require('./apiv3.js');
+
+const COLL_SESSIONS = 'ylh_promoter_sessions';
+const H5_SESSION_DAYS = 7;
 
 const APPID = 'wx129ac07bfa5665a6';
 const MWEB_PATH = '/v3/pay/transactions/h5';
@@ -49,6 +58,39 @@ const SHIPPING_FEE = 800;
 
 function ok(data) { return { success: true, data: data }; }
 function fail(msg) { return { success: false, error: msg }; }
+
+function normalizeCode(code) { return String(code || '').trim().toUpperCase(); }
+function genToken() { return crypto.randomBytes(24).toString('base64url'); }
+function hashToken(t) { return crypto.createHash('sha256').update(String(t || '')).digest('hex'); }
+
+function promoterProfile(p) {
+  return {
+    code: p.code,
+    type: p.type || 'daren',
+    name: p.type === 'station' ? (p.stationName || p.name) : p.name,
+    rate: Math.min(Math.max(Number(p.commissionRate) || DEFAULT_RATE, 0), MAX_RATE),
+    status: p.status || 'active'
+  };
+}
+
+/** 校验 H5 推广会话：只认云端签发的随机 token，不信任客户端传入的推广码 */
+async function verifyPromoterSession(token) {
+  const t = String(token || '').trim();
+  if (t.length < 20) return null;
+  await ensureCollection(COLL_SESSIONS);
+  const res = await db.collection(COLL_SESSIONS).where({ tokenHash: hashToken(t) }).limit(1).get();
+  const s = (res.data || [])[0];
+  if (!s) return null;
+  if (!s.expiresAt || Number(s.expiresAt) <= Date.now()) {
+    try { await db.collection(COLL_SESSIONS).doc(s._id).remove(); } catch (e) {}
+    return null;
+  }
+  const pres = await db.collection('ylh_promoters').where({ code: s.code }).limit(1).get();
+  const p = (pres.data || [])[0];
+  // 推广码停用或管理员重置 H5 口令后，旧会话立即失效
+  if (!p || p.status !== 'active' || !p.h5Passcode) return null;
+  return { session: s, promoter: p };
+}
 
 /** 兼容两种入口：网关事件（body/headers）与直接调用（扁平字段） */
 function parseEvent(event) {
@@ -396,58 +438,100 @@ exports.main = async (event) => {
       });
     }
 
-    /* ---------- 驿站引流商品（推广屏用） ---------- */
-    if (action === 'getStationDrain') {
-      const code = String(payload.code || '').trim().toUpperCase();
-      if (!code) return fail('缺少推广码');
-      const pres = await db.collection('ylh_promoters').where({ code: code, status: 'active' }).get();
-      const station = (pres.data || [])[0];
-      if (!station) return ok({ station: null, products: [] });
-      const ids = Array.isArray(station.drainProductIds) ? station.drainProductIds : [];
-      let products = [];
-      if (ids.length) {
-        try {
-          const res = await db.collection('ylh_products').where({ id: db.command.in(ids) }).get();
-          products = (res.data || []).filter(function (p) { return p && p.onSale !== false; });
-        } catch (e) { products = []; }
+    /* ---------- 推广中心：凭推广码 + 管理员分配的 H5 访问口令登录 ---------- */
+    if (action === 'promoterLogin') {
+      const code = normalizeCode(payload.code);
+      const passcode = String(payload.passcode || '').trim();
+      if (!/^Y[0-9A-Z]{3,7}$/.test(code)) return fail('推广码格式不正确');
+      if (!passcode) return fail('请输入 H5 访问口令');
+      const pres = await db.collection('ylh_promoters').where({ code: code }).limit(1).get();
+      const p = (pres.data || [])[0];
+      if (!p || p.status !== 'active' || !p.h5Passcode) {
+        return fail('推广码无效、未启用或未开通 H5 访问');
       }
-      return ok({
-        station: { code: station.code, name: station.stationName || station.name || '', address: station.stationAddress || '', phone: station.phone || '' },
-        products: products
+      if (p.h5Passcode !== passcode) return fail('推广码或访问口令不正确');
+
+      await ensureCollection(COLL_SESSIONS);
+      const token = genToken();
+      const expiresAt = Date.now() + H5_SESSION_DAYS * 24 * 3600 * 1000;
+      await db.collection(COLL_SESSIONS).add({
+        data: {
+          code: code,
+          tokenHash: hashToken(token),
+          createdAt: Date.now(),
+          expiresAt: expiresAt,
+          clientIp: clientIp || ''
+        }
       });
+      return ok({ token: token, expiresAt: expiresAt, profile: promoterProfile(p) });
     }
 
-    /* ---------- 推广中心：校验推广码 ---------- */
+    /* ---------- 推广中心：校验当前 H5 会话 ---------- */
+    if (action === 'promoterSelf') {
+      const auth = await verifyPromoterSession(payload.token);
+      if (!auth) return fail('H5 登录已失效，请重新登录');
+      return ok({ bound: true, profile: promoterProfile(auth.promoter), expiresAt: auth.session.expiresAt });
+    }
+
+    /* ---------- 推广中心：退出登录 ---------- */
+    if (action === 'promoterLogout') {
+      const t = String(payload.token || '').trim();
+      if (t.length >= 20) {
+        try {
+          await ensureCollection(COLL_SESSIONS);
+          const res = await db.collection(COLL_SESSIONS).where({ tokenHash: hashToken(t) }).get();
+          for (const s of (res.data || [])) {
+            await db.collection(COLL_SESSIONS).doc(s._id).remove();
+          }
+        } catch (e) {}
+      }
+      return ok({ loggedOut: true });
+    }
+
+    /* ---------- 推广中心：校验推广码（公开，仅用于下单归因提示） ---------- */
     if (action === 'checkPromoter') {
-      const code = String(payload.code || '').trim().toUpperCase();
+      const code = normalizeCode(payload.code);
       if (!code) return fail('缺少推广码');
       const res = await db.collection('ylh_promoters').where({ code: code, status: 'active' }).get();
       return ok({ exists: (res.data || []).length > 0 });
     }
 
-    /* ---------- 推广中心：佣金统计与明细 ---------- */
+    /* ---------- 推广中心：销售与佣金统计（只认云端会话 token，不接受任意推广码） ---------- */
     if (action === 'queryCommissions') {
-      const code = String(payload.code || '').trim().toUpperCase();
-      if (!code) return fail('缺少推广码');
+      const auth = await verifyPromoterSession(payload.token);
+      if (!auth) return fail('H5 登录已失效，请重新输入推广码和访问口令');
+      const reqCode = normalizeCode(payload.code);
+      if (reqCode && reqCode !== auth.promoter.code) return fail('无权查看其他推广码的数据');
       const res = await db.collection('ylh_commissions')
-        .where({ promoterCode: code })
+        .where({ promoterCode: auth.promoter.code })
         .orderBy('createdAt', 'desc')
-        .limit(50)
+        .limit(100)
         .get();
       const list = res.data || [];
-      const summary = { pending: 0, confirmed: 0, settled: 0 };
+      const summary = { pending: 0, confirmed: 0, settled: 0, cancelled: 0 };
+      let salesTotal = 0;
+      const orderSet = {};
       for (const x of list) {
         const s = x.status || 'pending';
         if (summary[s] !== undefined) summary[s] += Number(x.commission) || 0;
+        if (s !== 'cancelled') {
+          salesTotal += Number(x.orderTotal) || 0;
+          if (x.orderNo) orderSet[x.orderNo] = true;
+        }
       }
       return ok({
+        profile: promoterProfile(auth.promoter),
+        salesTotal: salesTotal,
+        orderCount: Object.keys(orderSet).length,
+        summary: summary,
         list: list.map(function (d) {
           const copy = Object.assign({}, d);
           delete copy._id;
+          delete copy.openid;
+          // 只返回订单号尾号，避免泄露顾客完整订单号
           copy.orderNo = String(copy.orderNo || '').slice(-6);
           return copy;
-        }),
-        summary: summary
+        })
       });
     }
 

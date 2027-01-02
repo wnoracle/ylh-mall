@@ -165,14 +165,26 @@
       var p = this.get();
       return p && p.code ? p.code : '';
     },
-    /* 推广中心：绑定自己的码 */
-    bindSelf: function (code) {
-      var c = String(code || '').trim().toUpperCase();
+    /* 推广中心：保存云端签发会话（本地仅作展示缓存，身份以云端为准） */
+    bindSelf: function (data) {
+      var c = String(data && data.code || '').trim().toUpperCase();
       if (!/^Y[0-9A-Z]{3,7}$/.test(c)) return false;
-      write(K.promoterBind, { code: c, at: Date.now() });
+      if (!data.token) return false;
+      write(K.promoterBind, {
+        code: c, token: data.token, profile: data.profile || null,
+        expiresAt: data.expiresAt || 0, at: Date.now()
+      });
       return true;
     },
-    getSelf: function () { return read(K.promoterBind, null); },
+    getSelf: function () {
+      var s = read(K.promoterBind, null);
+      if (!s || !s.token || !s.code) return null;
+      if (s.expiresAt && Number(s.expiresAt) <= Date.now()) {
+        write(K.promoterBind, null);
+        return null;
+      }
+      return s;
+    },
     unbindSelf: function () { write(K.promoterBind, null); },
     shareCode: function () {
       var self = this.getSelf();
