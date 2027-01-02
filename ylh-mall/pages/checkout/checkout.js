@@ -218,12 +218,12 @@ Page({
       remark: this.data.remark,
       payMethod: payMethod,
       virtual: allVirtual,
-      deliveryMode: allVirtual ? 'virtual' : (pickup ? 'pickup' : 'express')
+      deliveryMode: allVirtual ? 'virtual' : (pickup ? 'pickup' : 'express'),
+      couponDiscount: Number(this.data.couponDiscount) || 0
     };
-    // 优惠券：记录券 ID 与抵扣金额，支付成功后核销
+    // 优惠券：记录券 ID，支付成功后核销
     if (this.data.selectedCoupon) {
       payload.couponId = this.data.selectedCoupon.id;
-      payload.couponDiscount = this.data.couponDiscount;
     }
     // 推广归因：带码订单静默携带推广码，成交后由云函数记佣金明细
     const promoterCode = promoter.orderCode();
@@ -233,7 +233,10 @@ Page({
     if (useWxPay) payload.status = 'unpaid';
 
     const order = store.orders.create(payload);
-    order.deliveryMode = payload.deliveryMode || 'express'; // 传给支付云函数做服务端验价
+    // 显式挂到支付订单对象：传给支付云函数做服务端验价（自提免运费、优惠券抵扣）
+    order.deliveryMode = payload.deliveryMode || 'express';
+    order.pickup = payload.pickup || null;
+    order.couponDiscount = payload.couponDiscount || 0;
     store.cart.clearSelected();
     getApp().refreshCartBadge();
 

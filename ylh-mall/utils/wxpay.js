@@ -42,7 +42,8 @@ function pay(order) {
         body: CONFIG.bodyPrefix,
         attach: order.id || '',
         items: order.items || [],
-        deliveryMode: order.deliveryMode || 'express'
+        deliveryMode: order.deliveryMode || (order.pickup ? 'pickup' : 'express'),
+        couponDiscount: Math.max(0, Number(order.couponDiscount) || 0)
       },
       success: function (res) {
         const r = res && res.result ? res.result : {};

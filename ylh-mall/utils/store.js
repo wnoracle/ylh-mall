@@ -108,6 +108,10 @@ function orderToRow(o) {
     total: o.total, freight: o.freight || 0, address: o.address || null,
     remark: o.remark || '', pay_method: o.payMethod || 'wechat',
     virtual: !!o.virtual,
+    delivery_mode: o.deliveryMode || 'express',
+    pickup: o.pickup || null,
+    coupon_id: o.couponId || '',
+    coupon_discount: Number(o.couponDiscount) || 0,
     shippingUploaded: !!o.shippingUploaded,
     trackingNo: o.trackingNo || '',
     expressCompany: o.expressCompany || '',
@@ -121,6 +125,10 @@ function orderFromRow(r) {
     total: r.total, freight: r.freight || 0, address: r.address || null,
     remark: r.remark || '', payMethod: r.pay_method || 'wechat',
     virtual: !!r.virtual,
+    deliveryMode: r.delivery_mode || 'express',
+    pickup: r.pickup || null,
+    couponId: r.coupon_id || '',
+    couponDiscount: Number(r.coupon_discount) || 0,
     shippingUploaded: !!r.shippingUploaded,
     trackingNo: r.trackingNo || '',
     expressCompany: r.expressCompany || '',
@@ -226,7 +234,11 @@ const orders = {
       address: payload.address,
       remark: payload.remark || '',
       payMethod: payload.payMethod || 'wechat',
-      virtual: !!payload.virtual
+      virtual: !!payload.virtual,
+      deliveryMode: payload.deliveryMode || 'express',
+      pickup: payload.pickup || null,
+      couponId: payload.couponId || '',
+      couponDiscount: Number(payload.couponDiscount) || 0
     };
     list.unshift(order);
     write(K.orders, list);
